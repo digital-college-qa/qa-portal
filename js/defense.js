@@ -72,6 +72,7 @@
     const example = `<details class="df-ready"><summary>${esc(f.exampleSummary)}</summary>${f.example.map(b => `<h3>${esc(b.title)}</h3>${items(b.lines)}${b.code ? code(b.code, tr("Скопировать код", "Кодты көшіру")) : ""}`).join("")}</details>`;
     return [
       section("task", tr("Задание", "Тапсырма"), paras(f.about)),
+      section("download", esc(f.downloadTitle), `<p class="ln-sample-note">${md(f.downloadNote)}</p><div class="df-downloads">${f.downloads.map(([label, href, name], i) => `<a class="btn${i ? " btn-ghost" : ""}" href="${esc(href)}" download="${esc(name)}">${esc(label)} ↓</a>`).join("")}</div>`),
       section("ask", esc(f.askTitle), `<p class="ln-sample-note">${md(f.askNote)}</p>` + items(f.ask)),
       section("priority", esc(f.priorityTitle), `<p class="ln-sample-note">${md(f.priorityNote)}</p>` + items(f.priority, "ol") + code(f.priorityTemplate, tr("Скопировать шаблон", "Үлгіні көшіру"))),
       section("complex", esc(f.complexTitle), `<p class="ln-sample-note">${md(f.complexNote)}</p>` + items(f.complex) + `<h3>${tr("Пример сложного тест-кейса", "Күрделі тест-кейс мысалы")}</h3>` + code(f.complexExample, tr("Скопировать пример", "Мысалды көшіру"))),

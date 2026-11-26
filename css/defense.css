@@ -7,3 +7,5 @@
 .df-qa > li { margin-bottom: 14px; }
 .df-qa p { margin: 0 0 4px; }
 .df .ln-code pre { overflow-x: auto; }
+.df-downloads { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.df-downloads .btn { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
