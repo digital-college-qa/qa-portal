@@ -136,10 +136,20 @@
         <div class="hub-hero">
           <div class="hub-hero-copy"><span class="hub-eyebrow"><i></i> ${tr("ТВОЯ ТЕРРИТОРИЯ ПРАКТИКИ", "СЕНІҢ ПРАКТИКА АЛАҢЫҢ")}</span>
           <h1>${tr("Любопытство.<br>Практика.<br><em>Твой первый баг.</em>", "Қызығушылық.<br>Практика.<br><em>Алғашқы багың.</em>")}</h1>
-          <p>${tr("Здесь учатся замечать то, что другие пропустили. Исследуй кофейню, отправляй запросы и запускай тесты — всё в одной лаборатории.", "Басқалар байқамағанды көруді үйрен. Кофехананы зертте, сұраныс жібер, тест іске қос — бәрі бір зертханада.")}</p>
+          <p>${tr("QA — это внимательность и осознанное мышление. Замечай то, что другие пропустили, и объясняй, почему это важно.", "QA — бұл зейін мен саналы ойлау. Басқалар байқамағанды байқа және оның неге маңызды екенін түсіндір.")}</p>
           <div class="hub-cta"><a class="btn hub-primary" href="labs.html">${tr("Открыть лабораторию", "Зертхананы ашу")} <span>↗</span></a><a class="hub-secondary" href="learn.html#k1">${tr("Начать с уроков", "Сабақтардан бастау")} <span>→</span></a></div>
           <div class="hub-details"><span><i class="mint-dot"></i> ${tr("Без внешних аккаунтов для API", "API үшін сыртқы аккаунтсыз")}</span><span>RU + KZ</span></div>
           </div>
+          <div class="hub-side">
+          <section class="hub-rules" aria-labelledby="hub-rules-title">
+            <div class="hub-rules-head"><strong id="hub-rules-title">${tr("Оценка за пару", "Сабақ бағасы")}</strong><span>0–100</span></div>
+            <ul>
+              <li><b>50</b><span>${tr("пришёл вовремя · <em>40 — опоздал</em>", "уақытында келдің · <em>40 — кешіктің</em>")}</span></li>
+              <li><b>${tr("до 80", "80-ге дейін")}</b><span>${tr("сделал задачи пары и объяснил их сам", "сабақ тапсырмаларын орындап, өзің түсіндірдің")}</span></li>
+              <li><b>${tr("до 100", "100-ге дейін")}</b><span>${tr("разобрал кейс — целую ситуацию из практики. Одна попытка, пересдачи нет: оценка зависит от того, как сдал", "кейсті талдадың — тәжірибеден алынған толық жағдай. Бір мүмкіндік, қайта тапсыру жоқ: баға қалай тапсырғаныңа байланысты")}</span></li>
+            </ul>
+            <p>${tr("«Объяснение» помогает разобраться, но баллов не даёт. Ментору можно задавать вопросы за информацией, но не за ответом. Не можешь объяснить задачу или скопировал у ИИ — 0 за неё. Всё сдаётся до конца пары.", "«Түсіндіру» түсінуге көмектеседі, бірақ балл бермейді. Ментордан ақпарат сұрауға болады, дайын жауапты емес. Тапсырманы түсіндіре алмасаң немесе ЖИ-ден көшірсең — 0. Бәрі сабақ соңына дейін тапсырылады.")}</p>
+          </section>
           <div class="hub-playground" aria-label="${tr("Схема: запрос меняет цену товара", "Сызба: сұраныс тауар бағасын өзгертеді")}">
             <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-spark spark-one">✳</div><div class="hero-spark spark-two">+</div>
             <div class="hero-float float-request"><div class="mini-title"><span class="mini-dots">● ● ●</span> request.http</div><div class="mini-request"><b>PATCH</b> /products/3</div><code>{ "price": <span>1800</span> }</code><div class="mini-send">Send <span>↗</span></div></div>
@@ -148,14 +158,13 @@
             <div class="hero-float float-passed"><span class="passed-icon">✓</span><div><strong>Test passed</strong><small>coffee.spec.js · 1.2 s</small></div></div>
             <div class="hero-small-note">${tr("Пример: запрос → ответ → изменение сайта", "Мысал: сұраныс → жауап → сайт өзгерісі")}</div>
           </div>
+          </div>
         </div>
-        <div class="hub-route" data-reveal><span class="hub-route-label">${tr("ТВОЙ МАРШРУТ", "СЕНІҢ БАҒЫТЫҢ")}</span><a href="learn.html#k1"><b>01</b><span>${tr("Разберись в теме", "Тақырыпты түсін")}</span></a><i>→</i><a href="labs.html"><b>02</b><span>${tr("Попробуй на сайте", "Сайтта сына")}</span></a><i>→</i><a href="kb.html#bug-report"><b>03</b><span>${tr("Объясни результат", "Нәтижені түсіндір")}</span></a></div>
         <div class="hub-section-heading" data-reveal><div><span class="hub-eyebrow">${tr("ВСЁ ПОД РУКОЙ", "БӘРІ ҚОЛАСТЫНДА")}</span><h2>${tr("Куда отправимся сегодня?", "Бүгін қайда барамыз?")}</h2></div><p>${tr("От первого вопроса до уверенной проверки.", "Алғашқы сұрақтан сенімді тексеруге дейін.")}</p></div>
         <div class="p-tiles">${t("tiles").map(([href, icon, title, text], i) => href
           ? `<a class="p-tile tile-${i}" href="${href}" data-reveal><span class="tile-number">0${i + 1}</span><span class="p-icon">${icon}</span><strong>${title}</strong><span>${text}</span><span class="tile-arrow">↗</span></a>`
           : `<div class="p-tile off"><span class="p-icon">${icon}</span><strong>${title}</strong><span>${text}</span></div>`).join("")}
         </div>
-        <div class="hub-lab-banner" data-reveal><span class="hub-banner-icon">⌘</span><div><strong>${tr("Инструменты поверх сайта. Результат перед глазами.", "Құралдар сайттың үстінде. Нәтиже көз алдыңда.")}</strong><p>${tr("Открывай API, тесты и документацию в отдельных окнах. Перемещай их так, как удобно тебе.", "API, тесттер және құжаттаманы бөлек терезелерде аш. Өзіңе ыңғайлы орналастыр.")}</p></div><a href="labs.html">${tr("Попробовать", "Сынап көру")} ↗</a></div>
         <div class="p-reset" data-reveal>
           <div><strong>${t("reset_title")}</strong><br><span class="muted">${t("reset_text")}</span></div>
           <button class="btn btn-ghost" id="reset" type="button">${t("reset_btn")}</button>

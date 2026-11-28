@@ -44,8 +44,8 @@
   const C = window.LEARN_COURSES, P = window.LEARN_PAIRS || {};
   const app = document.getElementById("app");
   let mode = load("qc_learn_mode", "s") === "d" ? "d" : "s";
-  // уровень пары с простой версией: simple — коротко, до 70 баллов; full — полный урок, до 100
-  let level = load("qc_learn_level", "simple") === "full" ? "full" : "simple";
+  // режим пары: full — «Задачи» (на оценку, открывается по умолчанию); simple — «Объяснение» (без баллов)
+  let level = load("qc_learn_level", "full") === "simple" ? "simple" : "full";
   const savedGlossLanguages = load("qc_learn_gloss_languages", "both");
   let glossLanguages = ["ru", "kz", "both"].includes(savedGlossLanguages) ? savedGlossLanguages : "both";
 
@@ -204,15 +204,15 @@
     if (x.practiceKind !== 'oral') window.LEARN_PRACTICE?.bind(app, x, L, location.hash.slice(1));
   }
 
-  // Переключатель «Простая / Продвинутая» над парой в двух уровнях.
+  // Переключатель «Задачи / Объяснение» над парой. Баллы на странице пары не пишем — правила оценки на главной.
   function levelBar() {
     const kz = L === "kz";
     const hint = level === "simple"
-      ? (kz ? "Қысқаша: не үйренеміз, үлгі және таңдауға тапсырма. 70 баллға дейін." : "Коротко: что изучаем, образец и задача на выбор. До 70 баллов.")
-      : (kz ? "Таңдауға тапсырма + терминдер және «неге солай». Тағы 4 сұраққа жауап бер — 100 баллға дейін." : "Задача на выбор + термины и «почему так». Ответь ещё на 4 вопроса — до 100 баллов.");
-    return `<div class="ln-level-bar"><div class="ln-mode ln-level" role="group" aria-label="${kz ? "Сабақ деңгейі" : "Уровень пары"}">
-      <button type="button" data-level="simple" class="${level === "simple" ? "on" : ""}" aria-pressed="${level === "simple"}">🙂 ${kz ? "Қарапайым" : "Простая"}</button>
-      <button type="button" data-level="full" class="${level === "full" ? "on" : ""}" aria-pressed="${level === "full"}">🎓 ${kz ? "Кеңейтілген" : "Продвинутая"}</button>
+      ? (kz ? "Тақырыпты түсін: не үйренеміз, терминдер, тапсырманы қалай орындау және үлгі. Содан кейін «Тапсырмаларға» өт." : "Разберись: что изучаем, термины, как делать задачу и образец. Потом переходи к «Задачам».")
+      : (kz ? "Сабақ тапсырмалары: сабақ соңына дейін орында және тапсыр, содан кейін ментордың алдында бір минутта өзің түсіндір." : "Задачи пары: сделай и сдай до конца пары, потом объясни ментору за минуту своими словами.");
+    return `<div class="ln-level-bar"><div class="ln-mode ln-level" role="group" aria-label="${kz ? "Сабақ режимі" : "Режим пары"}">
+      <button type="button" data-level="full" class="${level === "full" ? "on" : ""}" aria-pressed="${level === "full"}">✅ ${kz ? "Тапсырмалар" : "Задачи"}</button>
+      <button type="button" data-level="simple" class="${level === "simple" ? "on" : ""}" aria-pressed="${level === "simple"}">📖 ${kz ? "Түсіндіру" : "Объяснение"}</button>
     </div><p class="ln-level-hint">${hint}</p></div>`;
   }
 
@@ -235,12 +235,12 @@
     const kbLinks = x.links.filter(([, href]) => href.startsWith("kb.html#")), siteLinks = x.links.filter(([, href]) => !href.startsWith("kb.html#"));
     const list = stepsList ? `<ol class="ln-simple-list">${stepsList.map(s => `<li>${openLinks(inline(s, "s"))}</li>`).join("")}</ol>`
       : optionsList ? `<ul class="ln-simple-list">${optionsList.map(s => `<li>${openLinks(inline(s, "s"))}</li>`).join("")}</ul>` : "";
-    const more = full ? `<div class="ln-level-more"><p class="ln-level-more-title">🎓 ${kz ? "Кеңейтілген деңгейге" : "Для продвинутого уровня"}</p>
+    const more = full ? `<div class="ln-level-more"><p class="ln-level-more-title">✅ ${kz ? "Тапсырмаға қажет" : "Нужно для задач"}</p>
         <h3>${kz ? "Терминдер" : "Термины"}</h3><ul>${x.terms.map(([term, en, meaning]) => `<li><b>${esc(term)}</b> (${esc(en)}) — ${openLinks(inline(meaning, "s"))}</li>`).join("")}</ul>
         <h3>${kz ? "Неге солай" : "Почему так"}</h3><ul>${x.why.map(w => `<li>${openLinks(inline(w, "s"))}</li>`).join("")}</ul>
         ${kbLinks.length ? linkRow(kbLinks) : ""}</div>` : "";
     const ai = promptText ? `<div class="ln-ai"><p><strong>${kz ? "ЖИ-ге промпт" : "Промпт для ИИ"}</strong> — ${kz ? "кез келген тегін ЖИ-чатқа қой. ЖИ қателесуі мүмкін: жауапты іске қосып тексер." : "вставь в любой бесплатный ИИ-чат. ИИ может ошибиться: проверь ответ запуском."}</p><div class="ln-code"><pre>${esc(promptText)}</pre><button type="button" class="btn btn-ghost ln-copy">${kz ? "Промптты көшіру" : "Скопировать промпт"}</button></div></div>` : "";
-    const levelHeader = full ? (kz ? "Деңгей: кеңейтілген" : "Уровень: продвинутый") : (kz ? "Деңгей: қарапайым" : "Уровень: простой");
+    const levelHeader = full ? (kz ? "Режим: тапсырмалар" : "Режим: задачи") : (kz ? "Режим: түсіндіру" : "Режим: объяснение");
     const variantHeader = variants ? ` · ${current.title || ((kz ? "Нұсқа " : "Вариант ") + (vIdx + 1))}` : "";
     // черновик каждого варианта хранится отдельно; вопросы «почему» общие для всех вариантов пары
     const work = {
@@ -248,7 +248,7 @@
       variantIndex: variants ? vIdx : undefined,
       templateHints: [...(tplText + "\n" + x.whyTemplate).matchAll(/\([^()\n]+\)/g)].map(m => m[0]),
       extraTemplate: full ? x.whyTemplate : undefined,
-      extraLabel: kz ? "100 балл үшін: 4 сұраққа өз сөзіңмен жауап бер" : "Для 100 баллов: ответь на 4 вопроса своими словами",
+      extraLabel: kz ? "4 сұраққа өз сөзіңмен жауап бер" : "Ответь на 4 вопроса своими словами",
       workHeader: levelHeader + variantHeader
     };
     const submit = kz
