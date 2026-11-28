@@ -45,7 +45,7 @@ test('a two-level pair has 4 equal-level task variants and templates for both le
       assert.ok(words([...x.terms.flat(),...x.why])<=270,`${id} ${lang}: продвинутый уровень добавляет немного`);
       for(const w of x.why){const m=w.match(/\(kb\.html#([^)]+)\)/);assert.ok(m&&ids.has(m[1]),`${id} ${lang}: ссылка на базу знаний в «почему»`);}
       assert.ok(x.sample.note.trim()&&x.sample.text.trim(),id);
-      assert.ok(Array.isArray(x.variants)&&x.variants.length===4,`${id} ${lang}: 4 варианта задачи на выбор`);
+      assert.ok(Array.isArray(x.variants)&&x.variants.length===(x.case?20:4),`${id} ${lang}: 4 варианта (новый формат — 20, по одному на студента)`);
       // the sample may hold real code with brackets, so look only for the template's own hints
       const allTemplates=[x.template,x.whyTemplate,...x.variants.map(v=>v.template)].join('\n');
       const hints=[...allTemplates.matchAll(/\([^()\n]+\)/g)].map(m=>m[0]);
@@ -79,6 +79,8 @@ test('a pair in the new format has 3 short tasks per variant and a case with a t
     assert.equal(c.template.split('\n').length,pair.ru.case.template.split('\n').length,`${id}: шаблоны кейса RU и KZ`);
     assert.doesNotMatch(JSON.stringify([c,x.variants.map(v=>v.tasks)]),/балл|ұпай/i,`${id} ${lang}: без баллов на странице пары`);
     x.variants.forEach((v,idx)=>assert.ok(Array.isArray(v.tasks)&&v.tasks.length===3&&v.tasks.every(t=>t.trim()),`${id} ${lang} variant ${idx+1}: 3 задачи`));
+    assert.equal(new Set(x.variants.map(v=>v.tasks[0])).size,x.variants.length,`${id} ${lang}: у каждого студента своя задача 1`);
+    assert.equal(new Set(x.variants.map(v=>v.template)).size,x.variants.length,`${id} ${lang}: у каждого варианта свой шаблон`);
   }
 });
 test('only the unified course is on the site; old course 1 and 2 routes lead to it',()=>{

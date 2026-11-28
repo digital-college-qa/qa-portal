@@ -175,3 +175,7 @@ body.portal .ln-first-links a { display: inline-flex; align-items: center; min-h
   .ln-level button { flex: 1; }
   .ln-variants { grid-template-columns: 1fr; }
 }
+/* 20 variants of a pair: compact grid of numbers, the chosen variant is named below */
+.ln-variants.ln-variants-many { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.ln-variants.ln-variants-many button { justify-content: center; padding: 0; text-align: center; }
+.ln-variant-current { margin: 0; font-weight: 700; color: var(--theme-text, #28263e); }
