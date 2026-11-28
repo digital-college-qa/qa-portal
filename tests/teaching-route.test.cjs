@@ -69,6 +69,18 @@ test('a two-level pair has 4 equal-level task variants and templates for both le
     }
   }
 });
+test('a pair in the new format has 3 short tasks per variant and a case with a template in both languages',()=>{
+  const fresh=Object.entries(pairs).filter(([,pair])=>pair.ru.case);
+  assert.ok(['qa-1','qa-2','qa-3','qa-4'].every(id=>pairs[id].ru.case),'pairs 1–4 are in the new format');
+  for(const [id,pair] of fresh)for(const lang of ['ru','kz']){
+    const x=pair[lang],c=x.case;
+    assert.ok(c&&c.title.trim()&&c.submit.trim()&&c.situation.length>=1,`${id} ${lang}: кейс`);
+    assert.match(c.template,/\([^()\n]+\)/,`${id} ${lang}: места для ответа в кейсе`);
+    assert.equal(c.template.split('\n').length,pair.ru.case.template.split('\n').length,`${id}: шаблоны кейса RU и KZ`);
+    assert.doesNotMatch(JSON.stringify([c,x.variants.map(v=>v.tasks)]),/балл|ұпай/i,`${id} ${lang}: без баллов на странице пары`);
+    x.variants.forEach((v,idx)=>assert.ok(Array.isArray(v.tasks)&&v.tasks.length===3&&v.tasks.every(t=>t.trim()),`${id} ${lang} variant ${idx+1}: 3 задачи`));
+  }
+});
 test('only the unified course is on the site; old course 1 and 2 routes lead to it',()=>{
   assert.equal(JSON.stringify(Object.keys(context.window.LEARN_COURSES)),'["qa"]');
   assert.equal(Object.keys(pairs).filter(id=>!id.startsWith('qa-')).length,0);

@@ -254,6 +254,53 @@
     const submit = kz
       ? `Дайын ба? **«Жұмысты көшіру»** бас → [Discord](https://discord.com/channels/1559176798489673840) → өз тобың → **work-chat** → **«Сдать работу»** → өз тармағыңа қойып, жібер. [Жіберу қадамдары](kb.html#start-here)`
       : `Готово? Нажми **«Скопировать работу»** → [Discord](https://discord.com/channels/1559176798489673840) → своя группа → **work-chat** → **«Сдать работу»** → вставь в свою ветку и отправь. [Как отправить по шагам](kb.html#start-here)`;
+    // Пара нового формата (есть кейс): «Задачи» — только 3 задачи, кейс и сдача; «Объяснение» — теория, термины, шаги и образец, без сдачи.
+    if (x.case) {
+      const c = x.case, tasksList = current.tasks || [];
+      work.extraTemplate = undefined; // вопросов «почему» в новом формате нет: проверка — устная минута
+      const jump = (to, label) => `<button type="button" class="btn btn-ghost ln-level-jump" data-level="${to}">${label}</button>`;
+      const caseRules = kz
+        ? ["Кейсті ментор жариялағанда бастайсың — барлығы бір уақытта.", "Сұрақтарды ментордың өзіне чатта жеке қой: тапсырыс берушіден сұрағандай шарттарды, деректерді және ережелерді білуге болады. «Бұл баг па?» немесе «осылай дұрыс па?» деп сұрауға болмайды.", "Бір рет тапсырасың — сабақ тармағына **«Кейс»** белгісімен бөлек хабарлама етіп. Жібергеннен кейін түзетулер қабылданбайды."]
+        : ["Кейс начинаешь, когда ментор объявит его, — все одновременно.", "Вопросы — лично ментору в чате: как у заказчика, можно узнать условия, данные и правила. Спрашивать «это баг?» или «так правильно?» нельзя.", "Сдаёшь один раз — отдельным сообщением в ветку пары с пометкой **«Кейс»**. Правки после отправки не принимаются."];
+      const body = full ? `
+      <section class="ln-sec ln-first-tasks" aria-labelledby="level-task-title">
+        <h2 id="level-task-title">${kz ? "Сабақ тапсырмалары" : "Задачи пары"}: ${esc(x.topic)}</h2>
+        <p class="ln-sample-note">${kz ? "Қалай жасау түсініксіз бе?" : "Не понятно, как делать?"} ${jump("simple", kz ? "📖 Түсіндіруді аш" : "📖 Открой «Объяснение»")}</p>
+        ${variantBar}
+        <ol class="ln-simple-list">${tasksList.map(s => `<li>${openLinks(inline(s, "s"))}</li>`).join("")}</ol>
+        ${linkRow(siteLinks)}
+        ${ai}
+        ${window.LEARN_PRACTICE ? window.LEARN_PRACTICE.render(work, L) : `<div class="ln-code"><pre>${esc(tplText)}</pre></div>`}
+        <p class="ln-simple-submit">${openLinks(inline(submit, "s"))}</p>
+      </section>
+      <section class="ln-sec ln-case" aria-labelledby="level-case-title">
+        <h2 id="level-case-title">${kz ? "Сабақ кейсі" : "Кейс пары"}: ${esc(c.title)}</h2>
+        ${c.situation.map(p => openLinks(md(p, "s"))).join("")}
+        <p><strong>${kz ? "Тапсыру керек" : "Сдать"}:</strong> ${openLinks(inline(c.submit, "s"))}</p>
+        <div class="ln-ai"><ul class="ln-simple-list">${caseRules.map(r => `<li>${inline(r, "s")}</li>`).join("")}</ul></div>
+        <div class="ln-code"><pre>${esc(c.template)}</pre><button type="button" class="btn btn-ghost ln-copy">${kz ? "Кейс үлгісін көшіру" : "Скопировать шаблон кейса"}</button></div>
+      </section>` : `
+      <section class="ln-sec ln-first-learn" aria-labelledby="level-learn-title">
+        <h2 id="level-learn-title">${kz ? "Бүгін үйренеміз" : "Сегодня изучаем"}: ${esc(x.topic)}</h2>
+        ${x.learn.map(p => openLinks(md(p, "s"))).join("")}
+        ${gallery || (x.image ? `<figure class="ln-figure"><img src="${esc(x.image.src)}" alt="${esc(x.image.alt)}" loading="lazy"><figcaption>${esc(x.image.caption)}</figcaption></figure>` : "")}
+        <h3>${kz ? "Терминдер" : "Термины"}</h3><ul>${x.terms.map(([term, en, meaning]) => `<li><b>${esc(term)}</b> (${esc(en)}) — ${openLinks(inline(meaning, "s"))}</li>`).join("")}</ul>
+        <h3>${kz ? "Неге солай" : "Почему так"}</h3><ul>${x.why.map(w => `<li>${openLinks(inline(w, "s"))}</li>`).join("")}</ul>
+        <h3>${kz ? "Тапсырмаларды қалай орындау" : "Как делать задачи"}</h3>
+        ${variantBar}
+        ${list}
+        ${linkRow(x.links)}
+        <h3>${kz ? "Былай жасалады" : "Делается вот так"}</h3>
+        <p class="ln-sample-note">${esc(x.sample.note)}</p>
+        <div class="ln-code"><pre>${esc(x.sample.text)}</pre></div>
+        <p class="ln-sample-note">${kz ? "Түсіндіру бағаланбайды. Түсінгенде тапсырмаларға өт:" : "За «Объяснение» оценки нет. Разобрался — переходи к задачам:"} ${jump("full", kz ? "✅ Тапсырмаларға" : "✅ К задачам")}</p>
+      </section>`;
+      app.innerHTML = `<div class="wrap section ln ln-first ln-two-level">${head}${body}${nav}</div>`;
+      wireBody(app);
+      if (!full) window.LEARN_GALLERY?.bind(app, route, L);
+      if (full) window.LEARN_PRACTICE?.bind(app, work, L, location.hash.slice(1));
+      return;
+    }
     app.innerHTML = `<div class="wrap section ln ln-first ln-two-level">
       ${head}
       <section class="ln-sec ln-first-learn" aria-labelledby="level-learn-title">
@@ -306,7 +353,7 @@
         if (b.dataset.level === level) return;
         level = b.dataset.level;
         save("qc_learn_level", level);
-        renderPair(k, n, true);
+        renderPair(k, n, !b.classList.contains("ln-level-jump"));
       }));
       app.querySelectorAll("[data-variant]").forEach(b => b.addEventListener("click", () => {
         const nextIdx = Number(b.dataset.variant);
