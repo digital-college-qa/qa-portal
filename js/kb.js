@@ -332,8 +332,11 @@
       </tbody></table></div>`;
   }
 
+  // Topics merged into another one keep their old links working.
+  const MERGED = { 'decision-table': 'design-techniques' };
   function route() {
-    const id = location.hash.slice(1);
+    let id = location.hash.slice(1);
+    if (MERGED[id]) { id = MERGED[id]; history.replaceState(null, '', '#' + id); }
     const tp = byId(id);
     if (id === "glossary") { document.getElementById('kb-q').value = ''; drawGlossary(); }
     else if (tp) drawTopic(tp);
