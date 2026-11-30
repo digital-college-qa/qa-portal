@@ -85,3 +85,11 @@ test('merged duplicate topics are gone and their old links redirect',()=>{
   }
   assert.ok(!('banks' in context.window.STUDY_CONTENT),'unused example banks removed');
 });
+test('topics of pairs 1–8 have a «Подробнее» section and at least 4 real examples',()=>{
+  const data=context.window.STUDY_CONTENT;
+  const early=topics.filter(t=>t.pairs.qa.some(n=>n<=8)||(!t.pairs.qa.length&&['k1','tools'].includes(t.block)));
+  for(const t of early){
+    for(const lang of ['ru','kz'])assert.ok(t[lang].more?.trim(),`${t.id} ${lang}: «Подробнее»`);
+    assert.ok((data.examples[t.id]||[]).length-2>=4,`${t.id}: 4+ examples`);
+  }
+});
