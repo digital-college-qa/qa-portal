@@ -93,3 +93,31 @@ test('topics of pairs 1–8 have a «Подробнее» section and at least 4
     assert.ok((data.examples[t.id]||[]).length-2>=4,`${t.id}: 4+ examples`);
   }
 });
+test('API topics have «Подробнее», 5 real examples each and do not copy each other',()=>{
+  const data=context.window.STUDY_CONTENT,owner=new Map();
+  const api=['api-basics','http-json','api-client','api-test-design','http-methods','json-data','postman-collection','api-variables','api-auth','tool-postman','tool-swagger','tool-storage'];
+  for(const id of api){
+    const t=topics.find(t=>t.id===id);
+    for(const lang of ['ru','kz'])assert.ok(t[lang].more?.trim(),`${id} ${lang}: «Подробнее»`);
+    const real=(data.examples[id]||[]).slice(2);assert.ok(real.length>=5,`${id}: 5+ examples`);
+    for(const r of real){
+      assert.ok(r.kz?.[1]?.trim(),`${id}: KZ for ${r.ru[0]}`);
+      assert.ok(!owner.has(r.ru[1]),`${id} repeats an example of ${owner.get(r.ru[1])}: ${r.ru[0]}`);owner.set(r.ru[1],id);
+    }
+  }
+  for(const lang of ['ru','kz'])assert.match(topics.find(t=>t.id==='tool-storage')[lang].more,/Cookies[\s\S]*Cache/,'tool-storage '+lang+': cookies and cache');
+});
+test('API examples state what the real teaching store answers',()=>{
+  const {createStore}=require('../js/labs/store.js');const state={};
+  const seed=[{id:3,price:1200,inStock:true,name:{ru:'Капучино',kz:'Капучино'}},{id:10,price:1700,inStock:false,name:{ru:'Тыквенный латте',kz:'Асқабақ латтесі'}}];
+  const store=createStore({seed,read:(k,f)=>state[k]??f,write:(k,v)=>state[k]=v});
+  const post=b=>store.handle({method:'POST',path:'/cart/items',body:JSON.stringify(b)});
+  assert.equal(store.handle({method:'PUT',path:'/products/3'}).status,405);
+  const both=post({productId:99,quantity:0});assert.equal(both.status,404);assert.equal(both.body.error.code,'PRODUCT_NOT_FOUND');
+  assert.equal(post({productId:3,quantity:'2'}).body.error.code,'INVALID_QUANTITY');
+  assert.equal(post({productId:3,quantity:11}).body.error.code,'INVALID_QUANTITY');
+  const out=post({productId:10,quantity:1});assert.equal(out.status,409);assert.equal(out.body.error.code,'OUT_OF_STOCK');
+  const large=post({productId:3,quantity:1,size:'L'});assert.equal(large.status,201);assert.equal(large.body.items[0].id,'3-L-0');
+  assert.equal(store.handle({method:'DELETE',path:'/cart'}).status,204);
+  const empty=store.handle({method:'GET',path:'/cart'}).body;assert.equal(empty.items.length,0);assert.equal(empty.quantity,0);
+});
