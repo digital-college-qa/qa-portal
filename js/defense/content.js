@@ -290,7 +290,7 @@ window.DEFENSE_CONTENT = {
             "**Как исправить:** что должно измениться в поведении страницы или в ответе сервера, чтобы баг исчез.",
             "Устно: что такое API и REST, методы HTTP, группы кодов ответа 1xx–5xx."
           ],
-          links: [["Network", "kb.html#tool-network"], ["Методы HTTP", "kb.html#http-methods"], ["Клиент и сервер", "kb.html#client-server"]]
+          links: [["Network", "kb.html#tool-network"], ["Методы HTTP", "kb.html#http-methods"], ["Клиент и сервер", "kb.html#api-basics"]]
         },
         {
           title: "5. Автотесты",

@@ -53,7 +53,7 @@
     ORDER.indexOf(a.block) - ORDER.indexOf(b.block) || (a.n == null ? -1 : a.n) - (b.n == null ? -1 : b.n));
   const byId = id => topics.find(x => x.id === id);
   const readSet = () => new Set(load("qc_kb_read", []));
-  const toolIds = ['tool-postman', 'tool-jira', 'tool-youtrack', 'tool-zephyr', 'tool-sheets', 'tool-figma', 'tool-swagger', 'tool-trello', 'tool-elements', 'tool-network', 'tool-console', 'tool-storage', 'tool-responsive', 'tool-evidence', 'api-client', 'playwright-basics', 'tool-logs', 'tool-bugtracker'];
+  const toolIds = ['tool-postman', 'tool-jira', 'tool-zephyr', 'tool-sheets', 'tool-figma', 'tool-swagger', 'tool-trello', 'tool-elements', 'tool-network', 'tool-console', 'tool-storage', 'tool-responsive', 'tool-evidence', 'api-client', 'playwright-basics', 'tool-logs'];
   const paths = {
     inspect: '<path d="M4 4h16v16H4zM9 2v20M2 9h20m-7 4 6 3-4 1-1 4z"/>',
     network: '<circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="m8 11 8-5M8 13l8 5"/>',
@@ -333,7 +333,7 @@
   }
 
   // Topics merged into another one keep their old links working.
-  const MERGED = { 'decision-table': 'design-techniques' };
+  const MERGED = { 'decision-table': 'design-techniques', 'client-server': 'api-basics', 'api-first-request': 'api-client', 'tool-bugtracker': 'tracker', 'tool-youtrack': 'tool-jira' };
   function route() {
     let id = location.hash.slice(1);
     if (MERGED[id]) { id = MERGED[id]; history.replaceState(null, '', '#' + id); }

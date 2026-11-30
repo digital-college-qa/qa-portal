@@ -5,7 +5,7 @@ vm.runInNewContext(fs.readFileSync(path.join(root,'js/study-content.js'),'utf8')
 const topics=context.window.KB,ids=new Set(topics.map(t=>t.id));
 function strings(v){return typeof v==='string'?[v]:v&&typeof v==='object'?Object.values(v).flatMap(strings):[];}
 test('all rewritten topics have concise explanation, contrasting examples and frequent mistakes',()=>{
-  assert.equal(topics.length,83);assert.equal(ids.size,topics.length);
+  assert.equal(topics.length,79);assert.equal(ids.size,topics.length);
   for(const topic of topics)for(const lang of ['ru','kz']){
     const t=topic[lang];for(const field of ['title','short','good','bad'])assert.ok(t[field]?.trim(),topic.id+': '+field);
     assert.ok(t.short.length<1300,topic.id+': overly long definition');assert.notEqual(t.good,t.bad,topic.id);
@@ -77,4 +77,11 @@ test('test design topics explain every technique with tables and enough real exa
   assert.ok(real('eq-boundary').length>=8&&real('design-techniques').length>=10,'enough examples');
   for(let p=1;p<=7;p++)assert.ok(real('principles').filter(r=>r.ru[0].startsWith(`Принцип ${p} ·`)).length>=3,`principle ${p}: 3 examples`);
   for(const key of ['Таблица решений','Переходы','Попарное','По сценарию','Предугадывание'])assert.ok(real('design-techniques').filter(r=>r.ru[0].startsWith(key)).length>=2,key+': 2+ examples');
+});
+test('merged duplicate topics are gone and their old links redirect',()=>{
+  const kb=fs.readFileSync(path.join(root,'js/kb.js'),'utf8');
+  for(const [from,to] of [['decision-table','design-techniques'],['client-server','api-basics'],['api-first-request','api-client'],['tool-bugtracker','tracker'],['tool-youtrack','tool-jira']]){
+    assert.ok(!ids.has(from)&&ids.has(to),from);assert.ok(kb.includes(`'${from}': '${to}'`),from+' redirect');
+  }
+  assert.ok(!('banks' in context.window.STUDY_CONTENT),'unused example banks removed');
 });
