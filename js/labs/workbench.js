@@ -70,11 +70,13 @@
       const page=url.pathname.split('/').pop();
       log('page.loaded',{route:page==='product.html'?page+'?id='+url.searchParams.get('id'):page});
     }catch(_){}
-    refreshShop();
   });
   goShop(initial);
-  window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data?.type==='qa-shop-change'){refreshShop();log('shop.state.changed',{key:e.data.key});}});
-  window.addEventListener('storage',e=>{if(e.key?.startsWith('qc_'))refreshShop();});
+  // The shop in the frame must behave exactly like the shop opened directly: its own
+  // changes and page loads never re-render it (a re-render hid stale-screen bugs and
+  // the order confirmation). Only lab tools refresh it — see store onChange above;
+  // changes from other tabs reach the frame through its own storage listener.
+  window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data?.type==='qa-shop-change')log('shop.state.changed',{key:e.data.key});});
   function saveGeometry(w){if(w.classList.contains('maximized')||innerWidth<700)return;write('qa_window_'+w.dataset.window,{left:w.offsetLeft,top:w.offsetTop,width:w.offsetWidth,height:w.offsetHeight});}
   function clampWindow(w){if(innerWidth<700)return;const width=Math.min(w.offsetWidth,studio.clientWidth-20),height=Math.min(w.offsetHeight,studio.clientHeight-90);w.style.width=Math.max(340,width)+'px';w.style.height=Math.max(260,height)+'px';w.style.left=Math.max(10,Math.min(w.offsetLeft,studio.clientWidth-width-10))+'px';w.style.top=Math.max(10,Math.min(w.offsetTop,studio.clientHeight-height-75))+'px';w.style.right='auto';}
   function openWindow(id,focus=true){if((id==='api'&&!QAVersions.profile.api)||(id==='tests'&&!QAVersions.profile.playwright)){toast(tr('Этот инструмент доступен в другой версии. Переключи стенд в «Релизах».','Бұл құрал басқа нұсқада. Стендті «Релиздерден» ауыстыр.'));return;}const w=studio.querySelector(`[data-window="${id}"]`);if(!w)return;w.hidden=false;w.style.zIndex=++z;studio.querySelector(`[data-open="${id}"]`).setAttribute('aria-expanded','true');clampWindow(w);if(focus)w.focus({preventScroll:true});log('window.opened',{window:id});}
