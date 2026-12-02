@@ -50,7 +50,7 @@ window.LEARN_PAIRS["qa-15"] = {
     ],
     "sample": {
       "note": "Это тест для латте. Ты выберешь один из вариантов ниже.",
-      "text": "Версия сайта: 2.0\nМой напиток: Латте; id 4\nМой тест:\nimport { test, expect } from '@playwright/test';\n\ntest('Страница латте открывается', async ({ page }) => {\n  await page.goto('product.html?id=4');\n  await expect(page.getByRole('heading', { name: 'Латте' })).toBeVisible();\n});\nЗапуск 1: Passed\nЗапуск 2 с названием «Капучино»: Failed — expect(locator).toBeVisible() failed"
+      "text": "Версия сайта: 2.0\nМой напиток: Латте; id 4\nМой тест:\nimport { test, expect } from '@playwright/test';\n\ntest('Страница латте открывается', async ({ page }) => {\n  await page.goto('product.html?id=4');\n  await expect(page.getByRole('heading', { name: 'Латте' })).toBeVisible();\n});\nЗапуск 1: Passed\nЗапуск 2 с чужим названием («Капучино»): Failed — expect(locator).toBeVisible() failed"
     },
     "task": "Напиши **один автотест** для напитка **«Эспрессо» (`id=1`)** или любого своего (кроме латте и капучино) и запусти его дважды:",
     "steps": [
@@ -174,7 +174,7 @@ window.LEARN_PAIRS["qa-15"] = {
     ],
     "sample": {
       "note": "Бұл — латтеге арналған тест. Сен төмендегі нұсқалардың бірін таңдайсың.",
-      "text": "Сайт нұсқасы: 2.0\nМенің сусыным: Латте; id 4\nМенің тестім:\nimport { test, expect } from '@playwright/test';\n\ntest('Латте беті ашылады', async ({ page }) => {\n  await page.goto('product.html?id=4');\n  await expect(page.getByRole('heading', { name: 'Латте' })).toBeVisible();\n});\n1-іске қосу: Passed\n«Капучино» атауымен 2-іске қосу: Failed — expect(locator).toBeVisible() failed"
+      "text": "Сайт нұсқасы: 2.0\nМенің сусыным: Латте; id 4\nМенің тестім:\nimport { test, expect } from '@playwright/test';\n\ntest('Латте беті ашылады', async ({ page }) => {\n  await page.goto('product.html?id=4');\n  await expect(page.getByRole('heading', { name: 'Латте' })).toBeVisible();\n});\n1-іске қосу: Passed\nБасқа атаумен 2-іске қосу («Капучино»): Failed — expect(locator).toBeVisible() failed"
     },
     "task": "**«Эспрессо» (`id=1`)** не басқа өз сусыныңа (латте мен капучинодан басқа) **бір автотест** жазып, оны екі рет іске қос:",
     "steps": [

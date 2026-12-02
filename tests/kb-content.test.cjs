@@ -31,7 +31,7 @@ test('templates make preparation and data optional and keep expected/actual resu
     const t=topics.find(t=>t.id===id);
     assert.match(t.ru.template,/Предусловия: \(необязательно/);assert.match(t.ru.template,/Тестовые данные: \(необязательно/);
     assert.match(t.ru.template,/Ожидаемый результат/);assert.match(t.ru.template,/Фактический результат/);
-    assert.match(t.kz.template,/Алғышарт: \(міндетті емес/);assert.match(t.kz.template,/Тест дерегі: \(міндетті емес/);
+    assert.match(t.kz.template,/Алғышарт(тар)?: \(міндетті емес/);assert.match(t.kz.template,/Тест дере(гі|ктері): \(міндетті емес/);
     assert.doesNotMatch(t.ru.template,/RU.*KZ/);
   }
 });
