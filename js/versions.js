@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const releases = Object.freeze({
-    '1.0': { title: ['Первые шаги', 'Алғашқы қадамдар'], products: 6, api: false, playwright: false, coverage: '70%', stage: 'ready' },
+    '1.0': { title: ['Первые шаги', 'Алғашқы қадамдар'], products: 6, api: false, playwright: false, coverage: '100%', stage: 'ready' },
     '1.5': { title: ['Проверяем по требованиям', 'Талаптар бойынша тексеру'], products: 12, api: true, playwright: false, coverage: '100%', stage: 'ready' },
     '2.0': { title: ['Расследуем вместе', 'Бірге зерттейміз'], products: 40, api: true, playwright: true, coverage: '100% разделов', stage: 'preview' }
   });
