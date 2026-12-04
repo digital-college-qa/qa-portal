@@ -213,11 +213,11 @@ window.LEARN_ILLUSTRATIONS = {
   "qa-6": {
     "ru": [
       {
-        "src": "img/lessons/quantity-ru.svg?v=2",
-        "mobile": "img/lessons/quantity-ru-mobile.svg?v=2",
-        "title": "Количество: 0, 1, 10, 11",
-        "alt": "Количество: 0, 1, 10, 11. Учебное правило «от 1 до 10 включительно»: оба края разрешены. Проверяем также соседние значения снаружи.",
-        "caption": "Учебное правило «от 1 до 10 включительно»: оба края разрешены. Проверяем также соседние значения снаружи. Для своего поля бери границы из «Требований».",
+        "src": "img/lessons/quantity-ru.svg?v=3",
+        "mobile": "img/lessons/quantity-ru-mobile.svg?v=3",
+        "title": "Билеты: 0, 1, 6, 7",
+        "alt": "Билеты: 0, 1, 6, 7. Учебное правило кинотеатра «от 1 до 6 билетов включительно»: оба края разрешены. Проверяем также соседние значения снаружи.",
+        "caption": "Учебное правило кинотеатра «от 1 до 6 билетов включительно»: оба края разрешены. Проверяем также соседние значения снаружи. Для своего поля бери границы из «Требований».",
         "referenceCodes": []
       },
       {
@@ -231,11 +231,11 @@ window.LEARN_ILLUSTRATIONS = {
     ],
     "kz": [
       {
-        "src": "img/lessons/quantity-kz.svg?v=2",
-        "mobile": "img/lessons/quantity-kz-mobile.svg?v=2",
-        "title": "Саны: 0, 1, 10, 11",
-        "alt": "Саны: 0, 1, 10, 11. «1-ден 10-ға дейін қоса алғанда» оқу ережесі: екі шетіне де рұқсат бар. Сыртындағы көрші мәндерді де тексереміз.",
-        "caption": "«1-ден 10-ға дейін қоса алғанда» оқу ережесі: екі шетіне де рұқсат бар. Сыртындағы көрші мәндерді де тексереміз. Өз өрісіңнің шекараларын «Талаптардан» ал.",
+        "src": "img/lessons/quantity-kz.svg?v=3",
+        "mobile": "img/lessons/quantity-kz-mobile.svg?v=3",
+        "title": "Билеттер: 0, 1, 6, 7",
+        "alt": "Билеттер: 0, 1, 6, 7. Кинотеатрдың «1-ден 6-ға дейін билет, қоса алғанда» оқу ережесі: екі шетіне де рұқсат бар. Сыртындағы көрші мәндерді де тексереміз.",
+        "caption": "Кинотеатрдың «1-ден 6-ға дейін билет, қоса алғанда» оқу ережесі: екі шетіне де рұқсат бар. Сыртындағы көрші мәндерді де тексереміз. Өз өрісіңнің шекараларын «Талаптардан» ал.",
         "referenceCodes": []
       },
       {
@@ -515,8 +515,8 @@ window.LEARN_ILLUSTRATIONS = {
   "qa-13": {
     "ru": [
       {
-        "src": "img/lessons/api-negative-quantity-ru.svg?v=2",
-        "mobile": "img/lessons/api-negative-quantity-ru-mobile.svg?v=2",
+        "src": "img/lessons/api-negative-quantity-ru.svg?v=3",
+        "mobile": "img/lessons/api-negative-quantity-ru-mobile.svg?v=3",
         "title": "Неверное количество: отказ и пустая корзина",
         "alt": "Неверное количество: отказ и пустая корзина. Проверяем два ответа: POST с quantity 0 → 400 INVALID_QUANTITY; затем GET /cart → 200 и пустой items. Это ожидаемое поведение.",
         "caption": "Проверяем два ответа: POST с quantity 0 → 400 INVALID_QUANTITY; затем GET /cart → 200 и пустой items. Это ожидаемое поведение.",
@@ -542,8 +542,8 @@ window.LEARN_ILLUSTRATIONS = {
     ],
     "kz": [
       {
-        "src": "img/lessons/api-negative-quantity-kz.svg?v=2",
-        "mobile": "img/lessons/api-negative-quantity-kz-mobile.svg?v=2",
+        "src": "img/lessons/api-negative-quantity-kz.svg?v=3",
+        "mobile": "img/lessons/api-negative-quantity-kz-mobile.svg?v=3",
         "title": "Қате сан: бас тарту және бос себет",
         "alt": "Қате сан: бас тарту және бос себет. Екі жауапты тексереміз: quantity 0 бар POST → 400 INVALID_QUANTITY; кейін GET /cart → 200 және бос items. Бұл — күтілетін әрекет.",
         "caption": "Екі жауапты тексереміз: quantity 0 бар POST → 400 INVALID_QUANTITY; кейін GET /cart → 200 және бос items. Бұл — күтілетін әрекет.",
