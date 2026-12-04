@@ -273,6 +273,10 @@
         <ol class="ln-simple-list">${tasksList.map(s => `<li>${openLinks(inline(s, "s"))}</li>`).join("")}</ol>
         ${linkRow(siteLinks)}
         ${ai}
+        ${x.sampleInTasks ? `<h3>${kz ? "Толтыру мысалы" : "Пример заполнения"}</h3>
+        <p class="ln-sample-note">${esc(x.sample.note)}</p>
+        <div class="ln-code"><pre>${esc(x.sample.text)}</pre></div>
+        <h3>${kz ? "Сенің жұмысың — бос үлгіні толтыр" : "Твоя работа — заполни пустой шаблон"}</h3>` : ""}
         ${window.LEARN_PRACTICE ? window.LEARN_PRACTICE.render(work, L) : `<div class="ln-code"><pre>${esc(tplText)}</pre></div>`}
         <p class="ln-simple-submit">${openLinks(inline(submit, "s"))}</p>
       </section>
