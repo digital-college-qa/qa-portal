@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "417b9fc53e23698383c521929e1ddfae54e5503610f4fd278828dea21b569a0a",
+  "revision": "bdeb67f7f1ef512b809bd1847c851722afe5e21250c3d7237c88af7fb45b9fb2",
   "lessonUrl": "https://digital-college-qa.github.io/qa-portal/learn.html",
   "courses": {
     "qa": {
@@ -156,13 +156,13 @@
         "guided": true,
         "practiceKind": "written",
         "ru": {
-          "intro": "Отправим первый запрос в учебный API, прочитаем ответ и найдём этот запрос в DevTools → Network.",
-          "result": "Первый запрос: код, данные и Network",
+          "intro": "Заглянем «под капот» сайта — в DevTools. На своём напитке в магазине 1.5 поменяешь страницу в Elements, прочитаешь ошибку и введёшь команду в Console, а в Network увидишь, что прислал сервер, и решишь, чья ошибка.",
+          "result": "DevTools: Elements, Console и Network на своём напитке",
           "tasks": []
         },
         "kz": {
-          "intro": "Оқу API-ына алғашқы сұранысты жіберіп, жауапты оқимыз және бұл сұранысты DevTools → Network ішінен табамыз.",
-          "result": "Алғашқы сұраныс: код, деректер және Network",
+          "intro": "Сайттың «ішіне» — DevTools-қа үңілеміз. 1.5 дүкеніндегі өз сусыныңда Elements-те бетті өзгертесің, Console-да қатені оқып, команда жазасың, ал Network-те сервер не жібергенін көріп, кімнің қатесі екенін шешесің.",
+          "result": "DevTools: өз сусыныңдағы Elements, Console және Network",
           "tasks": []
         }
       },

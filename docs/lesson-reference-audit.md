@@ -7,13 +7,13 @@
 |---|---|---|
 | 1 | 11 / 11 | TC, CRT, MNU, CAT, ID |
 | 2 | 7 / 7 | CAT |
-| 3 | 11 / 11 | TC, CRT, MNU, PRD, ID |
-| 4 | 18 / 18 | BUG, MNU, PRD, CAT, SRC, ID, 3W |
-| 5 | 10 / 10 | TC, CRT, ORD, ID |
-| 6 | 5 / 5 | PRD |
-| 7 | 7 / 7 | CRT, REV, UI, UX, QA |
-| 8 | 15 / 15 | BUG, SRC, QA |
-| 9 | 5 / 5 | API, HTTP, JSON |
+| 3 | 15 / 15 | TC, CRT, MNU, PRD, ORD, NAV, LNG, ID, UI |
+| 4 | 17 / 17 | BUG, MNU, CAT, SRC, ID, 3W |
+| 5 | 9 / 9 | TC, SRC, ID |
+| 6 | 5 / 5 | SRC |
+| 7 | 7 / 7 | CAT, REV, UI, UX |
+| 8 | 17 / 17 | BUG, CAT, SRC, QA |
+| 9 | 7 / 7 | API, HTTP |
 | 10 | 7 / 7 | API, HTTP, JSON |
 | 11 | 5 / 5 | API, HTTP, JSON |
 | 12 | 6 / 6 | API |
