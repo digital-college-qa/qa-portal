@@ -15,6 +15,18 @@
       });
       return { items, quantity:items.reduce((n,i)=>n+i.quantity,0), subtotal:items.reduce((n,i)=>n+i.unitPrice*i.quantity,0) };
     }
+    // Карточка напитка на одном языке — её загружает страница напитка (?lang=ru|kz).
+    const drift={
+      '1:ru':(c,all)=>{c.description=all.find(x=>x.id===2)?.desc?.ru||c.description;},'3:ru':c=>{c.calories*=10;},
+      '5:ru':c=>{c.name='Раф ваниильный';},'7:ru':c=>{c.volumes.L=c.volumes.M;},'9:ru':c=>{c.category='coffee';},
+      '10:ru':c=>{c.inStock=true;},'2:kz':(c,all,p)=>{c.description=p.desc?.ru||c.description;},'4:kz':c=>{c.calories=27;},
+      '5:kz':c=>{c.name='Ванилді раф';},'6:kz':c=>{c.inStock=false;}
+    };
+    function drinkCard(p,lang,all){
+      const c={id:p.id,lang,name:p.name?.[lang]??'',description:p.desc?.[lang]??'',price:p.price,volumes:{...(p.volumes||{})},calories:p.nutrition?.calories??null,category:p.category||'coffee',inStock:p.inStock!==false};
+      if(read('qc_version','2.0')==='1.5')drift[p.id+':'+lang]?.(c,all,p);
+      return c;
+    }
     function commit(key,value,detail) { write(key,value);onChange({key,...detail}); }
     function handle({ method='GET', path='/', body, requestId='local' }) {
       const headers = { 'Content-Type':'application/json; charset=utf-8', 'X-Request-Id':requestId, 'Cache-Control':'no-store' };
@@ -33,7 +45,12 @@
         }
         if (parts.length!==2) return fail(404,'NOT_FOUND','Unknown resource');
         if (!p) return fail(404,'PRODUCT_NOT_FOUND','Product not found');
-        if (method==='GET') return reply(200,p);
+        if (method==='GET') {
+          const lang=url.searchParams.get('lang');
+          if (lang===null) return reply(200,p);
+          if (!['ru','kz'].includes(lang)) return fail(400,'INVALID_LANG','lang must be ru or kz');
+          return reply(200,drinkCard(p,lang,list));
+        }
         if (method==='PATCH') {
           const keys=Object.keys(data);
           if (!keys.length||keys.some(k=>!['price','inStock'].includes(k))) return fail(400,'INVALID_FIELD','Editable fields: price, inStock');

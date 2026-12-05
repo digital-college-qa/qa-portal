@@ -41,15 +41,85 @@
     if(!basic){$('search-form').onsubmit=e=>{e.preventDefault();search();};if(advanced)$('q').oninput=search;$('sort').onchange=()=>draw();document.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{category=b.dataset.category;document.querySelectorAll('[data-category]').forEach(c=>{c.classList.toggle('on',c===b);c.setAttribute('aria-pressed',c===b);});log('category.changed',{category});draw();});}
     if(advanced){$('network-mode').onchange=e=>{write('qc_network',e.target.value);log('network.configured',{mode:e.target.value});};['min-price','max-price'].forEach(id=>$(id).oninput=e=>{if(id==='min-price')low=Number(e.target.value);else high=Number(e.target.value);$('min-label').value=low;$('max-label').value=high===low?high+100:high;log('filter.changed',{low,high,step:e.target.step,category});draw();e.target.blur();});$('max-price').onkeydown=e=>{if(low>0&&e.key==='ArrowLeft'){e.preventDefault();low=Math.max(0,low-100);$('min-price').value=low;$('min-label').value=low;log('slider.changed',{thumb:'min',source:'max',low});draw();}};$('diet').onchange=e=>{diet=e.target.checked?'vegan':'';draw();};$('stock').onchange=e=>{stock=e.target.checked;draw();};$('reset-filters').onclick=()=>{category='all';diet='';low=0;high=4000;stock=false;$('min-price').value=0;$('max-price').value=4000;$('min-label').value=0;$('max-label').value=4000;$('stock').checked=false;log('filter.reset');draw();};}draw();
   };
+  // 1.5: страница напитка получает карточку напитка с учебного сервера (training-api) — запрос виден в DevTools → Network.
+  let drinkStore=null,drinkNet=null;
+  const drinkApi=()=>drinkStore||(drinkStore=QAStore.createStore({read,write,seed:PRODUCTS}));
+  function drinkNetwork(){
+    if(drinkNet)return drinkNet;
+    return drinkNet=(async()=>{
+      if(!window.QAStore||!navigator.serviceWorker||!window.isSecureContext)return false;
+      navigator.serviceWorker.addEventListener('message',event=>{
+        if(event.data?.type!=='qa-api-request'||!event.ports?.[0])return;
+        let answer;
+        try{answer=drinkApi().handle({...event.data.payload,requestId:crypto.randomUUID?crypto.randomUUID():String(Date.now())});}
+        catch(_){answer={status:500,headers:{'Content-Type':'application/json'},body:{error:{code:'INTERNAL_ERROR',message:'Teaching API error'}}};}
+        event.ports[0].postMessage(answer);
+      });
+      try{navigator.serviceWorker.startMessages?.();}catch(_){}
+      try{
+        await navigator.serviceWorker.register('api-worker.js');await navigator.serviceWorker.ready;
+        if(!navigator.serviceWorker.controller)await new Promise(resolve=>{const timer=setTimeout(resolve,3000);navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timer);resolve();},{once:true});});
+      }catch(_){return false;}
+      return Boolean(navigator.serviceWorker.controller);
+    })();
+  }
+  async function loadDrink(p){
+    const path='/products/'+p.id+'?lang='+(kz()?'kz':'ru');
+    if(await drinkNetwork()){
+      try{const response=await fetch('training-api'+path,{headers:{Accept:'application/json'}});if((response.headers.get('Content-Type')||'').includes('json'))return{data:await response.json(),network:true};}catch(_){}
+    }
+    return{data:drinkApi().handle({method:'GET',path}).body,network:false};
+  }
+  const skew={
+    '2:ru':v=>{v.volumes.L=v.volumes.M;},'4:ru':v=>{v.category='decaf';},'6:ru':v=>{v.inStock=false;},'8:ru':(v,c)=>{v.calories=c.price;},
+    '11:ru':(v,c,p)=>{v.name=p.name.kz;},'12:ru':v=>{v.description=String(v.description).split(' ').slice(0,4).join(' ');},
+    '1:kz':v=>{v.category='decaf';},'3:kz':v=>{v.volumes={S:v.volumes.L,M:v.volumes.M,L:v.volumes.S};},'7:kz':(v,c,p)=>{v.description=p.desc.ru;},'8:kz':v=>{v.categoryCode=true;}
+  };
+  function showDrink(c,p,el){
+    const v={...c,volumes:{...(c.volumes||{})}};skew[p.id+':'+(kz()?'kz':'ru')]?.(v,c,p);
+    const h=el.querySelector('.product-info h1'),d=h.nextElementSibling,box=$('drink-facts');
+    h.textContent=v.name;d.textContent=v.description;
+    const category=v.categoryCode?v.category:v.category==='decaf'?tr('Без кофеина','Кофеинсіз'):tr('Кофе','Кофе');
+    box.innerHTML=`<p id="fact-volumes">${tr('Объём','Көлемі')}: ${['S','M','L'].map(s=>`${s} ${esc(v.volumes[s])} мл`).join(' · ')}</p><p id="fact-calories">${tr('Калорийность (M)','Калориясы (M)')}: ${esc(v.calories)} ккал</p><p id="fact-category">${tr('Категория','Санаты')}: ${esc(category)}</p><p id="fact-stock">${tr('Наличие','Қолжетімділігі')}: ${v.inStock?tr('В наличии','Бар'):tr('Нет в наличии','Қолжетімсіз')}</p>`;
+  }
+  function drinkFromServer(p,el){
+    const h=el.querySelector('.product-info h1'),d=h.nextElementSibling;
+    h.textContent=tr('Загрузка…','Жүктелуде…');d.textContent='';
+    d.insertAdjacentHTML('afterend',`<div class="food-facts" id="drink-facts" aria-live="polite"><p>${tr('Загружаем данные напитка…','Сусын деректері жүктелуде…')}</p></div>`);
+    loadDrink(p).then(({data,network})=>{
+      if(!data||data.error)throw Error('no data');
+      showDrink(data,p,el);
+      if(!network&&$('product-state'))$('product-state').textContent=tr('Обнови страницу (F5), чтобы запрос данных напитка был виден в DevTools → Network.','Сусын деректерінің сұранысы DevTools → Network ішінде көрінуі үшін бетті жаңарт (F5).');
+      slip(p,'load');
+    }).catch(()=>{h.textContent=name(p);d.textContent=p.desc[kz()?'kz':'ru'];if($('drink-facts'))$('drink-facts').innerHTML='';});
+  }
+  const slips={
+    '1:ru':['size:L','TypeError',"Cannot read properties of undefined (reading 'L')"],'2:ru':['favorite','ReferenceError','favoriteIcon is not defined'],
+    '3:ru':['syrup:caramel','TypeError','syrupPrices.caramel.toFixed is not a function'],'4:ru':['milk:oat','TypeError',"Cannot read properties of null (reading 'classList')"],
+    '5:ru':['plus','TypeError',"Cannot set properties of null (setting 'textContent')"],'6:ru':['add','promise','Cart sync failed: 409 Conflict'],
+    '7:ru':['size:S','TypeError',"Cannot read properties of undefined (reading 'mod')"],'8:ru':['qty','SyntaxError',v=>`Unexpected token 'q', "qty=${v}" is not valid JSON`],
+    '9:ru':['syrup:vanilla','ReferenceError','vanillaSyrup is not defined'],'10:ru':['load','TypeError',"Cannot read properties of undefined (reading 'season')"],
+    '11:ru':['add','TypeError','item.price.replace is not a function'],'12:ru':['milk:oat','Error','Milk option "oat" is not supported for decaf'],
+    '1:kz':['add','TypeError',"Cannot read properties of undefined (reading 'kz')"],'2:kz':['size:S','ReferenceError','tr_kz is not defined'],
+    '3:kz':['plus','TypeError',"Cannot read properties of null (reading 'value')"],'4:kz':['favorite','promise','Favorites request failed: 500'],
+    '5:kz':['syrup:caramel','TypeError',"Cannot read properties of undefined (reading 'caramel')"],'6:kz':['load','TypeError',"Cannot read properties of undefined (reading 'length')"],
+    '7:kz':['size:L','TypeError','volumeLabel.toUpperCase is not a function'],'8:kz':['milk:oat','ReferenceError','oatMilkKz is not defined']
+  };
+  function slip(p,event,value){
+    if(!middle)return;const s=slips[p.id+':'+(kz()?'kz':'ru')];if(!s||s[0]!==event)return;
+    const text=typeof s[2]==='function'?s[2](value):s[2];
+    if(s[1]==='promise'){Promise.reject(new Error(text));return;}
+    const Kind={TypeError,ReferenceError,SyntaxError,Error}[s[1]];setTimeout(()=>{throw new Kind(text);});
+  }
   pages.product=el=>{
     const p=product(new URLSearchParams(location.search).get('id'));if(!p){el.innerHTML=`<section class="section"><h1>${tr('Товар не найден','Тауар табылмады')}</h1><a href="menu.html">${tr('В меню','Мәзірге')}</a></section>`;return;}
     let size='M',qty=1;const food=p.id>14;
     el.innerHTML=`<section class="section"><a href="${basic?'cart.html':'menu.html'}">← ${tr('В меню','Мәзірге')}</a><div class="product"><div class="product-img"><img src="${image(p)}" alt="${esc(name(p))}"></div><div class="product-info"><span class="eyebrow">QALA FAVOURITES</span><h1>${esc(name(p))}</h1><p>${esc(p.desc[kz()?'kz':'ru'])}</p>${!basic?`<button class="favorite ${!middle&&favorites().includes(p.id)?'selected':''}" id="favorite" aria-pressed="${favorites().includes(p.id)}">♡ ${tr('В избранное','Таңдаулыға')}</button>`:''}${!basic&&!food?`<div class="opt"><span id="vol">${p.volumes.M} мл</span><div class="sizes">${SIZES.map(s=>`<button type="button" class="size ${s.code===size?'on':''}" data-size="${s.code}">${s.code}</button>`).join('')}</div></div><label>${tr('Сироп','Сироп')}<select id="syrup"><option value="">${tr('Без сиропа','Сиропсыз')}</option><option value="vanilla">${tr('Ваниль','Ваниль')} +200 ₸</option><option value="caramel">${tr('Карамель','Карамель')} +200 ₸</option></select></label><label>${tr('Молоко','Сүт')}<select id="milk"><option value="regular">${tr('Обычное','Қалыпты')}</option><option value="oat">${tr('Овсяное','Сұлы')} +300 ₸</option></select></label>`:''}${advanced?`<div class="food-facts"><p>${tr('Состав','Құрамы')}: ${esc(p.ingredients[kz()?'kz':'ru'])}</p><p>${tr('Аллергены','Аллергендер')}: ${esc(p.allergens.join(', ')||tr('нет','жоқ'))}</p><p id="nutrition">${p.nutrition.calories} ккал</p></div>${!food?`<label class="check"><input id="combo" type="checkbox"> ${tr('Комбо с сэндвичем','Сэндвичпен комбо')} +1500 ₸</label>`:''}`:''}<div class="opt"><label for="qty">${tr('Количество','Саны')}</label><div class="qty"><button type="button" id="minus" aria-label="${tr('Уменьшить','Азайту')}">−</button><input id="qty" type="number" min="1" max="10" value="1"><button type="button" id="plus" aria-label="${tr('Увеличить','Көбейту')}">+</button></div></div><div class="buy"><strong class="price big" id="sum"></strong><button class="btn" id="add" ${p.inStock?'':'disabled'}>${!p.inStock?tr('Нет в наличии','Қолжетімсіз'):basic&&p.id===1?'В корзину':tr('В корзину','Себетке')}</button></div><p id="product-state" role="status"></p></div></div></section>`;
     const item=()=>({id:p.id,size,syrup:Boolean($('syrup')?.value),syrupType:$('syrup')?.value||'',milk:$('milk')?.value||'regular',combo:Boolean($('combo')?.checked),qty});
     const most=basic?5:middle?9:10;const draw=()=>{qty=Math.max(1,Math.min(most,Math.trunc(Number(qty)||1)));$('qty').value=qty;$('minus').disabled=qty<=1;$('plus').disabled=qty>=most;$('sum').textContent=money((unit(item())+(basic&&p.id===1?50:0))*qty);document.querySelectorAll('[data-size]').forEach(b=>b.classList.toggle('on',b.dataset.size===size));if($('vol'))$('vol').textContent=p.volumes[size]+' мл';};
-    $('minus').onclick=()=>{qty--;draw();};$('plus').onclick=()=>{qty++;draw();};$('qty').oninput=e=>{qty=e.target.value;draw();};document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{size=b.dataset.size;draw();});['syrup','milk','combo'].forEach(id=>{if($(id))$(id).onchange=draw;});
-    if($('favorite'))$('favorite').onclick=()=>{let ids=favorites();ids=ids.includes(p.id)?ids.filter(id=>id!==p.id):ids.concat(p.id);write('qc_favorites',ids);$('favorite').setAttribute('aria-pressed',ids.includes(p.id));if(!middle)$('favorite').classList.toggle('selected',ids.includes(p.id));toast(tr('Избранное обновлено','Таңдаулы жаңарды'));};
-    $('add').onclick=()=>{if(!p.inStock)return;const next=item(),items=advanced?pageCart.slice():cart(),same=basic&&p.id===4?null:items.find(i=>i.id===next.id&&i.size===size&&i.syrup===next.syrup&&(middle||i.syrupType===next.syrupType)&&(i.milk||'regular')===next.milk&&Boolean(i.combo)===next.combo);if(same)same.qty=Math.min(10,same.qty+qty);else items.push(next);saveCart(items);pageCart=items;log('cart.item.added',{productId:p.id,qty,configuration:next});toast(tr('Добавлено в корзину','Себетке қосылды'));};draw();
+    $('minus').onclick=()=>{qty--;draw();slip(p,'minus');};$('plus').onclick=()=>{qty++;draw();slip(p,'plus');};$('qty').oninput=e=>{qty=e.target.value;draw();slip(p,'qty',e.target.value);};document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{size=b.dataset.size;draw();slip(p,'size:'+size);});['syrup','milk','combo'].forEach(id=>{if($(id))$(id).onchange=()=>{draw();slip(p,id+':'+$(id).value);};});
+    if($('favorite'))$('favorite').onclick=()=>{let ids=favorites();ids=ids.includes(p.id)?ids.filter(id=>id!==p.id):ids.concat(p.id);write('qc_favorites',ids);$('favorite').setAttribute('aria-pressed',ids.includes(p.id));if(!middle)$('favorite').classList.toggle('selected',ids.includes(p.id));toast(tr('Избранное обновлено','Таңдаулы жаңарды'));slip(p,'favorite');};
+    $('add').onclick=()=>{if(!p.inStock)return;const next=item(),items=advanced?pageCart.slice():cart(),same=basic&&p.id===4?null:items.find(i=>i.id===next.id&&i.size===size&&i.syrup===next.syrup&&(middle||i.syrupType===next.syrupType)&&(i.milk||'regular')===next.milk&&Boolean(i.combo)===next.combo);if(same)same.qty=Math.min(10,same.qty+qty);else items.push(next);saveCart(items);pageCart=items;log('cart.item.added',{productId:p.id,qty,configuration:next});toast(tr('Добавлено в корзину','Себетке қосылды'));slip(p,'add');};draw();if(middle)drinkFromServer(p,el);
     if(advanced){
       const reviews=read('qc_reviews',{});el.querySelector('section').insertAdjacentHTML('beforeend',`<section class="reviews"><h2>${tr('Отзывы','Пікірлер')}</h2><div id="reviews"></div>${user()?`<form id="review-form" class="form"><label>${tr('Оценка','Баға')}<select id="stars">${[5,4,3,2,1].map(n=>`<option>${n}</option>`).join('')}</select></label><label>${tr('Отзыв','Пікір')}<textarea id="review" minlength="5" maxlength="300" required></textarea></label><button class="btn">${tr('Опубликовать','Жариялау')}</button></form>`:`<a href="login.html">${tr('Войди, чтобы написать отзыв','Пікір жазу үшін кір')}</a>`}</section>`);
       const drawReviews=()=>$('reviews').innerHTML=(reviews[p.id]||[]).map(r=>`<article><strong>${esc(r.author)} · ${'★'.repeat(r.stars)}</strong><p>${esc(r.text)}</p></article>`).join('')||`<p>${tr('Пока нет отзывов','Әзірге пікір жоқ')}</p>`;
