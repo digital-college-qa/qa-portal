@@ -1,4 +1,5 @@
 """Original, bilingual teaching illustrations (CC0). No live shop bug is depicted.
+Exception: pair 9 slides devtools-*.svg inline Chrome DevTools icons (BSD-3-Clause, scripts/devtools-icons/LICENSE).
 Run from any directory: python scripts/build-lesson-illustrations.py
 Pillow measures real font widths; exported images are standalone SVG, without scripts.
 """
@@ -345,6 +346,257 @@ def api_tester(c):
     c.note(c.tr('В Network этот запрос можно найти фильтром products.','Network ішінде осы сұрауды products сүзгісімен табуға болады.'))
 
 
+# ---- Pair 9: DevTools panels drawn as they look in Chrome (light theme).
+# The icons are the real Chrome DevTools icons, BSD-3-Clause, see scripts/devtools-icons/LICENSE.
+DT_ICONS = ROOT / 'scripts' / 'devtools-icons'
+MONO = 'C:/Windows/Fonts/consola.ttf'
+DT_BLUE, DT_INK, DT_GREY, DT_LINE, DT_BAR = '#0b57d0', '#1f1f1f', '#5f6368', '#c4c7c5', '#f3f6fc'
+DT_TAG, DT_ATTR, DT_VAL, DT_STR, DT_NUM = '#881280', '#994500', '#1a1aa6', '#c41a16', '#1a1aa6'
+DT_ERR, DT_ERR_BG, DT_SEL, DT_OK = '#b3261e', '#fcebeb', '#d3e3fd', '#1e8e3e'
+_icons = {}
+
+def icon(c, name, x, y, size=24, color=DT_GREY):
+    if name not in _icons:
+        svg = (DT_ICONS/f'{name}.svg').read_text(encoding='utf8')
+        base = float(re.search(r'width="(\d+)"', svg).group(1))
+        _icons[name] = (base, ''.join(re.findall(r'<(?:path|circle)\b[^>]*/>', svg)))
+    base, shapes = _icons[name]
+    dt_note(c)
+    shapes = re.sub(r'fill="(?:black|#000)"', f'fill="{color}"', shapes)
+    c.parts.append(f'<g transform="translate({x:.1f} {y:.1f}) scale({size/base:.3f})">{shapes}</g>')
+
+def mono(c, x, y, spans, size=19):
+    """One line of code in several colours. Returns the x where every span starts and the end x."""
+    font = ImageFont.truetype(MONO, size); xs = []
+    for value, color in spans:
+        xs.append(x)
+        c.parts.append(f'<text x="{x:.1f}" y="{y}" font-size="{size}" font-family="Consolas, Menlo, monospace" fill="{color}">{escape(value)}</text>')
+        x += font.getlength(value)
+    return xs, x
+
+def mono_lines(value, width, size):
+    font = ImageFont.truetype(MONO, size); lines = ['']
+    for word in value.split(' '):
+        candidate = (lines[-1]+' '+word).strip()
+        if lines[-1] and font.getlength(candidate) > width: lines.append(word)
+        else: lines[-1] = candidate
+    return lines
+
+def small(c, x, y, value, color=DT_GREY, size=18, bold=False):
+    weight = '700' if bold else '400'
+    c.parts.append(f'<text x="{x:.1f}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{color}">{escape(value)}</text>')
+    return x + ImageFont.truetype(FONT.replace('arial.ttf','arialbd.ttf') if bold else FONT, size).getlength(value)
+
+def dt_frame(c):
+    slot = len(c.parts); c.parts.append(''); return slot
+
+def dt_close(c, slot, x, y, w, bottom):
+    c.parts[slot] = f'<rect x="{x}" y="{y}" width="{w}" height="{bottom-y:.0f}" rx="8" fill="#fff" stroke="{DT_LINE}"/>'
+    c.y = bottom + 22
+
+def dt_note(c):
+    if not any('Chromium' in part for part in c.parts): c.parts.append('<!-- Icons: Chrome DevTools, Copyright The Chromium Authors, BSD-3-Clause, see scripts/devtools-icons/LICENSE -->')
+
+def dt_bar(c, x, y, w, active, errors=0):
+    """Main DevTools toolbar: element picker, device mode, panel tabs, error counter, settings.
+    On the phone-width image the tabs move to a second row."""
+    two = c.mobile; h = 92 if two else 48
+    c.parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{DT_BAR}" stroke="{DT_LINE}"/>')
+    icon(c, 'select-element', x+10, y+12, 24, DT_BLUE if active == 'pick' else DT_GREY)
+    icon(c, 'devices', x+44, y+12, 24)
+    c.parts.append(f'<path d="M{x+80} {y+12}v24" stroke="{DT_LINE}" stroke-width="2"/>')
+    rx = x + w - 6
+    for name in ['cross', 'dots-vertical', 'gear']:
+        rx -= 32; icon(c, name, rx, y+12, 24)
+    if errors:
+        rx -= 46; icon(c, 'cross-circle-filled', rx, y+13, 22, '#dc362e'); small(c, rx+26, y+31, str(errors), DT_ERR, 18, True)
+    if two: c.parts.append(f'<path d="M{x} {y+48}h{w}" stroke="{DT_LINE}"/>')
+    tabs = ['Elements', 'Console', 'Network'] if two else ['Elements', 'Console', 'Sources', 'Network', 'Application', 'Security']
+    tx, ty = (x+14, y+77) if two else (x+96, y+31)
+    font = ImageFont.truetype(FONT, 19)
+    for tab in tabs:
+        tw = font.getlength(tab)
+        small(c, tx, ty, tab, DT_INK if tab == active else DT_GREY, 19, tab == active)
+        if tab == active: c.parts.append(f'<rect x="{tx-6:.1f}" y="{ty+11}" width="{tw+14:.1f}" height="3" fill="{DT_BLUE}"/>')
+        tx += tw + 26
+    small(c, tx, ty, '»', DT_GREY, 21, True)
+    return y + h
+
+def legend(c, rows):
+    """Explanations under a panel. A key is ('icon', name[, colour]) or ('key', label)."""
+    bold = ImageFont.truetype(FONT.replace('arial.ttf','arialbd.ttf'), 19)
+    for key, value in rows:
+        x, y = 24, c.y
+        if key[0] == 'icon':
+            kw = 48; c.box(x, y, kw, 44, '#fff', LINE, r=10); icon(c, key[1], x+10, y+8, 28, key[2] if len(key) > 2 else DT_INK)
+        else:
+            kw = bold.getlength(key[1]) + 26; c.box(x, y, kw, 44, '#fff', LINE, r=10); small(c, x+13, y+29, key[1], DT_INK, 19, True)
+        bottom = c.text(x+kw+14, y+29, value, 22, INK, c.w-24-(x+kw+14))
+        c.y = max(y+44, bottom+10) + 14
+
+def devtools_open(c):
+    x, w = 24, c.w-48
+    c.y = c.text(24, c.y+6, c.tr('Открыть: F12 · Ctrl+Shift+I · или правый клик по странице → «Просмотреть код»', 'Ашу: F12 · Ctrl+Shift+I · не беттегі оң жақ батырма → «Просмотреть код»'), 22, INK, w, bold=True) + 30
+    c.y = dt_bar(c, x, c.y, w, 'Elements', errors=1) + 24
+    legend(c, [
+        (('icon', 'select-element', DT_BLUE), c.tr('Выбрать элемент: нажми и кликни по месту на странице — откроется его код. Ctrl+Shift+C', 'Элементті таңдау: бас та, беттегі орынды шерт — оның коды ашылады. Ctrl+Shift+C')),
+        (('icon', 'devices'), c.tr('Режим телефона: страница в ширину экрана телефона. Ctrl+Shift+M', 'Телефон режимі: бет телефон экранының еніндей болады. Ctrl+Shift+M')),
+        (('key', 'Elements'), c.tr('Вкладки-разделы. В русском Chrome: Элементы, Консоль, Источники, Сеть, Приложение, Безопасность. » — остальные вкладки.', 'Қойынды-бөлімдер. Орыс тіліндегі Chrome-да: Элементы, Консоль, Источники, Сеть, Приложение, Безопасность. » — қалған қойындылар.')),
+        (('icon', 'cross-circle-filled', '#dc362e'), c.tr('Красный значок с числом — на странице есть ошибки. Их список — в Console.', 'Саны бар қызыл белгі — бетте қателер бар. Олардың тізімі — Console-да.')),
+        (('icon', 'gear'), c.tr('Настройки DevTools: тема и язык панелей.', 'DevTools баптаулары: тақырып және панель тілі.')),
+        (('icon', 'dots-vertical'), c.tr('Меню: где держать панель — справа, снизу или отдельным окном.', 'Мәзір: панельді қайда ұстау — оң жақта, төменде не бөлек терезеде.')),
+        (('icon', 'cross'), c.tr('Закрыть DevTools. Снова открыть — F12.', 'DevTools-ты жабу. Қайта ашу — F12.')),
+    ])
+
+def devtools_elements(c):
+    x, w = 24, c.w-48; slot = dt_frame(c); top = c.y
+    y = dt_bar(c, x, top, w, 'Elements') + 10
+    size, lh = (17, 34) if c.mobile else (20, 38)
+    rows = [
+        (0, [('<div ', DT_TAG), ('class', DT_ATTR), ('="film"', DT_VAL), ('>', DT_TAG)], ''),
+        (1, [('<h1>', DT_TAG), ('Дюна', DT_INK), ('</h1>', DT_TAG)], 'edit'),
+        (1, [('<p>', DT_TAG), ('Фантастика · 166 мин', DT_INK), ('</p>', DT_TAG)], ''),
+        (1, [('<button ', DT_TAG), ('disabled', DT_ATTR), ('>−</button>', DT_TAG)], 'attr'),
+        (0, [('</div>', DT_TAG)], ''),
+    ]
+    for depth, spans, mark in rows:
+        y += lh
+        if mark == 'edit': c.parts.append(f'<rect x="{x+1}" y="{y-lh+9}" width="{w-2}" height="{lh}" fill="{DT_SEL}"/>')
+        xs, end = mono(c, x+16+depth*26, y, spans, size)
+        if mark == 'edit':
+            right = xs[2]
+            c.parts.append(f'<rect x="{xs[1]-1:.1f}" y="{y-size-2}" width="{right-xs[1]+2:.1f}" height="{size+10}" rx="3" fill="#fff" stroke="{DT_BLUE}" stroke-width="2"/>')
+            mono(c, xs[1], y, [('Дюна', DT_INK)], size)
+            if not c.mobile: small(c, end+14, y, '== $0', DT_GREY, 17)
+        if mark == 'attr':
+            c.parts.append(f'<rect x="{xs[1]-1:.1f}" y="{y-size-2}" width="{xs[2]-xs[1]+1:.1f}" height="{size+10}" rx="3" fill="none" stroke="#e37400" stroke-width="2"/>')
+    dt_close(c, slot, x, top, w, y+22)
+    legend(c, [
+        (('icon', 'select-element', DT_BLUE), c.tr('Нажми стрелку и кликни по названию фильма на странице — в коде подсветится его строка <h1>.', 'Көрсеткіні басып, беттегі фильм атауын шерт — кодта оның <h1> жолы белгіленеді.')),
+        (('key', '2×'), c.tr('Двойной клик по тексту между тегами — впиши свой и нажми Enter. Так проверяют длинные тексты.', 'Тегтер арасындағы мәтінді екі рет бас — өзіңдікін жазып, Enter бас. Ұзын мәтінді осылай тексереді.')),
+        (('key', 'disabled'), c.tr('Атрибут disabled делает кнопку серой. Двойной клик по нему → сотри → Enter: кнопка оживёт. Сайт всё равно не должен дать сделать лишнее.', 'disabled атрибуты батырманы сұр етеді. Оны екі рет бас → өшір → Enter: батырма белсенді болады. Сайт бәрібір артық әрекетке жол бермеуі керек.')),
+        (('key', 'F5'), c.tr('Все правки только в твоём браузере: после F5 страница снова такая, как прислал сервер.', 'Барлық түзету тек сенің браузеріңде: F5-тен кейін бет сервер жібергендей қайта шығады.')),
+    ])
+
+def devtools_console(c):
+    x, w = 24, c.w-48; slot = dt_frame(c); top = c.y
+    y = dt_bar(c, x, top, w, 'Console', errors=1)
+    icon(c, 'left-panel-open', x+10, y+10, 24); icon(c, 'clear', x+44, y+10, 24)
+    tx = small(c, x+84, y+29, 'top', DT_INK, 18); icon(c, 'triangle-down', tx+4, y+15, 16)
+    icon(c, 'eye', tx+30, y+10, 24)
+    fx = tx+66; fw = (x+w-12-fx) if c.mobile else 300
+    c.box(fx, y+8, fw, 30, '#fff', DT_LINE, r=6); small(c, fx+10, y+29, 'Filter', '#80868b', 17)
+    if not c.mobile:
+        lx = small(c, fx+fw+18, y+29, 'Default levels', DT_INK, 18); icon(c, 'triangle-down', lx+4, y+15, 16)
+    c.parts.append(f'<path d="M{x} {y+46}h{w}" stroke="{DT_LINE}"/>')
+    y += 46
+    size = 16 if c.mobile else 18; lh = size+12
+    msg = "Uncaught TypeError: Cannot read properties of undefined (reading 'seats')"
+    lines = mono_lines(msg, w-56-(0 if c.mobile else 150), size)
+    h = len(lines)*lh + (lh if c.mobile else 0) + 18
+    c.parts.append(f'<rect x="{x+1}" y="{y}" width="{w-2}" height="{h}" fill="{DT_ERR_BG}"/><path d="M{x} {y}h{w}M{x} {y+h}h{w}" stroke="#f9dedc"/>')
+    icon(c, 'cross-circle-filled', x+12, y+10, 22, '#dc362e')
+    for i, line in enumerate(lines): mono(c, x+44, y+28+i*lh, [(line, DT_ERR)], size)
+    link = 'cinema.js:214'; lw = ImageFont.truetype(FONT, 17).getlength(link)
+    ly = y+28+(len(lines)*lh if c.mobile else 0); lx = x+w-14-lw
+    small(c, lx, ly, link, DT_GREY, 17); c.parts.append(f'<path d="M{lx:.1f} {ly+4}h{lw:.1f}" stroke="{DT_GREY}"/>')
+    y += h
+    for prompt, spans in [('›', [('document.title', DT_INK)]), ('‹·', [("'Кинотеатр — Дюна'", DT_STR)]), ('›', [('|', DT_BLUE)])]:
+        y += lh+6
+        small(c, x+14, y, prompt, DT_BLUE if prompt == '›' else DT_GREY, 22, True)
+        mono(c, x+44, y, spans, size)
+        c.parts.append(f'<path d="M{x} {y+12}h{w}" stroke="#eceff1"/>')
+    dt_close(c, slot, x, top, w, y+20)
+    legend(c, [
+        (('icon', 'clear'), c.tr('Очистить Console — Ctrl+L. Очищай перед проверкой, чтобы видеть только новые ошибки.', 'Console-ды тазалау — Ctrl+L. Тексерер алдында тазала, сонда тек жаңа қателер көрінеді.')),
+        (('icon', 'cross-circle-filled', '#dc362e'), c.tr('Красная строка — ошибка. Скопируй её текст целиком и файл:строка справа — их ждёт разработчик.', 'Қызыл жол — қате. Мәтінін толық және оң жақтағы файл:жолды көшір — оларды әзірлеуші күтеді.')),
+        (('key', '›'), c.tr('Строка для команд: напечатай команду и нажми Enter — ответ появится ниже.', 'Команда жолы: команданы жазып, Enter бас — жауап төменде шығады.')),
+        (('key', 'allow pasting'), c.tr('Вставляешь команду через Ctrl+V — Chrome попросит напечатать эти слова. Напечатай и нажми Enter.', 'Команданы Ctrl+V арқылы қойсаң, Chrome осы сөздерді жазуды сұрайды. Жаз да, Enter бас.')),
+    ])
+
+def devtools_network(c):
+    x, w = 24, c.w-48; slot = dt_frame(c); top = c.y
+    y = dt_bar(c, x, top, w, 'Network')
+    icon(c, 'record-start', x+10, y+10, 24, '#dc362e'); icon(c, 'clear', x+44, y+10, 24)
+    c.parts.append(f'<path d="M{x+78} {y+12}v22" stroke="{DT_LINE}" stroke-width="2"/>')
+    icon(c, 'filter', x+88, y+10, 24, DT_BLUE); icon(c, 'search', x+122, y+10, 24)
+    if not c.mobile:
+        for i, label in enumerate(['Preserve log', 'Disable cache']):
+            bx = x+180+i*190; c.box(bx, y+15, 16, 16, '#fff', DT_GREY, r=3); small(c, bx+24, y+29, label, DT_INK, 18)
+    c.parts.append(f'<path d="M{x} {y+46}h{w}" stroke="{DT_LINE}"/>')
+    y += 46
+    fw = 150 if c.mobile else 220
+    c.box(x+10, y+8, fw, 30, '#fff', DT_BLUE, r=6); small(c, x+20, y+29, 'films', DT_INK, 18)
+    cx = x+fw+24
+    for chip in (['All', 'Fetch/XHR'] if c.mobile else ['All', 'Fetch/XHR', 'Doc', 'CSS', 'JS', 'Img']):
+        cw = ImageFont.truetype(FONT, 17).getlength(chip)+18
+        if chip == 'All': c.box(cx, y+10, cw, 26, '#d3e3fd', 'none', r=13)
+        small(c, cx+9, y+29, chip, DT_INK, 17); cx += cw+6
+    c.parts.append(f'<path d="M{x} {y+46}h{w}" stroke="{DT_LINE}"/>')
+    y += 46
+    cols = [(0, 'Name'), (0.52, 'Status'), (0.72, 'Type')] if c.mobile else [(0, 'Name'), (0.36, 'Status'), (0.5, 'Type'), (0.66, 'Size'), (0.84, 'Time')]
+    rows = [['films.css', '200', 'stylesheet', '2.1 kB', '18 ms'], ['7?lang=ru', '200', 'fetch', '412 B', '35 ms']]
+    for i, cells in enumerate([['Name', 'Status', 'Type', 'Size', 'Time']]+rows):
+        if i == 2: c.parts.append(f'<rect x="{x+1}" y="{y}" width="{w-2}" height="38" fill="{DT_SEL}"/>')
+        for (frac, _), value in zip(cols, cells):
+            small(c, x+12+frac*(w-24), y+26, value, DT_GREY if i == 0 else DT_INK, 17, i == 0)
+        c.parts.append(f'<path d="M{x} {y+38}h{w}" stroke="#eceff1"/>')
+        y += 38
+    def subtabs(y, active):
+        icon(c, 'cross', x+10, y+8, 20)
+        tx = x+42
+        for tab in (['Headers', 'Preview', 'Response'] if c.mobile else ['Headers', 'Preview', 'Response', 'Timing']):
+            tw = ImageFont.truetype(FONT, 18).getlength(tab)
+            small(c, tx, y+25, tab, DT_INK if tab == active else DT_GREY, 18, tab == active)
+            if tab == active: c.parts.append(f'<rect x="{tx-5:.1f}" y="{y+34}" width="{tw+10:.1f}" height="3" fill="{DT_BLUE}"/>')
+            tx += tw+22
+        c.parts.append(f'<path d="M{x} {y+37}h{w}" stroke="{DT_LINE}"/>')
+        return y+37
+    y = subtabs(y+10, 'Headers') + 8
+    size = 16 if c.mobile else 18
+    for label, value, ok in [('Request URL', 'cinema.example/api/films/7?lang=ru', False), ('Request Method', 'GET', False), ('Status Code', '200 OK', True)]:
+        if c.mobile:
+            y += 28; small(c, x+14, y, label, DT_GREY, 17, True); y += 26; vx = x+14
+        else:
+            y += 32; small(c, x+14, y, label, DT_GREY, 18, True); vx = x+200
+        if ok: c.parts.append(f'<circle cx="{vx+7}" cy="{y-6}" r="7" fill="{DT_OK}"/>'); vx += 22
+        mono(c, vx, y, [(value, DT_INK)], size)
+    y = subtabs(y+18, 'Preview') + 4
+    for depth, spans in [(0, [('▼ {name: "Дюна", minutes: 166, …}', DT_INK)]), (1, [('name', DT_TAG), (': ', DT_INK), ('"Дюна"', DT_STR)]),
+                         (1, [('minutes', DT_TAG), (': ', DT_INK), ('166', DT_NUM)]), (1, [('age', DT_TAG), (': ', DT_INK), ('18', DT_NUM)]),
+                         (1, [('inCinema', DT_TAG), (': ', DT_INK), ('true', DT_NUM)])]:
+        y += 30; mono(c, x+14+depth*24, y, spans, size)
+    dt_close(c, slot, x, top, w, y+18)
+    legend(c, [
+        (('icon', 'record-start', '#dc362e'), c.tr('Красная точка — Network записывает запросы. Открой вкладку до F5, иначе список пуст.', 'Қызыл нүкте — Network сұрауларды жазып жатыр. Қойындыны F5-тен бұрын аш, әйтпесе тізім бос.')),
+        (('key', 'films'), c.tr('Фильтр — часть адреса запроса, например films или products. Потом F5 и клик по нужной строке.', 'Сүзгі — сұрау мекенжайының бөлігі, мысалы films не products. Содан кейін F5 және керек жолды бас.')),
+        (('key', 'Headers'), c.tr('Метод (GET), адрес (Request URL) и Status Code: 200 — успех, 404 — не найдено, 500 — ошибка сервера.', 'Әдіс (GET), мекенжай (Request URL) және Status Code: 200 — сәтті, 404 — табылмады, 500 — сервер қатесі.')),
+        (('key', 'Preview'), c.tr('Что прислал сервер. Ответ неверный — баг сервера; ответ верный, а экран другой — баг экрана.', 'Сервер не жіберді. Жауап қате — сервердің багы; жауап дұрыс, ал экран басқаша — экранның багы.')),
+    ])
+
+def devtools_more(c):
+    cards = [
+        ('Sources', 'Источники', ['file-script'], DT_GREY, c.tr('Файлы сайта: HTML, CSS, JS. Клик по cinema.js:214 в Console открывает здесь нужную строку кода.', 'Сайт файлдары: HTML, CSS, JS. Console-дағы cinema.js:214 басылса, кодтың сол жолы осында ашылады.')),
+        ('Application', 'Приложение', ['database', 'cookie'], DT_GREY, c.tr('Что сайт хранит в браузере: Local storage, Cookies. Кнопка Clear site data стирает всё — можно начать с чистого листа.', 'Сайт браузерде не сақтайды: Local storage, Cookies. Clear site data батырмасы бәрін өшіреді — таза парақтан бастауға болады.')),
+        ('Security', 'Безопасность', ['lock'], DT_OK, c.tr('Защищено ли соединение: HTTPS и действующий сертификат. Красное предупреждение — опасно вводить пароль и платить.', 'Байланыс қорғалған ба: HTTPS және жарамды сертификат. Қызыл ескерту — құпиясөз енгізу мен төлеу қауіпті.')),
+        ('Lighthouse', 'Lighthouse', [], DT_GREY, c.tr('Отчёт о качестве страницы одной кнопкой: скорость, доступность, SEO.', 'Бір батырмамен бет сапасы туралы есеп: жылдамдық, қолжетімділік, SEO.')),
+    ]
+    def card(x, y, w, item):
+        tab, local, icons, color, value = item
+        slot = len(c.parts); c.box(x, y, w, 1)
+        ix = x+18
+        for name in icons: c.box(ix, y+16, 48, 44, DT_BAR, DT_LINE, r=10); icon(c, name, ix+10, y+24, 28, color); ix += 56
+        tx = small(c, ix+4 if icons else x+18, y+46, tab, DT_INK, 24, True)
+        tw = ImageFont.truetype(FONT.replace('arial.ttf','arialbd.ttf'), 24).getlength(tab)
+        c.parts.append(f'<rect x="{tx-tw-4:.1f}" y="{y+56}" width="{tw+8:.1f}" height="3" fill="{DT_BLUE}"/>')
+        if local != tab: small(c, tx+12, y+46, '· '+local, DT_GREY, 20)
+        bottom = c.text(x+18, y+100, value, 22, INK, w-36)+24
+        c.parts[slot] = re.sub(r'height="[^"]+"', f'height="{bottom-y}"', c.parts[slot], count=1)
+        return bottom
+    c.panels(cards[:2], card); c.panels(cards[2:], card)
+    c.note(c.tr('Сегодня работаем в Elements, Console и Network. Остальные вкладки — чтобы знать, где что.', 'Бүгін Elements, Console және Network-те жұмыс істейміз. Қалғандары — не қайда екенін білу үшін.'))
+
+
 def api_methods(c):
     rows=[('GET','/products',c.tr('Прочитать','Оқу'),c.tr('Получить каталог','Каталогты алу')),
           ('POST','/cart/items',c.tr('Добавить','Қосу'),c.tr('Добавить строку в корзину','Себетке жол қосу')),
@@ -441,8 +693,12 @@ SPECS = {
 7:[('ambiguous',ambiguous,('Как уточнить слово «быстро»','«Жылдам» сөзін қалай нақтылау керек'),('Берём REV-2 из заполненного образца. Вместо догадки задаём автору проверяемый вопрос.','Толтырылған мысалдағы REV-2 аламыз. Жорамалдаудың орнына авторға тексерілетін сұрақ қоямыз.')),
    ('uiux',uiux,('UI и UX на одной корзине','Бір себеттегі UI және UX'),('UI описывает видимые элементы. UX — насколько понятен следующий шаг гостю.','UI көрінетін элементтерді сипаттайды. UX — қонаққа келесі қадамның түсініктілігі.'))],
 8:[('board',board,('Как выглядит доска трекера','Трекер тақтасы қалай көрінеді'),('Карточка учебного бага из пары 4. Названия колонок и распределение статусов команда выбирает сама.','4-сабақтағы оқу багының карточкасы. Баған атаулары мен мәртебелердің орналасуын команда өзі таңдайды.'))],
-9:[('api-flow',api_flow,('Как браузер получает меню через API','Браузер API арқылы мәзірді қалай алады'),('Браузер просит каталог, сервер возвращает ответ. API — интерфейс и правила такого обмена; схема упрощена.','Браузер каталогты сұрайды, сервер жауап береді. API — осы алмасудың интерфейсі мен ережелері; сызба жеңілдетілген.')),
-   ('api-tester',api_tester,('Что проверяет тестировщик через API','Тестілеуші API арқылы нені тексереді'),('Пример: GET /products/4 — проверяем код 200, название и цену и сравниваем с экраном. Тот же запрос виден в Network.','Мысал: GET /products/4 — 200 кодын, атауы мен бағасын тексеріп, экранмен салыстырамыз. Сол сұрау Network ішінде көрінеді.'))],
+9:[('devtools-open',devtools_open,('Как открыть DevTools и что где','DevTools-ты қалай ашу және не қайда'),('F12 открывает DevTools. Слева — выбор элемента и режим телефона, дальше — вкладки, справа — ошибки и настройки. Иконки — как в Chrome.','F12 DevTools-ты ашады. Сол жақта — элементті таңдау мен телефон режимі, әрі қарай — қойындылар, оң жақта — қателер мен баптаулар. Белгішелер — Chrome-дағыдай.')),
+   ('devtools-elements',devtools_elements,('Elements: код страницы','Elements: беттің коды'),('Учебный кинотеатр: стрелкой выбираем название, правим текст и убираем disabled. После F5 всё вернётся.','Оқу кинотеатры: көрсеткімен атауды таңдаймыз, мәтінді түзетіп, disabled-ті алып тастаймыз. F5-тен кейін бәрі қайтады.')),
+   ('devtools-console',devtools_console,('Console: ошибки и команды','Console: қателер мен командалар'),('Красная строка — ошибка с файлом и номером строки. Внизу печатаем команду, Enter — ответ ниже.','Қызыл жол — файл мен жол нөмірі бар қате. Төменде команда жазамыз, Enter — жауап астында.')),
+   ('devtools-network',devtools_network,('Network: запрос и ответ сервера','Network: сұрау және сервер жауабы'),('Фильтр по адресу, F5, клик по запросу: Headers — метод, адрес и код; Preview — что прислал сервер.','Мекенжай бойынша сүзгі, F5, сұрауды бас: Headers — әдіс, мекенжай және код; Preview — сервер не жіберді.')),
+   ('devtools-more',devtools_more,('Другие вкладки: Sources, Application, Security','Басқа қойындылар: Sources, Application, Security'),('Sources — файлы кода, Application — что сайт хранит в браузере, Security — защищено ли соединение, Lighthouse — отчёт о качестве.','Sources — код файлдары, Application — сайт браузерде не сақтайды, Security — байланыс қорғалған ба, Lighthouse — сапа есебі.')),
+   ('api-flow',api_flow,('Как браузер получает меню через API','Браузер API арқылы мәзірді қалай алады'),('Браузер просит каталог, сервер возвращает ответ. API — интерфейс и правила такого обмена; схема упрощена.','Браузер каталогты сұрайды, сервер жауап береді. API — осы алмасудың интерфейсі мен ережелері; сызба жеңілдетілген.'))],
 10:[('api-methods',api_methods,('Метод говорит, что сделать','Әдіс не істеу керегін айтады'),('GET читает, POST добавляет, PATCH изменяет часть, DELETE удаляет. На этой паре выполняем GET, POST и DELETE.','GET оқиды, POST қосады, PATCH бөлігін өзгертеді, DELETE жояды. Осы сабақта GET, POST және DELETE орындаймыз.')),
     ('api-body',api_body,('Body: какой напиток и сколько','Body: қай сусын және қанша'),('Из заполненного образца: productId 3 — капучино, quantity 1, size M. После POST корзина меняется на сайте.','Толтырылған үлгіден: productId 3 — капучино, quantity 1, size M. POST-тен кейін сайттағы себет өзгереді.'))],
 11:[('api-responses',api_responses,('Ответ API: код и данные','API жауабы: код және деректер'),('Из образца: латте 4 найдено с кодом 200, товара 50 нет — код 404. Красный код сам по себе ещё не доказывает баг.','Үлгіден: 4-латте 200 кодымен табылды, 50-тауар жоқ — 404 коды. Қызыл кодтың өзі багты дәлелдемейді.'))],
@@ -473,5 +729,5 @@ for n,stem,title,caption in [
         if n==7:manifest[f'qa-{n}'][lang].insert(0,slide)
         else:manifest[f'qa-{n}'][lang].append(slide)
 
-(ROOT/'js/learn/illustration-data.js').write_text('/* Original teaching images, CC0. Generated by scripts/build-lesson-illustrations.py. */\nwindow.LEARN_ILLUSTRATIONS = '+json.dumps(manifest,ensure_ascii=False,indent=2)+';\n',encoding='utf8')
+(ROOT/'js/learn/illustration-data.js').write_text('/* Original teaching images, CC0; devtools-* slides use Chrome DevTools icons, BSD-3-Clause (scripts/devtools-icons/LICENSE). Generated by scripts/build-lesson-illustrations.py. */\nwindow.LEARN_ILLUSTRATIONS = '+json.dumps(manifest,ensure_ascii=False,indent=2)+';\n',encoding='utf8')
 print(f'Built {sum(len(v["ru"]) for v in manifest.values())} bilingual slides for pairs 1–13; responsive originals are CC0.')

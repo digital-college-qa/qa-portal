@@ -12,11 +12,11 @@
 | 5 | 9 / 9 | TC, SRC, ID |
 | 6 | 5 / 5 | SRC |
 | 7 | 7 / 7 | CAT, REV, UI, UX |
-| 8 | 17 / 17 | BUG, CAT, SRC, QA |
-| 9 | 7 / 7 | API, HTTP |
-| 10 | 7 / 7 | API, HTTP, JSON |
-| 11 | 5 / 5 | API, HTTP, JSON |
-| 12 | 6 / 6 | API |
+| 8 | 20 / 20 | BUG, CAT, SRC, QA |
+| 9 | 10 / 10 | API, HTML, JS, URL, HTTPS, CSS |
+| 10 | 7 / 7 | API, HTTP, JSON, URL |
+| 11 | 5 / 5 | API, HTTP, JSON, URL |
+| 12 | 6 / 6 | API, URL |
 | 13 | 10 / 10 | TC, CRT, PRD, ID, API, HTTP, JSON |
 | 14 | 9 / 9 | API, UI, UX |
 | 15 | 8 / 8 | — |

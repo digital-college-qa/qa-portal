@@ -7,7 +7,8 @@ const data=context.window.LEARN_ILLUSTRATIONS,api=context.window.LEARN_GALLERY;
 test('all thirteen lessons have complete bilingual slides with local safe images',()=>{
   assert.equal(Object.keys(data).length,13);
   for(let n=1;n<=13;n++){
-    const pair=data[`qa-${n}`];assert.ok(pair.ru.length>=(n<=8?2:1)&&pair.ru.length<=(n<=8?3:2));assert.equal(pair.ru.length,pair.kz.length);
+    const pair=data[`qa-${n}`];// pair 9 walks through the DevTools panels one slide each
+    assert.ok(pair.ru.length>=(n<=8?2:1)&&pair.ru.length<=(n<=8?3:n===9?6:2));assert.equal(pair.ru.length,pair.kz.length);
     for(const lang of ['ru','kz'])for(const row of pair[lang]){
       assert.ok(row.title&&row.alt&&row.caption);
       for(const src of [row.src,row.mobile].filter(Boolean)){
