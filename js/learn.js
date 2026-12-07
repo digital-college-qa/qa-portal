@@ -58,6 +58,20 @@
         ? `<button type="button" class="ln-term" data-term="${term}">${word}</button>` : word)
       .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (x, txt, href) => `<a href="${href}">${txt}</a>`);
   }
+  // Задача из нескольких строк: обычные строки — абзацы, строки «1. …» подряд — нумерованные шаги.
+  // Однострочная задача выводится как раньше.
+  function taskHtml(s, m) {
+    const lines = String(s || "").split(/\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.length < 2) return inline(s, m);
+    let html = "", steps = [];
+    const flush = () => { if (steps.length) { html += `<ol class="ln-task-steps">${steps.map(t => `<li>${inline(t, m)}</li>`).join("")}</ol>`; steps = []; } };
+    for (const line of lines) {
+      const step = line.match(/^\d+\.\s+(.*)$/);
+      if (step) steps.push(step[1]); else { flush(); html += `<p class="ln-task-p">${inline(line, m)}</p>`; }
+    }
+    flush();
+    return html;
+  }
   function md(text, m) {
     const lines = String(text || "").split("\n");
     let html = "", i = 0;
@@ -270,7 +284,7 @@
         <h2 id="level-task-title">${kz ? "Сабақ тапсырмалары" : "Задачи пары"}: ${esc(x.topic)}</h2>
         <p class="ln-sample-note">${kz ? "Қалай жасау түсініксіз бе?" : "Не понятно, как делать?"} ${jump("simple", kz ? "📖 Түсіндіруді аш" : "📖 Открой «Объяснение»")}</p>
         ${variantBar}
-        <ol class="ln-simple-list">${tasksList.map(s => `<li>${openLinks(inline(s, "s"))}</li>`).join("")}</ol>
+        <ol class="ln-simple-list">${tasksList.map(s => `<li>${openLinks(taskHtml(s, "s"))}</li>`).join("")}</ol>
         ${linkRow(siteLinks)}
         ${ai}
         ${x.sampleInTasks ? `<h3>${kz ? "Толтыру мысалы" : "Пример заполнения"}</h3>
