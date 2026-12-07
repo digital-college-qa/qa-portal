@@ -63,11 +63,17 @@
   function taskHtml(s, m) {
     const lines = String(s || "").split(/\n/).map(l => l.trim()).filter(Boolean);
     if (lines.length < 2) return inline(s, m);
-    let html = "", steps = [];
-    const flush = () => { if (steps.length) { html += `<ol class="ln-task-steps">${steps.map(t => `<li>${inline(t, m)}</li>`).join("")}</ol>`; steps = []; } };
+    let html = "", steps = [], start = 1, last = 0;
+    const flush = () => {
+      if (!steps.length) return;
+      html += `<ol class="ln-task-steps"${start > 1 ? ` start="${start}"` : ""}>${steps.map(t => `<li>${inline(t, m)}</li>`).join("")}</ol>`;
+      steps = [];
+    };
     for (const line of lines) {
-      const step = line.match(/^\d+\.\s+(.*)$/);
-      if (step) steps.push(step[1]); else { flush(); html += `<p class="ln-task-p">${inline(line, m)}</p>`; }
+      const step = line.match(/^(\d+)\.\s+(.*)$/);
+      // нумерация не продолжается (1–3, потом снова 1 или 3) — это уже другой список
+      if (step) { const num = Number(step[1]); if (steps.length && num !== last + 1) flush(); if (!steps.length) start = num; steps.push(step[2]); last = num; }
+      else { flush(); html += `<p class="ln-task-p">${inline(line, m)}</p>`; }
     }
     flush();
     return html;
