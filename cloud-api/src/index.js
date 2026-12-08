@@ -4,6 +4,7 @@
 // Ключ: v<вариант 1–20>-<имя латиницей>, например https://<host>/1.5/v7-aruzhan/products/3
 import QAStore from '../../js/labs/store.js';
 import seed from './seed.json';
+import { PAIR10 } from './lesson-bugs.js';
 
 const VERSIONS = new Set(['1.5', '2.0']);
 const STUDENT = /^v(?:[1-9]|1\d|20)-[a-z0-9]{2,24}$/;
@@ -52,9 +53,30 @@ export default {
       headers: { 'X-QA-Version': version, 'X-QA-Student': student, 'Content-Type': 'application/json' },
       body: ['GET', 'HEAD'].includes(req.method) ? undefined : await req.text(),
     });
-    return stub.fetch(inner);
+    const res = await stub.fetch(inner);
+    const bug = version === '1.5' && req.method === 'GET' && rest[0] === 'products' ? PAIR10[Number(student.slice(1, student.indexOf('-')))] : null;
+    return bug ? withBug(bug, res, rest, url, stub) : res;
   },
 };
+
+// Нарушение варианта (пара 10) накладывается на уже готовый ответ хранилища.
+async function withBug(bug, res, rest, url, stub) {
+  if (bug.delay) await new Promise(r => setTimeout(r, bug.delay));
+  let status = res.status, body = await res.json();
+  const id = Number(rest[1]);
+  if (rest.length === 2 && status === 404 && body?.error?.code === 'PRODUCT_NOT_FOUND' && bug.missing) [status, body] = bug.missing();
+  if (rest.length === 2 && status === 200 && url.searchParams.has('lang') && bug.card) bug.card(body, seed['1.5'].find(p => p.id === id));
+  if (rest.length === 1 && status === 200 && url.searchParams.get('q') && bug.search) {
+    const all = await (await stub.fetch(new Request('https://student/products', { headers: { 'X-QA-Version': '1.5' } }))).json();
+    body.items = bug.search(body.items, all.items);
+  }
+  const headers = { 'X-Request-Id': res.headers.get('X-Request-Id') };
+  if (bug.noRequestId) delete headers['X-Request-Id'];
+  if (bug.contentType) headers['Content-Type'] = bug.contentType;
+  const out = json(status, body, headers);
+  if (bug.noRequestId) out.headers.delete('X-Request-Id');
+  return out;
+}
 
 // Хранилище одного студента: корзина, изменённые цены, заказы.
 export class Student {
@@ -72,6 +94,7 @@ export class Student {
       read: (k, fallback) => (k in data ? JSON.parse(JSON.stringify(data[k])) : fallback),
       write: (k, v) => { data[k] = v; dirty.add(k); },
       seed: seed[version],
+      lessonBugs: false,
     });
     const requestId = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
     const result = store.handle({ method: req.method, path: url.pathname + url.search, body, requestId });

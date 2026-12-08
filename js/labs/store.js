@@ -3,7 +3,8 @@
 (function (root) {
   'use strict';
   const copy = value => JSON.parse(JSON.stringify(value));
-  function createStore({ read, write, seed, onChange = () => {} }) {
+  // lessonBugs: false — без учебных расхождений пары 9 (облачный API cloud-api/ ставит свои баги вариантов).
+  function createStore({ read, write, seed, onChange = () => {}, lessonBugs = true }) {
     const products = () => seed.map(p => ({ ...copy(p), ...read('qc_product_overrides', {})[p.id] }));
     const lineId = item => `${item.id}-${item.size}-${item.syrup ? 1 : 0}`+(item.syrupType?'-'+item.syrupType:'')+(item.milk==='oat'?'-oat':'')+(item.combo?'-combo':'');
     const price = (p, item) => p.price + (p.id>14?0:({S:-200,M:0,L:300}[item.size] || 0)) + (item.syrup ? 200 : 0)+(item.milk==='oat'&&read('qc_version','2.0')!=='1.5'?300:0)+(item.combo?1500:0);
@@ -24,7 +25,7 @@
     };
     function drinkCard(p,lang,all){
       const c={id:p.id,lang,name:p.name?.[lang]??'',description:p.desc?.[lang]??'',price:p.price,volumes:{...(p.volumes||{})},calories:p.nutrition?.calories??null,category:p.category||'coffee',inStock:p.inStock!==false};
-      if(read('qc_version','2.0')==='1.5')drift[p.id+':'+lang]?.(c,all,p);
+      if(lessonBugs&&read('qc_version','2.0')==='1.5')drift[p.id+':'+lang]?.(c,all,p);
       return c;
     }
     function commit(key,value,detail) { write(key,value);onChange({key,...detail}); }

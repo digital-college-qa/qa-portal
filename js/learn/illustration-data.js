@@ -495,55 +495,29 @@ window.LEARN_ILLUSTRATIONS = {
   "qa-10": {
     "ru": [
       {
-        "src": "img/lessons/api-methods-ru.svg?v=2",
-        "mobile": "img/lessons/api-methods-ru-mobile.svg?v=2",
-        "title": "Метод говорит, что сделать",
-        "alt": "Метод говорит, что сделать. GET читает, POST добавляет, PATCH изменяет часть, DELETE удаляет. На этой паре выполняем GET, POST и DELETE.",
-        "caption": "GET читает, POST добавляет, PATCH изменяет часть, DELETE удаляет. На этой паре выполняем GET, POST и DELETE.",
+        "src": "img/lessons/api-responses-ru.svg?v=2",
+        "mobile": "img/lessons/api-responses-ru-mobile.svg?v=2",
+        "title": "Ответ API: код и данные",
+        "alt": "Ответ API: код и данные. Читаем и код, и данные: латте id 4 найден с кодом 200, напитка 50 нет — код 404 и error.code. Красный код сам по себе ещё не доказывает баг.",
+        "caption": "Читаем и код, и данные: латте id 4 найден с кодом 200, напитка 50 нет — код 404 и error.code. Красный код сам по себе ещё не доказывает баг.",
         "referenceCodes": [
-          "DELETE",
+          "API",
           "GET",
-          "PATCH",
-          "POST"
-        ]
-      },
-      {
-        "src": "img/lessons/api-body-ru.svg?v=2",
-        "mobile": "img/lessons/api-body-ru-mobile.svg?v=2",
-        "title": "Body: какой напиток и сколько",
-        "alt": "Body: какой напиток и сколько. Из заполненного образца: productId 3 — капучино, quantity 1, size M. После POST корзина меняется на сайте.",
-        "caption": "Из заполненного образца: productId 3 — капучино, quantity 1, size M. После POST корзина меняется на сайте.",
-        "referenceCodes": [
-          "HTTP",
-          "JSON",
-          "POST"
+          "HTTP"
         ]
       }
     ],
     "kz": [
       {
-        "src": "img/lessons/api-methods-kz.svg?v=2",
-        "mobile": "img/lessons/api-methods-kz-mobile.svg?v=2",
-        "title": "Әдіс не істеу керегін айтады",
-        "alt": "Әдіс не істеу керегін айтады. GET оқиды, POST қосады, PATCH бөлігін өзгертеді, DELETE жояды. Осы сабақта GET, POST және DELETE орындаймыз.",
-        "caption": "GET оқиды, POST қосады, PATCH бөлігін өзгертеді, DELETE жояды. Осы сабақта GET, POST және DELETE орындаймыз.",
+        "src": "img/lessons/api-responses-kz.svg?v=2",
+        "mobile": "img/lessons/api-responses-kz-mobile.svg?v=2",
+        "title": "API жауабы: код және деректер",
+        "alt": "API жауабы: код және деректер. Кодты да, деректерді де оқимыз: id 4 латте 200 кодымен табылды, 50-сусын жоқ — 404 коды және error.code. Қызыл кодтың өзі багты дәлелдемейді.",
+        "caption": "Кодты да, деректерді де оқимыз: id 4 латте 200 кодымен табылды, 50-сусын жоқ — 404 коды және error.code. Қызыл кодтың өзі багты дәлелдемейді.",
         "referenceCodes": [
-          "DELETE",
+          "API",
           "GET",
-          "PATCH",
-          "POST"
-        ]
-      },
-      {
-        "src": "img/lessons/api-body-kz.svg?v=2",
-        "mobile": "img/lessons/api-body-kz-mobile.svg?v=2",
-        "title": "Body: қай сусын және қанша",
-        "alt": "Body: қай сусын және қанша. Толтырылған үлгіден: productId 3 — капучино, quantity 1, size M. POST-тен кейін сайттағы себет өзгереді.",
-        "caption": "Толтырылған үлгіден: productId 3 — капучино, quantity 1, size M. POST-тен кейін сайттағы себет өзгереді.",
-        "referenceCodes": [
-          "HTTP",
-          "JSON",
-          "POST"
+          "HTTP"
         ]
       }
     ]
