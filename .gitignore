@@ -4,3 +4,5 @@ server/.env
 server/secrets/
 server/artifacts/
 server/tools/
+cloud-api/src/seed.json
+cloud-api/.wrangler/

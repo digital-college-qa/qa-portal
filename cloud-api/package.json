@@ -1,0 +1,10 @@
+{
+  "name": "qala-cloud-api",
+  "private": true,
+  "description": "Учебный API qala coffe в Cloudflare Workers для Bruno (пары 10–13)",
+  "scripts": {
+    "seed": "node build-seed.cjs",
+    "dev": "node build-seed.cjs && npx --yes wrangler@4 dev",
+    "deploy": "node build-seed.cjs && npx --yes wrangler@4 deploy"
+  }
+}
