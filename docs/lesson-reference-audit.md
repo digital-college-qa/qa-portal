@@ -15,9 +15,9 @@
 | 8 | 20 / 20 | BUG, CAT, SRC, QA |
 | 9 | 10 / 10 | API, HTML, JS, URL, HTTPS, CSS |
 | 10 | 8 / 8 | API, HTTP, JSON, URL |
-| 11 | 5 / 5 | API, HTTP, JSON, URL |
-| 12 | 6 / 6 | API, URL |
-| 13 | 10 / 10 | TC, CRT, PRD, ID, API, HTTP, JSON |
+| 11 | 8 / 8 | ID, API, HTTP, JSON |
+| 12 | 8 / 8 | API |
+| 13 | 10 / 10 | API, HTTP |
 | 14 | 9 / 9 | API, UI, UX |
 | 15 | 8 / 8 | — |
 | 16 | 8 / 8 | API |

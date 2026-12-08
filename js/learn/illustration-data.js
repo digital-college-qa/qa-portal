@@ -525,29 +525,31 @@ window.LEARN_ILLUSTRATIONS = {
   "qa-11": {
     "ru": [
       {
-        "src": "img/lessons/api-responses-ru.svg?v=2",
-        "mobile": "img/lessons/api-responses-ru-mobile.svg?v=2",
-        "title": "Ответ API: код и данные",
-        "alt": "Ответ API: код и данные. Из образца: латте 4 найдено с кодом 200, товара 50 нет — код 404. Красный код сам по себе ещё не доказывает баг.",
-        "caption": "Из образца: латте 4 найдено с кодом 200, товара 50 нет — код 404. Красный код сам по себе ещё не доказывает баг.",
+        "src": "img/lessons/api-methods-ru.svg?v=2",
+        "mobile": "img/lessons/api-methods-ru-mobile.svg?v=2",
+        "title": "Метод говорит, что сделать",
+        "alt": "Метод говорит, что сделать. GET читает, POST добавляет, PATCH меняет часть, DELETE удаляет. На этой паре — все четыре: корзина, своя строка, новое количество, удаление.",
+        "caption": "GET читает, POST добавляет, PATCH меняет часть, DELETE удаляет. На этой паре — все четыре: корзина, своя строка, новое количество, удаление.",
         "referenceCodes": [
-          "API",
+          "DELETE",
           "GET",
-          "HTTP"
+          "PATCH",
+          "POST"
         ]
       }
     ],
     "kz": [
       {
-        "src": "img/lessons/api-responses-kz.svg?v=2",
-        "mobile": "img/lessons/api-responses-kz-mobile.svg?v=2",
-        "title": "API жауабы: код және деректер",
-        "alt": "API жауабы: код және деректер. Үлгіден: 4-латте 200 кодымен табылды, 50-тауар жоқ — 404 коды. Қызыл кодтың өзі багты дәлелдемейді.",
-        "caption": "Үлгіден: 4-латте 200 кодымен табылды, 50-тауар жоқ — 404 коды. Қызыл кодтың өзі багты дәлелдемейді.",
+        "src": "img/lessons/api-methods-kz.svg?v=2",
+        "mobile": "img/lessons/api-methods-kz-mobile.svg?v=2",
+        "title": "Әдіс не істеу керегін айтады",
+        "alt": "Әдіс не істеу керегін айтады. GET оқиды, POST қосады, PATCH бөлігін өзгертеді, DELETE жояды. Осы сабақта — төртеуі де: себет, өз жолың, жаңа сан, жою.",
+        "caption": "GET оқиды, POST қосады, PATCH бөлігін өзгертеді, DELETE жояды. Осы сабақта — төртеуі де: себет, өз жолың, жаңа сан, жою.",
         "referenceCodes": [
-          "API",
+          "DELETE",
           "GET",
-          "HTTP"
+          "PATCH",
+          "POST"
         ]
       }
     ]
@@ -555,11 +557,11 @@ window.LEARN_ILLUSTRATIONS = {
   "qa-12": {
     "ru": [
       {
-        "src": "img/lessons/api-ids-ru.svg?v=2",
-        "mobile": "img/lessons/api-ids-ru-mobile.svg?v=2",
+        "src": "img/lessons/api-ids-ru.svg?v=3",
+        "mobile": "img/lessons/api-ids-ru-mobile.svg?v=3",
         "title": "Номер напитка и id строки — разные",
-        "alt": "Номер напитка и id строки — разные. К образцу с латте S: productId 4 обозначает напиток, а id 4-S-0 — конкретную строку корзины. Для DELETE копируем id из ответа.",
-        "caption": "К образцу с латте S: productId 4 обозначает напиток, а id 4-S-0 — конкретную строку корзины. Для DELETE копируем id из ответа.",
+        "alt": "Номер напитка и id строки — разные. productId 4 — напиток, id 4-S-0 — строка корзины. В Bruno id строки сохраняем из ответа POST в {{lineId}} и берём его в PATCH и DELETE.",
+        "caption": "productId 4 — напиток, id 4-S-0 — строка корзины. В Bruno id строки сохраняем из ответа POST в {{lineId}} и берём его в PATCH и DELETE.",
         "referenceCodes": [
           "DELETE"
         ]
@@ -567,11 +569,11 @@ window.LEARN_ILLUSTRATIONS = {
     ],
     "kz": [
       {
-        "src": "img/lessons/api-ids-kz.svg?v=2",
-        "mobile": "img/lessons/api-ids-kz-mobile.svg?v=2",
+        "src": "img/lessons/api-ids-kz.svg?v=3",
+        "mobile": "img/lessons/api-ids-kz-mobile.svg?v=3",
         "title": "Сусын нөмірі мен жол id-сі — бөлек",
-        "alt": "Сусын нөмірі мен жол id-сі — бөлек. Латте S үлгісіне: productId 4 сусынды, ал id 4-S-0 себеттің нақты жолын білдіреді. DELETE үшін id-ді жауаптан көшіреміз.",
-        "caption": "Латте S үлгісіне: productId 4 сусынды, ал id 4-S-0 себеттің нақты жолын білдіреді. DELETE үшін id-ді жауаптан көшіреміз.",
+        "alt": "Сусын нөмірі мен жол id-сі — бөлек. productId 4 — сусын, id 4-S-0 — себет жолы. Bruno-да жол id-ін POST жауабынан {{lineId}} ішіне сақтап, PATCH пен DELETE-те қолданамыз.",
+        "caption": "productId 4 — сусын, id 4-S-0 — себет жолы. Bruno-да жол id-ін POST жауабынан {{lineId}} ішіне сақтап, PATCH пен DELETE-те қолданамыз.",
         "referenceCodes": [
           "DELETE"
         ]
@@ -584,24 +586,11 @@ window.LEARN_ILLUSTRATIONS = {
         "src": "img/lessons/api-negative-quantity-ru.svg?v=5",
         "mobile": "img/lessons/api-negative-quantity-ru-mobile.svg?v=5",
         "title": "Неверное количество: отказ и пустая корзина",
-        "alt": "Неверное количество: отказ и пустая корзина. Проверяем два ответа: POST с quantity 0 → 400 INVALID_QUANTITY; затем GET /cart → 200 и пустой items. Это ожидаемое поведение.",
-        "caption": "Проверяем два ответа: POST с quantity 0 → 400 INVALID_QUANTITY; затем GET /cart → 200 и пустой items. Это ожидаемое поведение.",
+        "alt": "Неверное количество: отказ и пустая корзина. Негатив: POST с quantity 0 → 400 INVALID_QUANTITY, затем GET /cart → 200 и пустой items. Ожидание (400) пишем до отправки и ставим в Assert.",
+        "caption": "Негатив: POST с quantity 0 → 400 INVALID_QUANTITY, затем GET /cart → 200 и пустой items. Ожидание (400) пишем до отправки и ставим в Assert.",
         "referenceCodes": [
           "GET",
           "HTTP",
-          "POST"
-        ]
-      },
-      {
-        "src": "img/lessons/api-negative-price-ru.svg?v=2",
-        "mobile": "img/lessons/api-negative-price-ru-mobile.svg?v=2",
-        "title": "Образец: неверная цена не сохранилась",
-        "alt": "Образец: неверная цена не сохранилась. PATCH с price 100001 → 400 INVALID_PRICE. Отдельный GET /products/4 → 200, цена осталась 1300, как в образце пары.",
-        "caption": "PATCH с price 100001 → 400 INVALID_PRICE. Отдельный GET /products/4 → 200, цена осталась 1300, как в образце пары.",
-        "referenceCodes": [
-          "GET",
-          "HTTP",
-          "PATCH",
           "POST"
         ]
       }
@@ -611,24 +600,11 @@ window.LEARN_ILLUSTRATIONS = {
         "src": "img/lessons/api-negative-quantity-kz.svg?v=5",
         "mobile": "img/lessons/api-negative-quantity-kz-mobile.svg?v=5",
         "title": "Қате сан: бас тарту және бос себет",
-        "alt": "Қате сан: бас тарту және бос себет. Екі жауапты тексереміз: quantity 0 бар POST → 400 INVALID_QUANTITY; кейін GET /cart → 200 және бос items. Бұл — күтілетін әрекет.",
-        "caption": "Екі жауапты тексереміз: quantity 0 бар POST → 400 INVALID_QUANTITY; кейін GET /cart → 200 және бос items. Бұл — күтілетін әрекет.",
+        "alt": "Қате сан: бас тарту және бос себет. Негатив: quantity 0 бар POST → 400 INVALID_QUANTITY, кейін GET /cart → 200 және бос items. Күтілетінді (400) жібермей тұрып жазып, Assert-ке қоямыз.",
+        "caption": "Негатив: quantity 0 бар POST → 400 INVALID_QUANTITY, кейін GET /cart → 200 және бос items. Күтілетінді (400) жібермей тұрып жазып, Assert-ке қоямыз.",
         "referenceCodes": [
           "GET",
           "HTTP",
-          "POST"
-        ]
-      },
-      {
-        "src": "img/lessons/api-negative-price-kz.svg?v=2",
-        "mobile": "img/lessons/api-negative-price-kz-mobile.svg?v=2",
-        "title": "Үлгі: қате баға сақталмады",
-        "alt": "Үлгі: қате баға сақталмады. price 100001 бар PATCH → 400 INVALID_PRICE. Бөлек GET /products/4 → 200, баға сабақ үлгісіндегідей 1300 қалды.",
-        "caption": "price 100001 бар PATCH → 400 INVALID_PRICE. Бөлек GET /products/4 → 200, баға сабақ үлгісіндегідей 1300 қалды.",
-        "referenceCodes": [
-          "GET",
-          "HTTP",
-          "PATCH",
           "POST"
         ]
       }

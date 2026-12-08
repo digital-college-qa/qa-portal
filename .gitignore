@@ -6,3 +6,5 @@ server/artifacts/
 server/tools/
 cloud-api/src/seed.json
 cloud-api/.wrangler/
+cloud-api/src/lesson-bugs.js
+cloud-api/src/lessons.js

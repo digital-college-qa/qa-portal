@@ -2,13 +2,16 @@
 // Тот же контракт и тот же код, что в лаборатории (js/labs/store.js), но данные хранятся на сервере:
 // у каждого студента своё хранилище (Durable Object) по адресу /<версия>/<ключ студента>/…
 // Ключ: v<вариант 1–20>-<имя латиницей>, например https://<host>/1.5/v7-aruzhan/products/3
+// Пары 11–13 идут с приставкой пары: https://<host>/p11/1.5/v7-aruzhan/cart — своё хранилище и свои баги (lessons.js).
 import QAStore from '../../js/labs/store.js';
 import seed from './seed.json';
 import { PAIR10 } from './lesson-bugs.js';
+import { handleLesson } from './lessons.js';
 
 const VERSIONS = new Set(['1.5', '2.0']);
 const STUDENT = /^v(?:[1-9]|1\d|20)-[a-z0-9]{2,24}$/;
-const KEYS = ['qc_cart', 'qc_product_overrides', 'qc_orders'];
+const KEYS = ['qc_cart', 'qc_product_overrides', 'qc_orders', 'qc_tokens', 'qc_first_qty'];
+const PAIRS = new Set(['p11', 'p12', 'p13']);
 const MAX_BODY = 10000;
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -26,17 +29,21 @@ const ENDPOINTS = [
   'GET /cart', 'DELETE /cart', 'POST /cart/items', 'PATCH /cart/items/{lineId}', 'DELETE /cart/items/{lineId}',
   'GET /orders', 'POST /session/reset',
 ];
+const AUTH = ['POST /auth/login', 'PATCH /products/{id} — only with Authorization: Bearer <token> of an administrator'];
 
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     const url = new URL(req.url);
-    const [version, student, ...rest] = url.pathname.split('/').filter(Boolean);
+    const segments = url.pathname.split('/').filter(Boolean);
+    const pair = PAIRS.has(segments[0]) ? Number(segments.shift().slice(1)) : 0;
+    const [version, student, ...rest] = segments;
     if (!version) {
       return json(200, {
         service: 'qala coffe training API',
         address: `${url.origin}/1.5/v7-aruzhan/products/3`,
         rule: 'Path: /<version 1.5 or 2.0>/v<your variant 1-20>-<your name in latin letters>/<endpoint>',
+        lessons: 'Pairs 11-13 start the path with the pair: /p11/1.5/v7-aruzhan/cart',
         endpoints: ENDPOINTS,
       });
     }
@@ -44,17 +51,20 @@ export default {
     if (!student || !STUDENT.test(student)) {
       return fail(400, 'INVALID_STUDENT', 'After the version write v<variant 1-20>-<name in small latin letters>, e.g. /1.5/v7-aruzhan/products/3');
     }
-    if (!rest.length) return json(200, { version, student, endpoints: ENDPOINTS });
+    if (!rest.length) return json(200, { ...(pair ? { pair } : {}), version, student, endpoints: pair >= 12 ? [...ENDPOINTS, ...AUTH] : ENDPOINTS });
     const size = Number(req.headers.get('Content-Length') || 0);
     if (size > MAX_BODY) return fail(413, 'BODY_TOO_LARGE', 'Body must be smaller than 10 KB');
-    const stub = env.STUDENT.get(env.STUDENT.idFromName(`${version}/${student}`));
+    const stub = env.STUDENT.get(env.STUDENT.idFromName(`${pair ? 'p' + pair + '/' : ''}${version}/${student}`));
     const inner = new Request(`https://student/${rest.join('/')}${url.search}`, {
       method: req.method,
-      headers: { 'X-QA-Version': version, 'X-QA-Student': student, 'Content-Type': 'application/json' },
+      headers: {
+        'X-QA-Version': version, 'X-QA-Student': student, 'X-QA-Pair': String(pair), 'Content-Type': 'application/json',
+        ...(req.headers.get('Authorization') ? { Authorization: req.headers.get('Authorization') } : {}),
+      },
       body: ['GET', 'HEAD'].includes(req.method) ? undefined : await req.text(),
     });
     const res = await stub.fetch(inner);
-    const bug = version === '1.5' && req.method === 'GET' && rest[0] === 'products' ? PAIR10[Number(student.slice(1, student.indexOf('-')))] : null;
+    const bug = !pair && version === '1.5' && req.method === 'GET' && rest[0] === 'products' ? PAIR10[Number(student.slice(1, student.indexOf('-')))] : null;
     return bug ? withBug(bug, res, rest, url, stub) : res;
   },
 };
@@ -83,6 +93,8 @@ export class Student {
   constructor(state) { this.storage = state.storage; }
   async fetch(req) {
     const version = req.headers.get('X-QA-Version');
+    const pair = Number(req.headers.get('X-QA-Pair') || 0);
+    const student = req.headers.get('X-QA-Student') || '';
     const url = new URL(req.url);
     const body = await req.text();
     if (body.length > MAX_BODY) return fail(413, 'BODY_TOO_LARGE', 'Body must be smaller than 10 KB');
@@ -97,7 +109,19 @@ export class Student {
       lessonBugs: false,
     });
     const requestId = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
-    const result = store.handle({ method: req.method, path: url.pathname + url.search, body, requestId });
+    let result;
+    if (pair) {
+      let parsed = {};
+      try { parsed = body ? JSON.parse(body) : {}; } catch { parsed = null; }
+      result = handleLesson({
+        method: req.method, path: url.pathname + url.search, parts: url.pathname.split('/').filter(Boolean),
+        json: parsed, bodyText: body, auth: req.headers.get('Authorization'), requestId, store,
+        read: (k, fallback) => (k in data ? JSON.parse(JSON.stringify(data[k])) : fallback),
+        write: (k, v) => { data[k] = v; dirty.add(k); },
+      }, pair, Number(student.slice(1, student.indexOf('-'))));
+    } else {
+      result = store.handle({ method: req.method, path: url.pathname + url.search, body, requestId });
+    }
     if (dirty.size) await this.storage.put(Object.fromEntries([...dirty].map(k => [k, data[k]])));
     return json(result.status, result.status === 204 ? null : result.body, { 'X-Request-Id': requestId });
   }

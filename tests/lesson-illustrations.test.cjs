@@ -25,7 +25,7 @@ test('API examples distinguish the rejected write from the successful state read
   const svg=name=>fs.readFileSync(path.join(root,'img/lessons/'+name+'-ru.svg'),'utf8');
   const quantity=svg('api-negative-quantity');
   for(const value of ['POST /cart/items','HTTP 400','INVALID_QUANTITY','GET /cart','HTTP 200','items: []','Passed'])assert.ok(quantity.includes(value),value);
-  const ids=svg('api-ids');assert.ok(ids.includes('4-S-0'));assert.ok(ids.includes('DELETE /cart/items/4-S-0'));assert.ok(ids.includes('{{itemId}}'));
+  const ids=svg('api-ids');assert.ok(ids.includes('4-S-0'));assert.ok(ids.includes('DELETE /cart/items/4-S-0'));assert.ok(ids.includes('{{lineId}}'));
   assert.ok(svg('api-methods').includes('PATCH'));assert.ok(svg('api-tester').includes('Network'));
 });
 
