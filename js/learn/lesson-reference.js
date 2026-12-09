@@ -102,13 +102,20 @@
   }
   function render(d,route,lang){
     const model=build(d,route,lang),kz=lang==='kz';
+    // Number of the pair in the title; the count gets its unit, so «Словарь пары 10» is never read as «pair 10».
+    const pair=(String(route).match(/-(\d+)$/)||[])[1];
+    const many=(n,one,few,lots)=>{const t=n%10,h=n%100;return `${n} ${t===1&&h!==11?one:t>=2&&t<=4&&(h<12||h>14)?few:lots}`;};
+    const glossTitle=kz?(pair?`${pair}-сабақ сөздігі`:'Сабақ сөздігі'):(pair?`Словарь пары ${pair}`:'Словарь пары');
+    const codeTitle=kz?(pair?`${pair}-сабақ қысқартулары`:'Қысқартулар'):(pair?`Сокращения пары ${pair}`:'Сокращения пары');
+    const wordCount=kz?`${model.glossary.length} сөз`:many(model.glossary.length,'слово','слова','слов');
+    const codeCount=kz?`${model.abbreviations.length} қысқарту`:many(model.abbreviations.length,'сокращение','сокращения','сокращений');
     const words=model.glossary.map(row=>`<div class="lr-word"><dt>${esc(row.local)}</dt><dd lang="en">${esc(row.en)}</dd></div>`).join('');
-    const left=`<aside class="lr-side lr-left" aria-label="${kz?'Сабақ сөздігі':'Словарь пары'}"><details class="lr-panel" data-reference-panel open><summary>${kz?'Сабақ сөздігі':'Словарь пары'}<span class="lr-count">${model.glossary.length}</span></summary><div class="lr-content" tabindex="0" aria-label="${kz?'Сөз аудармалары':'Переводы слов'}"><p class="lr-note">${kz?'Қазақша → English':'Русский → English'}</p><dl>${words}</dl></div></details></aside>`;
+    const left=`<aside class="lr-side lr-left" aria-label="${kz?'Сабақ сөздігі':'Словарь пары'}"><details class="lr-panel" data-reference-panel open><summary>${glossTitle}<span class="lr-count">${wordCount}</span></summary><div class="lr-content" tabindex="0" aria-label="${kz?'Сөз аудармалары':'Переводы слов'}"><p class="lr-note">${kz?'Қазақша → English':'Русский → English'}</p><dl>${words}</dl></div></details></aside>`;
     if(!model.abbreviations.length)return {left,right:'',model};
     const entries=model.abbreviations.map(row=>`<div class="lr-code"><dt><strong>${esc(row.code)}</strong><span lang="en">${esc(row.en)}</span></dt><dd><b>${esc(row.local)}</b><p>${esc(row.why)}</p></dd></div>`).join('');
     const example=model.example?`<div class="lr-id-example"><b>${kz?'ID-ді оқимыз':'Читаем ID'}</b><code>${esc(model.example.id)}</code><p>${model.example.parts.map(esc).join(' → ')}</p><p>${kz?'Соңындағы сан — жазбаның реттік нөмірі.':'Число в конце — порядковый номер записи.'}</p></div>`:'';
     const note=model.abbreviations.some(row=>row.area)?`<p class="lr-note">${kz?'ID-дегі бөлім кодтары — осы жобаның келісімі. Басқа командада өзгеше болуы мүмкін.':'Коды разделов в ID — договорённость этого проекта. В другой команде они могут отличаться.'}</p>`:'';
-    const right=`<aside class="lr-side lr-right" aria-label="${kz?'Сабақ қысқартулары':'Сокращения пары'}"><details class="lr-panel" data-reference-panel open><summary>${kz?'Қысқартулар':'Сокращения пары'}<span class="lr-count">${model.abbreviations.length}</span></summary><div class="lr-content" tabindex="0" aria-label="${kz?'Қысқартулардың мағынасы':'Расшифровки сокращений'}">${note}${example}<dl>${entries}</dl></div></details></aside>`;
+    const right=`<aside class="lr-side lr-right" aria-label="${kz?'Сабақ қысқартулары':'Сокращения пары'}"><details class="lr-panel" data-reference-panel open><summary>${codeTitle}<span class="lr-count">${codeCount}</span></summary><div class="lr-content" tabindex="0" aria-label="${kz?'Қысқартулардың мағынасы':'Расшифровки сокращений'}">${note}${example}<dl>${entries}</dl></div></details></aside>`;
     return {left,right,model};
   }
   function mount(root,d,route,lang){
