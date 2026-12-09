@@ -61,7 +61,7 @@
         <h2 id="requirements-${g.key}">${g.title}</h2>
         <div class="requirements-cards">${g.rules.map(([id, ru, kk]) => `<article class="requirements-rule" id="req-${id}" data-rule>
           <a class="requirements-rule-id" href="#req-${id}" aria-label="${tr("Правило", "Ереже")} ${id}">${id}</a>
-          <p>${esc(kz ? kk : ru)}</p>
+          ${QARequirements.block(kz ? kk : ru)}
         </article>`).join("")}</div>
       </section>`).join("")}</div>
       <div class="requirements-empty" hidden><p>${tr("Ничего не найдено. Попробуй номер правила или другое слово.", "Ештеңе табылмады. Ереже нөмірін немесе басқа сөзді қолданып көр.")}</p></div>

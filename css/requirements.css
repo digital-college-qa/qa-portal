@@ -52,3 +52,6 @@ body.portal #app > .requirements-page { max-width: 1120px; padding-block: clamp(
   .requirements-jumps { gap: 7px; margin-bottom: 24px; }
   .requirements-jumps a { padding-inline: 12px; }
 }
+.requirements-page .requirements-rule .rule-text > * + * { margin-top: .55em; }
+.requirements-page .requirements-rule .rule-list { max-width: 72ch; margin-bottom: 0; padding-left: 1.3em; line-height: 1.7; overflow-wrap: anywhere; }
+.requirements-page .requirements-rule .rule-list li + li { margin-top: .2em; }

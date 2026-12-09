@@ -7,3 +7,4 @@
 @media(max-width:420px){.coffee-release .user-link{font-size:var(--text-small)}.coffee-release .head-tools{margin-left:0;width:100%;justify-content:space-between}.coffee-release .card-foot .btn{width:100%;text-align:center}.coffee-release .menu-grid{gap:12px}.coffee-filters{padding:12px;gap:8px}.coffee-release .buy .btn{flex:1}.release-1-5 .name-hint{position:absolute;bottom:0;left:0;background:var(--bg);height:18px}.coffee-release .cart-row{grid-template-columns:40px minmax(0,1fr) 65px}}
 @media(prefers-reduced-motion:reduce){.hero-cup{animation:none}.coffee-release .card{transition:none}}
 @media(max-width:600px){.coffee-release .toolbar .search{flex-basis:100%;width:100%}.coffee-release .toolbar>select{width:100%}.coffee-release .toolbar .search input{width:0}.coffee-release .toolbar .search .btn{flex-shrink:0}}
+.requirement .rule-list{margin:4px 0;padding-left:1.2em}.requirement .rule-list li+li{margin-top:2px}
