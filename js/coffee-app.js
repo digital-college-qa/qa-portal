@@ -57,8 +57,9 @@
       });
       try{navigator.serviceWorker.startMessages?.();}catch(_){}
       try{
-        await navigator.serviceWorker.register('api-worker.js');await navigator.serviceWorker.ready;
-        if(!navigator.serviceWorker.controller)await new Promise(resolve=>{const timer=setTimeout(resolve,3000);navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timer);resolve();},{once:true});});
+        await navigator.serviceWorker.register('api-worker.js');const ready=await navigator.serviceWorker.ready;
+        // после Ctrl+F5 страница открыта мимо service worker: просим его взять страницу, иначе запроса в Network не будет
+        if(!navigator.serviceWorker.controller)await new Promise(resolve=>{const timer=setTimeout(resolve,3000);navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timer);resolve();},{once:true});ready.active?.postMessage({type:'qa-claim'});});
       }catch(_){return false;}
       return Boolean(navigator.serviceWorker.controller);
     })();

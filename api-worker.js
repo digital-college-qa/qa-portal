@@ -5,6 +5,8 @@ importScripts('js/labs/scenario-model.js?v=22');
 if(!Response.json)Response.json=(body,init={})=>new Response(JSON.stringify(body),{...init,headers:{'Content-Type':'application/json',...(init.headers||{})}});
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
+// страница, открытая через Ctrl+F5, идёт мимо worker: по её просьбе забираем её, чтобы учебные запросы были видны в Network
+self.addEventListener('message',event=>{if(event.data?.type==='qa-claim')event.waitUntil(self.clients.claim());});
 self.addEventListener('fetch',event=>{
   const url=new URL(event.request.url),prefix=new URL('training-api/',self.registration.scope).pathname;
   const scenarioPrefix=new URL('scenario-api/',self.registration.scope).pathname;
