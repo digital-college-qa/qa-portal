@@ -62,6 +62,10 @@
       warning:readable(dark?'#f3d18c':'#785315',[...surfaces,warnbg],4.8),
       'code-bg':palette.surface,shadow:dark?'#00000035':'#18243a12',
       'pattern-opacity':dark?'.08':'.055','glow-strength':dark?'8%':'4%'};
+    // Inline code in lessons: a soft warm chip; the text keeps reading contrast on the chip and on every surface.
+    const markbg=mix(palette.surface,'#e8935c',dark?.12:.085);
+    vars['mark-bg']=markbg;vars['mark-line']=mix(palette.surface,'#e8935c',dark?.3:.32);
+    vars.mark=readable(dark?'#f6b98c':'#a2461a',[palette.surface,soft,raised,markbg],4.8);
     for(const [key,candidate] of Object.entries({codekey:dark?'#d7c2ff':'#67449b',codenum:dark?'#f5d28f':'#80521a',codestring:dark?'#9cdeca':'#1b6b50'}))vars[key]=readable(candidate,[palette.surface,soft,raised],4.8);
     return {palette,vars,dark,adjusted:config.mode==='custom'&&['bg','surface','text','accent'].some(k=>palette[k].toLowerCase()!==config.custom[k].toLowerCase())};
   }

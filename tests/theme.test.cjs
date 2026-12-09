@@ -54,6 +54,7 @@ test('semantic roles retain contrast across presets and 256 extreme custom palet
   check('onaccent','accent');check('onaccent','accent-hover');check('disabled-text','disabled');
   for(const bg of ['bg','surface','soft'])check('control-line',bg,3);
   for(const fg of ['codekey','codenum','codestring'])check(fg,'code-bg');
+  for(const bg of ['mark-bg','surface','soft','raised'])check('mark',bg);
  }
 });
 test('task variant buttons and interactive hover/selected states use theme contrast tokens',()=>{

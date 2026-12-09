@@ -1,0 +1,17 @@
+/* Highlights in the main panel of a pair (tasks, explanation, case).
+   Inline code — a soft warm chip; bold words — the link colour, without underline (they are not links).
+   Side panels (.lr-side: pair glossary and abbreviations) are outside .ln-first and keep their colours.
+   Colours come from js/theme.js (--theme-mark*, --theme-link), so every theme keeps reading contrast. */
+html[data-theme] #app .ln-first code:not(pre code) {
+  color:var(--theme-mark)!important;
+  background:var(--theme-mark-bg)!important;
+  border:1px solid var(--theme-mark-line)!important;
+  border-radius:6px;
+  padding:.06em .38em;
+  font-size:.92em;
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+}
+html[data-theme] #app .ln-first :is(p,li,td,dd,figcaption) :is(b,strong):not(.ln-task-p>b):not(button *) {
+  color:var(--theme-link)!important;
+}
