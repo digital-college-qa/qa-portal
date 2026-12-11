@@ -60,19 +60,20 @@
   }
   // Задача из нескольких строк: обычные строки — абзацы, строки «1. …» подряд — нумерованные шаги.
   // Однострочная задача выводится как раньше.
+  // «4.+ …» — шаг связан с шагом другой задачи (там берут или используют те же данные): номер зелёный, текст тот же.
   function taskHtml(s, m) {
     const lines = String(s || "").split(/\n/).map(l => l.trim()).filter(Boolean);
     if (lines.length < 2) return inline(s, m);
     let html = "", steps = [], start = 1, last = 0;
     const flush = () => {
       if (!steps.length) return;
-      html += `<ol class="ln-task-steps"${start > 1 ? ` start="${start}"` : ""}>${steps.map(t => `<li>${inline(t, m)}</li>`).join("")}</ol>`;
+      html += `<ol class="ln-task-steps"${start > 1 ? ` start="${start}"` : ""}>${steps.map(t => `<li${t.link ? ' class="ln-step-link"' : ""}>${inline(t.text, m)}</li>`).join("")}</ol>`;
       steps = [];
     };
     for (const line of lines) {
-      const step = line.match(/^(\d+)\.\s+(.*)$/);
+      const step = line.match(/^(\d+)\.(\+?)\s+(.*)$/);
       // нумерация не продолжается (1–3, потом снова 1 или 3) — это уже другой список
-      if (step) { const num = Number(step[1]); if (steps.length && num !== last + 1) flush(); if (!steps.length) start = num; steps.push(step[2]); last = num; }
+      if (step) { const num = Number(step[1]); if (steps.length && num !== last + 1) flush(); if (!steps.length) start = num; steps.push({ text: step[3], link: Boolean(step[2]) }); last = num; }
       else { flush(); html += `<p class="ln-task-p">${inline(line, m)}</p>`; }
     }
     flush();

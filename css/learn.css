@@ -163,6 +163,8 @@ body.portal .ln-first-links a { display: inline-flex; align-items: center; min-h
 .ln-simple-list .ln-task-p:last-child { margin-bottom: 0; }
 .ln-simple-list .ln-task-steps { margin: 0 0 10px; padding-left: 22px; list-style: decimal; }
 .ln-first-tasks .ln-simple-list .ln-task-steps li { margin-bottom: 6px; }
+/* связанный шаг («4.+» в файле пары): данные отсюда нужны в другой задаче или взяты из неё — зелёный номер */
+.ln-first-tasks .ln-simple-list .ln-task-steps li.ln-step-link::marker { color: var(--theme-good, #1E7B3A); font-weight: 800; }
 .ln-ai { margin: 6px 0 18px; padding: 14px 16px; border: 1px solid var(--theme-line, #d3dff5); border-radius: 12px; background: var(--theme-soft, #f4f7ff); }
 .ln-ai p { margin: 0 0 4px; }
 .ln-simple-submit { margin-top: 18px; }
