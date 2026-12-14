@@ -1,8 +1,9 @@
 /* Режим API магазина qala coffe (с 14.12.2026). Магазин один на весь QA Portal: режим API включён везде, где студент
    вошёл в профиль (api-state.html → qc_api_profile), — и по ссылке с пары, и по кнопке «qala coffe» в верхней панели.
    Учебный API пар 10–13 — версия 1.5, поэтому данные с сервера показываются в версии 1.5; в 1.0 и 2.0 полоса
-   предлагает перейти на 1.5. Пара (10–13) хранится в localStorage qc_api_pair: её ставит ссылка ?api=<пара>
-   или выбор пары в полосе. Выход из профиля на api-state.html выключает режим API.
+   предлагает перейти на 1.5. Хранилище студента на сервере одно на все пары (/p11/… меняет только баги урока),
+   поэтому магазин один и тот же на любой паре. Ссылка ?api=<пара> запоминает пару (qc_api_pair) только для страницы
+   «Мои данные в API». Выход из профиля на api-state.html выключает режим API.
    В режиме API:
    - корзина, заказы и изменения товаров читаются с сервера студента (GET /site) и пишутся туда же (PUT /site/cart,
      /site/orders) — через QAVersions (versions.js → window.__qaApiStore);
@@ -55,7 +56,6 @@
     }
     const live = liveKind === 'on' ? tr('● обновляется сама', '● өзі жаңарады')
       : liveKind === 'wait' ? tr('○ подключаюсь…', '○ қосылып жатырмын…') : tr('○ связь прервалась — нажми F5', '○ байланыс үзілді — F5 бас');
-    const pairs = PAIRS.map(n => (n === pair ? `<b class="qc-api-pair">${n}</b>` : `<a class="qc-api-pair" href="${esc(here({ api: n }))}">${n}</a>`)).join('');
     const who = profile ? `<b>API</b> · ${esc(profile.name)} · ${tr('вариант', 'нұсқа')} ${profile.variant}` : '';
     if (!profile) {
       el.innerHTML = `<span><b>API</b> · ${tr('войди в профиль — тогда магазин покажет твои данные с сервера', 'профиліңе кір — сонда дүкен сервердегі деректеріңді көрсетеді')}</span>
@@ -64,21 +64,20 @@
       el.innerHTML = `<span>${who} · ${tr(`твои данные с сервера — в версии ${API_VERSION}`, `сервердегі деректерің — ${API_VERSION} нұсқасында`)}</span>
          <span class="qc-api-links"><a href="${esc(here({ version: API_VERSION }))}">${tr(`Перейти на ${API_VERSION}`, `${API_VERSION} нұсқасына өту`)}</a><a href="api-state.html?pair=${pair}&v=${profile.variant}">${tr('Ключ и профиль', 'Кілт пен профиль')}</a></span>`;
     } else {
-      el.innerHTML = `<span>${who} · ${tr('пара', 'сабақ')} <span class="qc-api-pairs">${pairs}</span> · <span class="qc-api-live qc-api-${liveKind}">${live}</span>${note ? ` · <span class="qc-api-note">${esc(note)}</span>` : ''}</span>
+      el.innerHTML = `<span>${who} · <span class="qc-api-live qc-api-${liveKind}">${live}</span>${note ? ` · <span class="qc-api-note">${esc(note)}</span>` : ''}</span>
          <span class="qc-api-links"><a href="api-state.html?pair=${pair}&v=${profile.variant}">${tr('Ключ и профиль', 'Кілт пен профиль')}</a></span>`;
     }
   }
   const style = document.createElement('style');
   style.textContent = `#qc-api-bar{position:sticky;top:0;z-index:1000;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:center;padding:7px 16px;background:#1f1a2e;color:#f4f0ff;font:14px/1.4 "Segoe UI",Arial,sans-serif}
-#qc-api-bar a{color:#cfc2ff;margin-left:14px}#qc-api-bar .qc-api-on{color:#7be3a4}#qc-api-bar .qc-api-off{color:#ffcf7a}#qc-api-bar .qc-api-note{color:#ffcf7a}
-#qc-api-bar .qc-api-pairs{display:inline-flex;gap:4px}#qc-api-bar .qc-api-pair{display:inline-block;min-width:26px;margin:0;padding:0 5px;border-radius:5px;text-align:center}#qc-api-bar b.qc-api-pair{background:#cfc2ff;color:#1f1a2e}#qc-api-bar a.qc-api-pair{margin:0;border:1px solid #4a4166;text-decoration:none}`;
+#qc-api-bar a{color:#cfc2ff;margin-left:14px}#qc-api-bar .qc-api-on{color:#7be3a4}#qc-api-bar .qc-api-off{color:#ffcf7a}#qc-api-bar .qc-api-note{color:#ffcf7a}`;
   document.head.appendChild(style);
   document.addEventListener('DOMContentLoaded', bar);
   if (!profile || version !== API_VERSION) return;
 
   /* ---------- данные с сервера ---------- */
-  const base = `${HOST}${pair === 10 ? '' : '/p' + pair}/${API_VERSION}/v${profile.variant}-${profile.name}`;
-  const cacheKey = `qc_apicache_p${pair}_v${profile.variant}-${profile.name}`;
+  const base = `${HOST}/${API_VERSION}/v${profile.variant}-${profile.name}`; // одно хранилище на все пары
+  const cacheKey = `qc_apicache_v${profile.variant}-${profile.name}`;
   const client = ss.get('qc_api_client') || Math.random().toString(36).slice(2, 12);
   ss.set('qc_api_client', client);
   const STORE_KEYS = { qc_cart: 'cart', qc_orders: 'orders', qc_product_overrides: 'products' };

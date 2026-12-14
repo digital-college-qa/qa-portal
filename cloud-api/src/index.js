@@ -2,7 +2,8 @@
 // Тот же контракт и тот же код, что в учебной модели магазина (js/labs/store.js), но данные хранятся на сервере:
 // у каждого студента своё хранилище (Durable Object) по адресу /<версия>/<ключ студента>/…
 // Ключ: v<вариант 1–20>-<имя латиницей>, например https://<host>/1.5/v7-aruzhan/products/3
-// Пары 11–13 идут с приставкой пары: https://<host>/p11/1.5/v7-aruzhan/cart — своё хранилище и свои баги (lessons.js).
+// Пары 11–13 идут с приставкой пары: https://<host>/p11/1.5/v7-aruzhan/cart — приставка включает только баги варианта
+// этой пары (lessons.js). Хранилище у студента одно на все пары: корзина, заказы и цены общие — тот же магазин на сайте.
 import QAStore from '../../js/labs/store.js';
 import seed from './seed.json';
 import { PAIR10 } from './lesson-bugs.js';
@@ -51,7 +52,7 @@ export default {
         service: 'qala coffe training API',
         address: `${url.origin}/1.5/v7-aruzhan/products/3`,
         rule: 'Path: /<version 1.5 or 2.0>/v<your variant 1-20>-<your name in latin letters>/<endpoint>',
-        lessons: 'Pairs 11-13 start the path with the pair: /p11/1.5/v7-aruzhan/cart',
+        lessons: 'Pairs 11-13 start the path with the pair: /p11/1.5/v7-aruzhan/cart (same cart and shop, only the lesson rules change)',
         endpoints: ENDPOINTS,
         key: PROFILE,
         account: ACCOUNT,
@@ -61,14 +62,14 @@ export default {
     if (!student || !STUDENT.test(student)) {
       return fail(400, 'INVALID_STUDENT', 'After the version write v<variant 1-20>-<name in small latin letters>, e.g. /1.5/v7-aruzhan/products/3');
     }
-    if (rest[0] === 'live' && rest.length === 1) return live(req, env, url, student, pair, version);
+    if (rest[0] === 'live' && rest.length === 1) return live(req, env, url, student, version);
     if (rest[0] === 'site' && !req.headers.get('X-Api-Key')) return fail(401, 'API_KEY_REQUIRED', PROFILE);
     const denied = await checkOwner(req, env, student);
     if (denied) return denied;
     if (!rest.length) return json(200, { ...(pair ? { pair } : {}), version, student, endpoints: pair >= 12 ? [...ENDPOINTS, ...AUTH] : ENDPOINTS });
     const size = Number(req.headers.get('Content-Length') || 0);
     if (size > MAX_BODY) return fail(413, 'BODY_TOO_LARGE', 'Body must be smaller than 10 KB');
-    const stub = env.STUDENT.get(env.STUDENT.idFromName(`${pair ? 'p' + pair + '/' : ''}${version}/${student}`));
+    const stub = env.STUDENT.get(env.STUDENT.idFromName(`${version}/${student}`)); // одно хранилище на все пары
     const inner = new Request(`https://student/${rest.join('/')}${url.search}`, {
       method: req.method,
       headers: {
@@ -86,12 +87,12 @@ export default {
 
 // Живое обновление: страница «Мои данные в API» держит WebSocket к хранилищу студента и узнаёт об изменениях сразу.
 // Браузер не умеет ставить заголовки WebSocket, поэтому ключ — в адресе (?key=); без ключа соединения нет.
-async function live(req, env, url, student, pair, version) {
+async function live(req, env, url, student, version) {
   if (req.headers.get('Upgrade') !== 'websocket') return fail(426, 'WEBSOCKET_ONLY', 'Open this address as a WebSocket');
   const owner = await checkKey(env, url.searchParams.get('key'));
   if (!owner) return fail(401, 'API_KEY_INVALID', 'The key is wrong. Copy it again from your profile page');
   if (`v${owner.variant}-${owner.name}` !== student) return fail(403, 'NOT_YOUR_DATA', 'Your key opens only your own data');
-  return env.STUDENT.get(env.STUDENT.idFromName(`${pair ? 'p' + pair + '/' : ''}${version}/${student}`)).fetch(req);
+  return env.STUDENT.get(env.STUDENT.idFromName(`${version}/${student}`)).fetch(req);
 }
 
 // Личный ключ: X-Api-Key открывает только данные своего профиля (v<вариант>-<имя>).
