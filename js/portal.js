@@ -34,10 +34,10 @@
         ["labs.html", "🔌", "API и автотесты", "Окна инструментов поверх кофейни. Отправь запрос — увидишь результат на сайте."]
       ],
       reset_title: "Начать с чистого листа",
-      reset_text: "Удалить мои аккаунты, корзину и заказы на этом компьютере. Язык и выбранная версия сохранятся.",
+      reset_text: "Удалить всё, что сайт хранит в этом браузере: аккаунты, корзину, заказы, черновики работ в уроках, язык, тему, версию и другие настройки. Сайт откроется как в первый раз.",
       reset_btn: "Сбросить мои данные",
-      reset_confirm: "Удалить все аккаунты, корзину и заказы на этом компьютере?",
-      reset_done: "Готово: данные сброшены.",
+      reset_confirm: "Удалить всё, что сайт хранит в этом браузере? Черновики работ в уроках тоже удалятся — скопируй их заранее, если они нужны.",
+      reset_done: "Готово: всё сброшено. Страница перезагружается…",
       // docs
       docs_title: "Требования заказчика (ТЗ)",
       docs_meta: "Версия документа 1.0 · составил ментор со слов заказчика",
@@ -75,10 +75,10 @@
         ["labs.html", "🔌", "API және автотесттер", "Құралдар кофехананың үстінде. Сұраныс жібер — нәтижесін сайттан көр."]
       ],
       reset_title: "Таза парақтан бастау",
-      reset_text: "Осы компьютердегі аккаунттарымды, себетімді және тапсырыстарымды өшіру. Тіл мен таңдалған нұсқа сақталады.",
+      reset_text: "Сайттың осы браузерде сақтағанының бәрін өшіру: аккаунттар, себет, тапсырыстар, сабақтардағы жұмыс жобалары, тіл, тақырып, нұсқа және басқа баптаулар. Сайт алғаш ашқандай болады.",
       reset_btn: "Деректерімді тазарту",
-      reset_confirm: "Осы компьютердегі барлық аккаунттарды, себетті және тапсырыстарды өшіру керек пе?",
-      reset_done: "Дайын: деректер тазартылды.",
+      reset_confirm: "Сайттың осы браузерде сақтағанының бәрін өшіру керек пе? Сабақтардағы жұмыс жобалары да өшеді — керек болса, алдын ала көшіріп ал.",
+      reset_done: "Дайын: бәрі тазартылды. Бет қайта жүктелуде…",
       docs_title: "Тапсырыс берушінің талаптары (ТТ)",
       docs_meta: "Құжат нұсқасы 1.0 · ментор тапсырыс берушінің сөзінен жазды",
       docs_note: "ТТ-да бірдеңе жоқ болса немесе түсініксіз жазылса — болжама, менторға сұрақ қой.",
@@ -172,14 +172,24 @@
         <p class="muted" id="reset-msg"></p>
         <footer class="hub-footer"><span>QA Portal <i>×</i> Digital college</span><span>${tr("Учиться интереснее, когда можно попробовать.", "Істеп көрсең, үйрену қызығырақ.")}</span></footer>
       </section>`;
-    document.getElementById("reset").addEventListener("click", () => {
+    // Полный сброс: всё, что сайт хранит в браузере, — хранилища, кеши, service worker магазина, базы и cookie.
+    document.getElementById("reset").addEventListener("click", async () => {
       if (!confirm(t("reset_confirm"))) return;
-      const legacy = ["qc_users", "qc_session", "qc_cart", "qc_orders", "qc_promo", "qc_next_order", "qc_product_overrides"];
-      const prefixes = Object.keys(QAVersions.releases).map(v => "qc_v" + v + "_");
-      Object.keys(localStorage).filter(k => legacy.includes(k) || prefixes.some(prefix => k.startsWith(prefix))).forEach(k => {
-        try { localStorage.removeItem(k); } catch (e) { /* storage unavailable */ }
-      });
+      const button = document.getElementById("reset");
+      button.disabled = true;
+      const quiet = async job => { try { await job(); } catch (e) { /* not available in this browser */ } };
+      await quiet(() => localStorage.clear());
+      await quiet(() => sessionStorage.clear());
+      await quiet(() => document.cookie.split(";").forEach(c => {
+        const name = c.split("=")[0].trim();
+        if (name) ["/", location.pathname.replace(/[^/]*$/, "")].forEach(path => { document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=${path}`; });
+      }));
+      await quiet(async () => { if (window.caches) for (const key of await caches.keys()) await caches.delete(key); });
+      await quiet(async () => { if (navigator.serviceWorker) for (const reg of await navigator.serviceWorker.getRegistrations()) await reg.unregister(); });
+      await quiet(async () => { if (indexedDB.databases) for (const db of await indexedDB.databases()) if (db.name) indexedDB.deleteDatabase(db.name); });
+      await quiet(() => localStorage.clear());
       document.getElementById("reset-msg").textContent = t("reset_done");
+      setTimeout(() => location.replace(location.pathname), 900);
     });
   };
 
@@ -233,7 +243,7 @@
   // GitHub Pages caches HTML as well as assets. Version cross-page links so a
   // previously visited page cannot bring back an older navigation shell.
   const shellRevision = QAPortalNavigation.revision;
-  const portalPages = new Set(["index.html", "learn.html", "kb.html", "defense.html", "docs.html", "testdata.html", "releases.html", "labs.html", "home.html", "menu.html", "product.html", "cart.html", "checkout.html", "account.html", "login.html", "register.html", "contacts.html", "aktsii.html"]);
+  const portalPages = new Set(["index.html", "api-state.html", "learn.html", "kb.html", "defense.html", "docs.html", "testdata.html", "releases.html", "labs.html", "home.html", "menu.html", "product.html", "cart.html", "checkout.html", "account.html", "login.html", "register.html", "contacts.html", "aktsii.html"]);
   function refreshPortalLinks() {
     document.querySelectorAll('a[href]').forEach(link => {
       const href = link.getAttribute("href");

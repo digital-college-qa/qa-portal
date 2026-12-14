@@ -187,3 +187,6 @@ body.portal .ln-first-links a { display: inline-flex; align-items: center; min-h
 .ln-variants.ln-variants-many { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
 .ln-variants.ln-variants-many button { justify-content: center; padding: 0; text-align: center; }
 .ln-variant-current { margin: 0; font-weight: 700; color: var(--theme-text, #28263e); }
+/* пары 10–13: ссылка на «Мои данные в API» над задачами */
+.ln-api-state { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--theme-good, #24623e); border-radius: 12px; background: var(--theme-goodbg, #e6f4ec); }
+.ln-api-state a { font-weight: 700; }
