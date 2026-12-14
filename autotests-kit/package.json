@@ -1,0 +1,12 @@
+{
+  "name": "qala-autotests",
+  "private": true,
+  "description": "Автотесты Playwright для учебного магазина qala coffe · qala coffe оқу дүкеніне арналған Playwright автотесттері",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.1"
+  }
+}

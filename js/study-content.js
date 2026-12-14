@@ -2618,40 +2618,40 @@
       "icon": "book",
       "ru": {
         "title": "Playwright: первый понятный автотест",
-        "short": "Автотест — код с действиями и проверкой результата. Playwright управляет браузером. В «Лаборатория» 2.0 открой «Автотесты», вставь поддерживаемый код и нажми «Запустить». Реальный запуск требует включённого сервера ментора.",
-        "good": "Открыть menu.html и через await expect проверить видимый текст. Если сервер недоступен, записать Blocked, а не Passed.",
-        "bad": "Нажать «Запустить» без сервера и назвать отсутствие запуска успешным тестом.",
+        "short": "Автотест — код с действиями и проверкой результата. Playwright управляет браузером. Тесты запускаются на твоём компьютере: в VS Code открыт проект qala-autotests, команда `npx playwright test` в терминале запускает тесты, итог — passed или failed.",
+        "good": "Открыть menu.html и через await expect проверить видимый заголовок. Запустить `npx playwright test`, прочитать итог и отчёт.",
+        "bad": "Поменять ожидание в expect на то, что пришло, лишь бы тест стал зелёным.",
         "mistakes": [
-          "Наш учебный запуск поддерживает ограниченный набор команд, не весь JavaScript. Начни с готового примера."
+          "Команды пишут в терминале из папки проекта: если терминал открыт в другой папке, Playwright не найдёт тесты. Открой папку проекта через File → Open Folder."
         ],
         "steps": [
-          "Открой [лабораторию 2.0](labs.html?version=2.0&tool=tests) → «Автотесты» → «Подключение сервера · логин от ментора».",
-          "Открой ссылку лаборатории от ментора — она ведёт в версию 2.0, адрес сервера подставится сам. Без ссылки открой [лабораторию 2.0](labs.html?version=2.0&tool=tests) и введи адрес сервера от ментора.",
-          "В окне «Автотесты» раскрой «Подключение сервера · логин от ментора», введи логин и пароль и нажми «Войти». После надписи «Подключено» кнопка «Запустить» станет активной. Кофейный аккаунт и SSH не нужны.",
-          "Вставь полный пример ниже и нажми «Запустить». Прочитай шаги, результат и сообщение ошибки, если она есть. Если сервер не включён или вход не удался, сохрани код и отметь Blocked."
+          "Установи Node.js (LTS) и VS Code, скачай [проект с автотестами](files/qala-autotests.zip) и распакуй его в «Документы» — по шагам из пары 14.",
+          "В VS Code: **File** → **Open Folder…** → папка `qala-autotests`. Меню **Terminal** → **New Terminal**, впиши `npm install` и нажми **Enter**.",
+          "Запуск: `npx playwright test 00` — проверочный тест, `npx playwright test v07` — тест варианта 7, `npx playwright test` — все тесты. Итог: `passed` или `failed`, при падении — `Expected` (что ждал) и `Received` (что получил).",
+          "Отчёт: `npx playwright show-report` откроет в браузере ошибку, скриншот и трассу — запись шагов. Закрыть отчёт — **Ctrl+C** в терминале."
         ],
         "template": "",
-        "code": "import { test, expect } from '@playwright/test';\ntest('Catalog is visible', async ({ page }) => {\n  await page.goto('menu.html');\n  await expect(page.getByText('Капучино', { exact: true })).toBeVisible();\n});",
-        "codeNote": "import подключает test и expect. test задаёт сценарий; async и await позволяют дождаться действия. const даёт имя значению. page управляет браузером; request отправляет API-запрос; expect сравнивает факт с ожиданием. Код вставляют целиком. На запуск 1–3 теста; циклы, свои функции и произвольный JavaScript здесь не поддерживаются.",
+        "code": "import { test, expect } from '@playwright/test';\n\ntest('Меню открывается', async ({ page }) => {\n  await page.goto('menu.html?version=2.0');\n  await expect(page.getByRole('heading', { name: 'Меню', level: 1 })).toBeVisible();\n});",
+        "codeNote": "import подключает test и expect. test задаёт сценарий; async и await позволяют дождаться действия. page управляет браузером: goto открывает страницу, getByRole находит элемент по роли и тексту. expect сравнивает факт с ожиданием. Адрес магазина и браузер Edge уже записаны в playwright.config.js, поэтому в goto — только имя страницы.",
         "more": "### Три главные конструкции автотеста Playwright\n- **`await`** — команда «дождись завершения шага»: страница и элементы загружаются не мгновенно, и без `await` тест начнёт проверять заголовок раньше, чем он появится.\n- **`page.getByRole('heading', { name: 'Латте' })`** — поиск элемента по его роли и видимому тексту, как его находит человек; такой локатор не ломается при мелких правках вёрстки.\n- **`expect(...).toBeVisible()`** — проверка (assertion): если заголовок виден, тест зелёный (`Passed`); если нет — красный (`Failed`). Чтобы убедиться, что тест действительно ловит ошибку, ожидание специально меняют на неверное и проверяют падение."
       },
       "kz": {
         "title": "Playwright: алғашқы түсінікті автотест",
-        "short": "Автотест — әрекет пен нәтиже тексеруі бар код. Playwright браузерді басқарады. 2.0 «Зертханада» «Автотесттер» ашып, қолдаулы кодты қой да, «Іске қосу» бас. Нақты орындауға ментор сервері керек.",
-        "good": "menu.html ашып, await expect арқылы көрінетін мәтінді тексер. Сервер жоқ болса, Passed емес, Blocked жаз.",
-        "bad": "Серверсіз «Іске қосу» басып, орындалмағанды сәтті тест деу.",
+        "short": "Автотест — әрекет пен нәтиже тексеруі бар код. Playwright браузерді басқарады. Тесттер сенің компьютеріңде іске қосылады: VS Code-та qala-autotests жобасы ашық, терминалдағы `npx playwright test` командасы тесттерді іске қосады, қорытынды — passed не failed.",
+        "good": "menu.html ашып, await expect арқылы көрінетін тақырыпты тексер. `npx playwright test` іске қосып, қорытынды мен есепті оқы.",
+        "bad": "Тест жасыл болсын деп expect ішіндегі күтілетінді келген мәнге ауыстыру.",
         "mistakes": [
-          "Оқу орындағышы бүкіл JavaScript емес, шектеулі командаларды қолдайды. Дайын мысалдан баста."
+          "Командаларды жоба папкасынан ашылған терминалға жазады: терминал басқа папкада болса, Playwright тесттерді таппайды. Жоба папкасын File → Open Folder арқылы аш."
         ],
         "steps": [
-          "«Іске қосу» батырмасы іске қосу серверіне кірмейінше сұр болады. Серверді ментор сабақ уақытына қосып, Discord-қа **зертхана сілтемесін**, **логинді** және **сабақ құпиясөзін** жібереді.",
-          "Ментор берген зертхана сілтемесін аш — ол 2.0 нұсқасына апарады, сервер мекенжайы өзі қойылады. Сілтеме болмаса, [2.0 зертханасын](labs.html?version=2.0&tool=tests) ашып, ментор берген сервер мекенжайын енгіз.",
-          "«Автотесттер» терезесінде «Серверді қосу · логин және пароль» бөлімін ашып, логин мен құпиясөзді енгіз де, «Кіру» бас. «Қосылды» жазуынан кейін «Іске қосу» батырмасы белсенді болады. Кофехана аккаунты мен SSH қажет емес.",
-          "Төмендегі толық мысалды қойып, «Іске қосу» бас. Қадамдарды, нәтижені және бар болса қате хабарламасын оқы. Сервер қосылмаса не кіру сәтсіз болса, кодты сақтап, Blocked белгіле."
+          "Node.js (LTS) және VS Code орнат, [автотесттер жобасын](files/qala-autotests.zip) жүктеп, «Құжаттар» папкасына шығарып ал — 14-сабақтағы қадамдар бойынша.",
+          "VS Code-та: **File** → **Open Folder…** → `qala-autotests` папкасы. **Terminal** мәзірі → **New Terminal**, `npm install` деп жазып, **Enter** бас.",
+          "Іске қосу: `npx playwright test 00` — тексеру тесті, `npx playwright test v07` — 7-нұсқаның тесті, `npx playwright test` — барлық тесттер. Қорытынды: `passed` не `failed`, құласа — `Expected` (не күтті) және `Received` (не алды).",
+          "Есеп: `npx playwright show-report` браузерде қатені, скриншотты және трассаны — қадамдар жазбасын ашады. Есепті жабу — терминалда **Ctrl+C**."
         ],
         "template": "",
-        "code": "import { test, expect } from '@playwright/test';\ntest('Catalog is visible', async ({ page }) => {\n  await page.goto('menu.html');\n  await expect(page.getByText('Капучино', { exact: true })).toBeVisible();\n});",
-        "codeNote": "import test пен expect қосады. test сценарийді атайды; async, await әрекетті күтеді. const мәнге атау береді. page браузерді басқарады; request API сұранысын жібереді; expect факт пен күтуді салыстырады. Кодты тұтас қой. Бір ретте 1–3 тест; цикл, өз функцияң, кез келген JavaScript қолдаусыз.",
+        "code": "import { test, expect } from '@playwright/test';\n\ntest('Меню открывается', async ({ page }) => {\n  await page.goto('menu.html?version=2.0');\n  await expect(page.getByRole('heading', { name: 'Меню', level: 1 })).toBeVisible();\n});",
+        "codeNote": "import test пен expect қосады. test сценарийді атайды; async, await әрекетті күтеді. page браузерді басқарады: goto бетті ашады, getByRole элементті рөлі мен мәтіні бойынша табады. expect факт пен күтуді салыстырады. Дүкен мекенжайы мен Edge браузері playwright.config.js ішінде жазылған, сондықтан goto ішінде — тек беттің аты.",
         "more": "### Playwright автотесінің үш негізгі құрылымы\n- **`await`** — «қадам аяқталғанша күт» командасы: бет бірден жүктелмейді, `await` болмаса тест тақырыпты ол шықпай жатып тексереді.\n- **`page.getByRole('heading', { name: 'Латте' })`** — элементті рөлі мен мәтіні бойынша адам сияқты табу; беттің орналасуы сәл өзгерсе де локатор сынбайды.\n- **`expect(...).toBeVisible()`** — тексеру (assertion): тақырып көрінсе `Passed`, көрінбесе `Failed`. Тесттің шынымен қатені ұстайтынын тексеру үшін күтілетін атауды әдейі өзгертіп тексереді."
       }
     },
@@ -2700,7 +2700,7 @@
         "steps": [],
         "template": "",
         "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import подключает test и expect. test задаёт сценарий; async и await позволяют дождаться действия. const даёт имя значению. page управляет браузером; request отправляет API-запрос; expect сравнивает факт с ожиданием. Код вставляют целиком. На запуск 1–3 теста; циклы, свои функции и произвольный JavaScript здесь не поддерживаются.",
+        "codeNote": "require подключает test и expect. test задаёт сценарий; async и await позволяют дождаться действия. page управляет браузером: goto открывает страницу, getByRole находит элемент по роли и тексту. expect сравнивает факт с ожиданием. Адрес магазина и браузер Edge уже записаны в playwright.config.js, поэтому в goto — только имя страницы.",
         "more": "### Почему красный автотест — ещё не баг сайта\nКогда автотест падает (`Failed`), причина может быть как в ошибке сайта, так и в самом тесте (опечатка в ожидаемом тексте, неверный `id`, не очищены данные перед тестом). Поэтому тестировщик сначала читает первое сообщение об ошибке и номер строки, а затем **повторяет этот шаг вручную** на сайте или в API-клиенте, отделяя **факт** («тест упал на строке 4 с кодом 404») от **гипотезы** («возможно, изменился id товара»)."
       },
       "kz": {
@@ -2714,7 +2714,7 @@
         "steps": [],
         "template": "",
         "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import test пен expect қосады. test сценарийді атайды; async, await әрекетті күтеді. const мәнге атау береді. page браузерді басқарады; request API сұранысын жібереді; expect факт пен күтуді салыстырады. Кодты тұтас қой. Бір ретте 1–3 тест; цикл, өз функцияң, кез келген JavaScript қолдаусыз.",
+        "codeNote": "require test пен expect қосады. test сценарийді атайды; async, await әрекетті күтеді. page браузерді басқарады: goto бетті ашады, getByRole элементті рөлі мен мәтіні бойынша табады. expect факт пен күтуді салыстырады. Дүкен мекенжайы мен Edge браузері playwright.config.js ішінде жазылған, сондықтан goto ішінде — тек беттің аты.",
         "more": "### Неліктен қызыл автотест — әлі сайт багы емес\nАвтотест құлағанда (`Failed`), себеп сайтта да, тесттің өзінде де (күтілетін мәтіндегі қате, тазаланбаған дерек) болуы мүмкін. Сондықтан тестілеуші алдымен бірінші хабарламаны оқып, сол қадамды сайтта **қолмен қайталайды** және **фактіні** («3-жолда құлады») **гипотезадан** («сілтеме өзгерген шығар») ажыратады."
       }
     },
@@ -4628,7 +4628,7 @@
         "steps": [],
         "template": "",
         "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import подключает test и expect. test задаёт сценарий; async и await позволяют дождаться действия. const даёт имя значению. page управляет браузером; request отправляет API-запрос; expect сравнивает факт с ожиданием. Код вставляют целиком. На запуск 1–3 теста; циклы, свои функции и произвольный JavaScript здесь не поддерживаются.",
+        "codeNote": "require подключает test и expect. test задаёт сценарий; async и await позволяют дождаться действия. page управляет браузером: goto открывает страницу, getByRole находит элемент по роли и тексту. expect сравнивает факт с ожиданием. Адрес магазина и браузер Edge уже записаны в playwright.config.js, поэтому в goto — только имя страницы.",
         "more": "### Assert в Bruno\n1. Открой запрос → вкладка **Assert**.\n2. В пустой строке: **Expr** — что проверяем (`res.status`, `res.body.quantity`), оператор **equals**, **Value** — ожидаемое значение.\n3. Отправь запрос. На вкладке ответа **Tests** появится «Assertions (2), Passed: 1, Failed: 1»: зелёная галочка — совпало, красный крест — нет, с подписью «expected … to equal …».\n\n### Что проверять\n| Expr | Пример ожидания | Что ловит |\n|---|---|---|\n| `res.status` | `201` | неверный код ответа |\n| `res.body.quantity` | `3` | неверное количество в корзине |\n\n### Запуск всех проверок\n**···** у коллекции → **Run** → **Run N Requests**. Bruno отправит запросы по порядку списка и покажет Passed и Failed по каждому → [порядок запуска](kb.html#collection-runner)."
       },
       "kz": {
@@ -4642,7 +4642,7 @@
         "steps": [],
         "template": "",
         "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import test пен expect қосады. test сценарийді атайды; async, await әрекетті күтеді. const мәнге атау береді. page браузерді басқарады; request API сұранысын жібереді; expect факт пен күтуді салыстырады. Кодты тұтас қой. Бір ретте 1–3 тест; цикл, өз функцияң, кез келген JavaScript қолдаусыз.",
+        "codeNote": "require test пен expect қосады. test сценарийді атайды; async, await әрекетті күтеді. page браузерді басқарады: goto бетті ашады, getByRole элементті рөлі мен мәтіні бойынша табады. expect факт пен күтуді салыстырады. Дүкен мекенжайы мен Edge браузері playwright.config.js ішінде жазылған, сондықтан goto ішінде — тек беттің аты.",
         "more": "### Bruno-дағы Assert\n1. Сұранысты аш → **Assert** қойындысы.\n2. Бос жолда: **Expr** — нені тексереміз (`res.status`, `res.body.quantity`), оператор **equals**, **Value** — күтілетін мән.\n3. Сұранысты жібер. Жауаптың **Tests** қойындысында «Assertions (2), Passed: 1, Failed: 1» шығады: жасыл белгі — сәйкес, қызыл крест — жоқ, «expected … to equal …» деген жазуымен.\n\n### Нені тексеру керек\n| Expr | Күтілетін мысал | Нені ұстайды |\n|---|---|---|\n| `res.status` | `201` | қате жауап коды |\n| `res.body.quantity` | `3` | себеттегі қате сан |\n\n### Барлық тексеруді іске қосу\nКоллекциядағы **···** → **Run** → **Run N Requests**. Bruno сұраныстарды тізім ретімен жіберіп, әрқайсысы бойынша Passed және Failed көрсетеді → [іске қосу реті](kb.html#collection-runner)."
       }
     },
@@ -4681,7 +4681,7 @@
         "steps": [],
         "template": "",
         "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import подключает test и expect. test задаёт сценарий; async и await позволяют дождаться действия. const даёт имя значению. page управляет браузером; request отправляет API-запрос; expect сравнивает факт с ожиданием. Код вставляют целиком. На запуск 1–3 теста; циклы, свои функции и произвольный JavaScript здесь не поддерживаются.",
+        "codeNote": "require подключает test и expect. test задаёт сценарий; async и await позволяют дождаться действия. page управляет браузером: goto открывает страницу, getByRole находит элемент по роли и тексту. expect сравнивает факт с ожиданием. Адрес магазина и браузер Edge уже записаны в playwright.config.js, поэтому в goto — только имя страницы.",
         "more": "### Как работает негативный API-автотест\n1. **Подготовка (`request.delete('cart')`)** — очищаем корзину в самом начале, чтобы тест не зависел от прошлых запусков.\n2. **Неверный запрос (`request.post('cart/items', ...)`)** — отправляем запрещённое значение (например, `quantity: 0`).\n3. **Проверка отказа** — проверяем и код ответа (`400`, `404` или `409`), и точный `body.error.code` (`INVALID_QUANTITY`). Если отказ совпал с правилом — тест **зелёный (`Passed`)**, это успех.\n4. **Проверка состояния (`request.get('cart')`)** — проверяем `cart.items.length === 0`, чтобы убедиться, что невалидный товар не попал в корзину."
       },
       "kz": {
@@ -4695,7 +4695,7 @@
         "steps": [],
         "template": "",
         "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import test пен expect қосады. test сценарийді атайды; async, await әрекетті күтеді. const мәнге атау береді. page браузерді басқарады; request API сұранысын жібереді; expect факт пен күтуді салыстырады. Кодты тұтас қой. Бір ретте 1–3 тест; цикл, өз функцияң, кез келген JavaScript қолдаусыз.",
+        "codeNote": "require test пен expect қосады. test сценарийді атайды; async, await әрекетті күтеді. page браузерді басқарады: goto бетті ашады, getByRole элементті рөлі мен мәтіні бойынша табады. expect факт пен күтуді салыстырады. Дүкен мекенжайы мен Edge браузері playwright.config.js ішінде жазылған, сондықтан goto ішінде — тек беттің аты.",
         "more": "### Негативтік API автотесі қалай жұмыс істейді\n1. **Дайындық (`request.delete('cart')`)** — алдыңғы іске қосулар әсер етпеуі үшін себетті тазалаймыз.\n2. **Қате сұраныс (`request.post('cart/items', ...)`)** — тыйым салынған мәнді (`quantity: 0`) жібереміз.\n3. **Бас тартуды тексеру** — жауап кодын (`400`, `404`, `409`) және `body.error.code` мәнін тексереміз. Сервер ережеге сай бас тартса — тест **жасыл (`Passed`)**.\n4. **Күйді тексеру (`request.get('cart')`)** — жарамсыз тауар себетке түспегенін `cart.items.length === 0` арқылы тексереміз."
       }
     },
@@ -4740,7 +4740,7 @@
         "steps": [],
         "template": "",
         "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import подключает test и expect. test задаёт сценарий; async и await позволяют дождаться действия. const даёт имя значению. page управляет браузером; request отправляет API-запрос; expect сравнивает факт с ожиданием. Код вставляют целиком. На запуск 1–3 теста; циклы, свои функции и произвольный JavaScript здесь не поддерживаются.",
+        "codeNote": "require подключает test и expect. test задаёт сценарий; async и await позволяют дождаться действия. page управляет браузером: goto открывает страницу, getByRole находит элемент по роли и тексту. expect сравнивает факт с ожиданием. Адрес магазина и браузер Edge уже записаны в playwright.config.js, поэтому в goto — только имя страницы.",
         "more": "### Run в Bruno\n1. У коллекции слева **···** → **Run**. Откроется вкладка **Runner** со списком запросов и галочками.\n2. Порядок — как в списке слева (порядок создания); запросы можно перетащить.\n3. **Run N Requests** — Bruno отправит запросы по очереди и покажет у каждого код ответа и проверки **Assert**.\n4. Фильтр **All / Passed / Failed** показывает, что упало. **Run Again** — повторить, **Reset** — очистить результаты.\n\nЗапуск с файлом данных (**Run with Parameters**) в Bruno платный — в курсе он не нужен."
       },
       "kz": {
@@ -4754,7 +4754,7 @@
         "steps": [],
         "template": "",
         "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import test пен expect қосады. test сценарийді атайды; async, await әрекетті күтеді. const мәнге атау береді. page браузерді басқарады; request API сұранысын жібереді; expect факт пен күтуді салыстырады. Кодты тұтас қой. Бір ретте 1–3 тест; цикл, өз функцияң, кез келген JavaScript қолдаусыз.",
+        "codeNote": "require test пен expect қосады. test сценарийді атайды; async, await әрекетті күтеді. page браузерді басқарады: goto бетті ашады, getByRole элементті рөлі мен мәтіні бойынша табады. expect факт пен күтуді салыстырады. Дүкен мекенжайы мен Edge браузері playwright.config.js ішінде жазылған, сондықтан goto ішінде — тек беттің аты.",
         "more": "### Bruno-дағы Run\n1. Сол жақтағы коллекцияда **···** → **Run**. Сұраныстар тізімі мен белгілері бар **Runner** қойындысы ашылады.\n2. Реті — сол жақтағы тізімдегідей (жасалу реті); сұраныстарды сүйреп ауыстыруға болады.\n3. **Run N Requests** — Bruno сұраныстарды кезекпен жіберіп, әрқайсысының жауап кодын және **Assert** тексерулерін көрсетеді.\n4. **All / Passed / Failed** сүзгісі не құлағанын көрсетеді. **Run Again** — қайталау, **Reset** — нәтижелерді тазалау.\n\nДерек файлымен іске қосу (**Run with Parameters**) Bruno-да ақылы — курста ол керек емес."
       }
     },
@@ -4794,7 +4794,7 @@
         "steps": [],
         "template": "",
         "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import подключает test и expect. test задаёт сценарий; async и await позволяют дождаться действия. const даёт имя значению. page управляет браузером; request отправляет API-запрос; expect сравнивает факт с ожиданием. Код вставляют целиком. На запуск 1–3 теста; циклы, свои функции и произвольный JavaScript здесь не поддерживаются.",
+        "codeNote": "require подключает test и expect. test задаёт сценарий; async и await позволяют дождаться действия. page управляет браузером: goto открывает страницу, getByRole находит элемент по роли и тексту. expect сравнивает факт с ожиданием. Адрес магазина и браузер Edge уже записаны в playwright.config.js, поэтому в goto — только имя страницы.",
         "more": "### Правила стабильного набора автотестов (Test Suite)\n- **Независимость тестов**: каждый тест в наборе сам готовит свои данные (например, очищает корзину в начале) и не рассчитывает на результат предыдущего теста.\n- **Двойной запуск**: набор запускают дважды подряд без изменений, чтобы убедиться, что все тесты дают одинаковый стабильный результат.\n- **Ревью кода (Code review)**: коллега читает тесты и проверяет, понятны ли названия, нет ли лишних шагов и зависимости между тестами."
       },
       "kz": {
@@ -4808,7 +4808,7 @@
         "steps": [],
         "template": "",
         "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import test пен expect қосады. test сценарийді атайды; async, await әрекетті күтеді. const мәнге атау береді. page браузерді басқарады; request API сұранысын жібереді; expect факт пен күтуді салыстырады. Кодты тұтас қой. Бір ретте 1–3 тест; цикл, өз функцияң, кез келген JavaScript қолдаусыз.",
+        "codeNote": "require test пен expect қосады. test сценарийді атайды; async, await әрекетті күтеді. page браузерді басқарады: goto бетті ашады, getByRole элементті рөлі мен мәтіні бойынша табады. expect факт пен күтуді салыстырады. Дүкен мекенжайы мен Edge браузері playwright.config.js ішінде жазылған, сондықтан goto ішінде — тек беттің аты.",
         "more": "### Тұрақты автотесттер жиынының (Test Suite) ережелері\n- **Тесттердің тәуелсіздігі**: әр тест өз деректерін өзі дайындайды және алдыңғы тесттің нәтижесіне сүйенбейді.\n- **Екі рет іске қосу**: нәтиженің тұрақты екеніне көз жеткізу үшін жиынды қатарынан екі рет іске қосады.\n- **Код ревьюі (Code review)**: әріптес тесттерді оқып, атаулардың түсініктілігін және артық қадам жоқтығын тексереді."
       }
     },
@@ -8604,25 +8604,25 @@
       {
         "ru": [
           "Правильный подход",
-          "Открыть menu.html и через await expect проверить видимый текст. Если сервер недоступен, записать Blocked, а не Passed.",
-          "Наш учебный запуск поддерживает ограниченный набор команд, не весь JavaScript. Начни с готового примера."
+          "Открыть menu.html и через await expect проверить видимый заголовок. Запустить `npx playwright test`, прочитать итог и отчёт.",
+          "Команды пишут в терминале из папки проекта: если терминал открыт в другой папке, Playwright не найдёт тесты. Открой папку проекта через File → Open Folder."
         ],
         "kz": [
           "Дұрыс тәсіл",
-          "menu.html ашып, await expect арқылы көрінетін мәтінді тексер. Сервер жоқ болса, Passed емес, Blocked жаз.",
-          "Оқу орындағышы бүкіл JavaScript емес, шектеулі командаларды қолдайды. Дайын мысалдан баста."
+          "menu.html ашып, await expect арқылы көрінетін тақырыпты тексер. `npx playwright test` іске қосып, қорытынды мен есепті оқы.",
+          "Командаларды жоба папкасынан ашылған терминалға жазады: терминал басқа папкада болса, Playwright тесттерді таппайды. Жоба папкасын File → Open Folder арқылы аш."
         ]
       },
       {
         "ru": [
           "Неправильный подход",
-          "Нажать «Запустить» без сервера и назвать отсутствие запуска успешным тестом.",
-          "Наш учебный запуск поддерживает ограниченный набор команд, не весь JavaScript. Начни с готового примера."
+          "Поменять ожидание в expect на то, что пришло, лишь бы тест стал зелёным.",
+          "Команды пишут в терминале из папки проекта: если терминал открыт в другой папке, Playwright не найдёт тесты. Открой папку проекта через File → Open Folder."
         ],
         "kz": [
           "Қате тәсіл",
-          "Серверсіз «Іске қосу» басып, орындалмағанды сәтті тест деу.",
-          "Оқу орындағышы бүкіл JavaScript емес, шектеулі командаларды қолдайды. Дайын мысалдан баста."
+          "Тест жасыл болсын деп expect ішіндегі күтілетінді келген мәнге ауыстыру.",
+          "Командаларды жоба папкасынан ашылған терминалға жазады: терминал басқа папкада болса, Playwright тесттерді таппайды. Жоба папкасын File → Open Folder арқылы аш."
         ]
       },
       {
