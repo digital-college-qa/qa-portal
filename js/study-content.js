@@ -2469,7 +2469,7 @@
           "PATCH /products/3 с {\"price\":1800} → 200; цена меняется. После упражнения восстанови исходные данные.",
           "DELETE /cart/items/<id> → 204 без JSON-тела; подставь поле id строки. POST /session/reset с {} → 200; цены и корзина сброшены."
         ],
-        "more": "### Как устроен запрос в Bruno\n1. **Метод и адрес (URL)** — верхняя строка: выбираем действие (`GET`, `POST`, `PATCH`, `DELETE`) и вставляем адрес своего API с путём ресурса (например, `…/products/3` или `…/cart/items`).\n2. **Params / Headers / Body** — вкладки уточнения запроса:\n   - **Params** — параметры поиска и фильтрации (например, `q` = `кап` для `GET /products`).\n   - **Headers** — служебные заголовки (формат данных, токен авторизации).\n   - **Body** — JSON-данные для `POST` и `PATCH` (например, `{\"productId\": 3, \"quantity\": 1, \"size\": \"M\"}`).\n3. **Response** — правая панель, где после **Ctrl+Enter** отображаются HTTP-код ответа и JSON-тело.\n\n### Первый запрос: только чтение\nПервый запрос только читает данные: `GET /products` не должен менять корзину. До запроса корзина пуста — после него она тоже пуста, а в Response виден каталог.\n\n**По шагам:**\n1. Открой Bruno и выбери GET.\n2. В URL вставь адрес своего API и /products, Params и Body пустые. Нажми Ctrl+Enter.\n3. Сравни код 200 и один товар из Response с меню своего магазина."
+        "more": "### Как устроен запрос в Bruno\n1. **Метод и адрес (URL)** — верхняя строка: выбираем действие (`GET`, `POST`, `PATCH`, `DELETE`) и вставляем адрес своего API с путём ресурса (например, `…/products/3` или `…/cart/items`).\n2. **Params / Headers / Body** — вкладки уточнения запроса:\n   - **Params** — параметры поиска и фильтрации (например, `q` = `кап` для `GET /products`).\n   - **Headers** — служебные заголовки (формат данных, токен авторизации).\n   - **Body** — JSON-данные для `POST` и `PATCH` (например, `{\"productId\": 3, \"quantity\": 1, \"size\": \"M\"}`).\n3. **Response** — правая панель, где после **Ctrl+Enter** отображаются HTTP-код ответа и JSON-тело.\n\n### Первый запрос: только чтение\nПервый запрос только читает данные: `GET /products` не должен менять корзину. До запроса корзина пуста — после него она тоже пуста, а в Response виден каталог.\n\n**По шагам:**\n1. Открой Bruno и выбери GET.\n2. В URL вставь адрес своего API и /products, Params и Body пустые. Нажми Ctrl+Enter.\n3. Сравни код 200 и один товар из Response с меню своего магазина.\n\n### Профиль, ключ и свой магазин\n1. На странице [«Мои данные в API»](api-state.html) зарегистрируйся (код группы даёт ментор) или войди — там твой ключ `qk-…`.\n2. В Bruno во вкладке **Headers** добавь строку: имя `X-Api-Key`, значение — твой ключ. С ключом сервер проверяет, что данные твои: неверный ключ даёт `401`, чужой адрес — `403 NOT_YOUR_DATA`.\n3. Кнопка «Открыть мой магазин qala coffe» открывает магазин 1.5 с твоими данными с сервера. Пока ты вошёл, тот же магазин открывается и по кнопке «qala coffe» вверху; пара 10–13 меняется в тёмной полосе магазина.\n4. Магазин обновляется сам: отправил запрос в Bruno — изменение видно без F5. Вышел из профиля — магазин снова обычный."
       },
       "kz": {
         "title": "Bruno: алғашқы сұраныс және көрінетін нәтиже",
@@ -2499,7 +2499,7 @@
           "PATCH /products/3, {\"price\":1800} → 200; баға өзгереді. Жаттығудан соң бастапқы дерекке қайт.",
           "DELETE /cart/items/<id> → 204, JSON денесі жоқ; жол id-сін қой. POST /session/reset, {} → 200; баға, себет қалпына келеді."
         ],
-        "more": "### Bruno-дағы сұраныс құрылымы\n1. **Әдіс және мекенжай (URL)** — жоғарғы жол: әрекетті (`GET`, `POST`, `PATCH`, `DELETE`) таңдап, өз API мекенжайыңды ресурс жолымен (`…/products/3` немесе `…/cart/items`) қоямыз.\n2. **Params / Headers / Body** — сұранысты нақтылау қойындылары:\n   - **Params** — іздеу және сүзгі параметрлері (`q` = `кап`).\n   - **Headers** — қызметтік тақырыптар (дерек форматы, токен).\n   - **Body** — `POST` пен `PATCH` үшін JSON деректері (`{\"productId\": 3, \"quantity\": 1, \"size\": \"M\"}`).\n3. **Response** — **Ctrl+Enter** басқаннан кейін жауап коды мен JSON денесі шығатын оң жақ панель.\n\n### Алғашқы сұраныс: тек оқу\nАлғашқы сұраныс деректі тек оқиды: `GET /products` себетті өзгертпеуі керек. Сұранысқа дейін себет бос — одан кейін де бос, ал Response-та каталог көрінеді.\n\n**Қадамдап:**\n1. Bruno-ны ашып, GET таңда.\n2. URL-ге өз API мекенжайың мен /products қой, Params пен Body бос. Ctrl+Enter бас.\n3. 200 кодын, Response-тағы бір тауарды өз дүкеніңнің мәзірімен салыстыр."
+        "more": "### Bruno-дағы сұраныс құрылымы\n1. **Әдіс және мекенжай (URL)** — жоғарғы жол: әрекетті (`GET`, `POST`, `PATCH`, `DELETE`) таңдап, өз API мекенжайыңды ресурс жолымен (`…/products/3` немесе `…/cart/items`) қоямыз.\n2. **Params / Headers / Body** — сұранысты нақтылау қойындылары:\n   - **Params** — іздеу және сүзгі параметрлері (`q` = `кап`).\n   - **Headers** — қызметтік тақырыптар (дерек форматы, токен).\n   - **Body** — `POST` пен `PATCH` үшін JSON деректері (`{\"productId\": 3, \"quantity\": 1, \"size\": \"M\"}`).\n3. **Response** — **Ctrl+Enter** басқаннан кейін жауап коды мен JSON денесі шығатын оң жақ панель.\n\n### Алғашқы сұраныс: тек оқу\nАлғашқы сұраныс деректі тек оқиды: `GET /products` себетті өзгертпеуі керек. Сұранысқа дейін себет бос — одан кейін де бос, ал Response-та каталог көрінеді.\n\n**Қадамдап:**\n1. Bruno-ны ашып, GET таңда.\n2. URL-ге өз API мекенжайың мен /products қой, Params пен Body бос. Ctrl+Enter бас.\n3. 200 кодын, Response-тағы бір тауарды өз дүкеніңнің мәзірімен салыстыр.\n\n### Профиль, кілт және өз дүкенің\n1. [«API-дегі деректерім»](api-state.html) бетінде тіркел (топ кодын ментор береді) не кір — онда `qk-…` кілтің тұр.\n2. Bruno-да **Headers** қойындысына жол қос: аты `X-Api-Key`, мәні — кілтің. Кілтпен сервер деректер сенікі екенін тексереді: қате кілт `401` береді, бөтен мекенжай — `403 NOT_YOUR_DATA`.\n3. «Менің qala coffe дүкенімді ашу» батырмасы сервердегі деректеріңмен 1.5 дүкенін ашады. Профиліңе кіріп тұрғанда, осы дүкен жоғарыдағы «qala coffe» батырмасынан да ашылады; 10–13-сабақ дүкеннің қара жолағында ауысады.\n4. Дүкен өзі жаңарады: Bruno-дан сұраныс жібердің — өзгеріс F5-сіз көрінеді. Профильден шықсаң — дүкен қайтадан қарапайым."
       }
     },
     {
@@ -2625,10 +2625,10 @@
           "Команды пишут в терминале из папки проекта: если терминал открыт в другой папке, Playwright не найдёт тесты. Открой папку проекта через File → Open Folder."
         ],
         "steps": [
-          "Установи Node.js (LTS) и VS Code, скачай [проект с автотестами](files/qala-autotests.zip) и распакуй его в «Документы» — по шагам из пары 14.",
+          "Запусти [установщик qala-setup.bat](files/qala-setup.bat): он поставит Node.js, VS Code и Playwright и положит проект в «Документы» → `qala-autotests` — по шагам из пары 14. Без установщика: [ZIP проекта](files/qala-autotests.zip) распакуй в «Документы».",
           "В VS Code: **File** → **Open Folder…** → папка `qala-autotests`. Меню **Terminal** → **New Terminal**, впиши `npm install` и нажми **Enter**.",
           "Запуск: `npx playwright test 00` — проверочный тест, `npx playwright test v07` — тест варианта 7, `npx playwright test` — все тесты. Итог: `passed` или `failed`, при падении — `Expected` (что ждал) и `Received` (что получил).",
-          "Отчёт: `npx playwright show-report` откроет в браузере ошибку, скриншот и трассу — запись шагов. Закрыть отчёт — **Ctrl+C** в терминале."
+          "Отчёт: `npx playwright show-report` откроет в браузере ошибку, скриншот и трассу — запись шагов. Нажми на тест, внизу — **Trace**: откроется Trace Viewer, где видно каждый шаг, снимок страницы и сетевые запросы. Закрыть отчёт — **Ctrl+C** в терминале."
         ],
         "template": "",
         "code": "import { test, expect } from '@playwright/test';\n\ntest('Меню открывается', async ({ page }) => {\n  await page.goto('menu.html?version=2.0');\n  await expect(page.getByRole('heading', { name: 'Меню', level: 1 })).toBeVisible();\n});",
@@ -2644,10 +2644,10 @@
           "Командаларды жоба папкасынан ашылған терминалға жазады: терминал басқа папкада болса, Playwright тесттерді таппайды. Жоба папкасын File → Open Folder арқылы аш."
         ],
         "steps": [
-          "Node.js (LTS) және VS Code орнат, [автотесттер жобасын](files/qala-autotests.zip) жүктеп, «Құжаттар» папкасына шығарып ал — 14-сабақтағы қадамдар бойынша.",
+          "[qala-setup.bat орнатқышын](files/qala-setup.bat) іске қос: ол Node.js, VS Code және Playwright орнатып, жобаны «Құжаттар» → `qala-autotests` ішіне салады — 14-сабақтағы қадамдар бойынша. Орнатқышсыз: [жоба ZIP-ін](files/qala-autotests.zip) «Құжаттар» папкасына шығарып ал.",
           "VS Code-та: **File** → **Open Folder…** → `qala-autotests` папкасы. **Terminal** мәзірі → **New Terminal**, `npm install` деп жазып, **Enter** бас.",
           "Іске қосу: `npx playwright test 00` — тексеру тесті, `npx playwright test v07` — 7-нұсқаның тесті, `npx playwright test` — барлық тесттер. Қорытынды: `passed` не `failed`, құласа — `Expected` (не күтті) және `Received` (не алды).",
-          "Есеп: `npx playwright show-report` браузерде қатені, скриншотты және трассаны — қадамдар жазбасын ашады. Есепті жабу — терминалда **Ctrl+C**."
+          "Есеп: `npx playwright show-report` браузерде қатені, скриншотты және трассаны — қадамдар жазбасын ашады. Тестті бас, төменде — **Trace**: Trace Viewer ашылып, әр қадам, бет суреті және желі сұраныстары көрінеді. Есепті жабу — терминалда **Ctrl+C**."
         ],
         "template": "",
         "code": "import { test, expect } from '@playwright/test';\n\ntest('Меню открывается', async ({ page }) => {\n  await page.goto('menu.html?version=2.0');\n  await expect(page.getByRole('heading', { name: 'Меню', level: 1 })).toBeVisible();\n});",
@@ -2704,8 +2704,8 @@
           "Реши, кто ошибся. Сайт — оформи баг. Тест (неверное ожидание, данные или шаг) — исправь тест. Не меняй ожидание на полученное значение только ради зелёного итога."
         ],
         "template": "",
-        "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import подключает test и expect. request отправляет запросы к API без браузера: get — прочитать, post — отправить тело из data. response.status() — код ответа; expect сравнивает его с ожидаемым: 200 — напиток есть, 400 — количество 0 отклонено. Адрес API задают в настройках проекта (baseURL), поэтому в запросе — только путь.",
+        "code": "import { test, expect } from '@playwright/test';\n\nconst API = 'https://qala-api.lilguntrap.workers.dev/2.0/v1-aruzhan';\n\ntest('Product exists', async ({ request }) => {\n  const response = await request.get(API + '/products/3');\n  expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post(API + '/cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  expect(response.status()).toBe(400);\n});",
+        "codeNote": "import подключает test и expect. request отправляет запросы к API без браузера: get — прочитать, post — отправить тело из data. response.status() — код ответа; expect сравнивает его с ожидаемым: 200 — напиток есть, 400 — количество 0 отклонено. const API — полный адрес API, как в Bruno: замени вариант и имя на свои. baseURL в playwright.config.js — адрес сайта, поэтому для API адрес пишем целиком.",
         "more": "### Почему красный автотест — ещё не баг сайта\nКогда автотест падает (`Failed`), причина может быть как в ошибке сайта, так и в самом тесте (опечатка в ожидаемом тексте, неверный `id`, не очищены данные перед тестом). Поэтому тестировщик сначала читает первое сообщение об ошибке и номер строки, а затем **повторяет этот шаг вручную** на сайте или в API-клиенте, отделяя **факт** («тест упал на строке 4 с кодом 404») от **гипотезы** («возможно, изменился id товара»)."
       },
       "kz": {
@@ -2723,8 +2723,8 @@
           "Кім қателескенін шеш. Сайт — баг жаз. Тест (қате күту, дерек не қадам) — тестті түзет. Жасыл қорытынды үшін ғана күтуді алынған мәнге ауыстырма."
         ],
         "template": "",
-        "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import test пен expect қосады. request API-ге браузерсіз сұрау жібереді: get — оқу, post — data ішіндегі денені жіберу. response.status() — жауап коды; expect оны күтілгенмен салыстырады: 200 — сусын бар, 400 — 0 саны қабылданбады. API мекенжайы жоба баптауларында (baseURL) жазылады, сондықтан сұрауда — тек жол.",
+        "code": "import { test, expect } from '@playwright/test';\n\nconst API = 'https://qala-api.lilguntrap.workers.dev/2.0/v1-aruzhan';\n\ntest('Product exists', async ({ request }) => {\n  const response = await request.get(API + '/products/3');\n  expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post(API + '/cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  expect(response.status()).toBe(400);\n});",
+        "codeNote": "import test пен expect қосады. request API-ге браузерсіз сұрау жібереді: get — оқу, post — data ішіндегі денені жіберу. response.status() — жауап коды; expect оны күтілгенмен салыстырады: 200 — сусын бар, 400 — 0 саны қабылданбады. const API — Bruno-дағыдай толық API мекенжайы: нұсқа мен атыңды өзіңдікіне ауыстыр. playwright.config.js ішіндегі baseURL — сайт мекенжайы, сондықтан API мекенжайын толық жазамыз.",
         "more": "### Неліктен қызыл автотест — әлі сайт багы емес\nАвтотест құлағанда (`Failed`), себеп сайтта да, тесттің өзінде де (күтілетін мәтіндегі қате, тазаланбаған дерек) болуы мүмкін. Сондықтан тестілеуші алдымен бірінші хабарламаны оқып, сол қадамды сайтта **қолмен қайталайды** және **фактіні** («3-жолда құлады») **гипотезадан** («сілтеме өзгерген шығар») ажыратады."
       }
     },
@@ -3172,7 +3172,7 @@
         "template": "",
         "code": "",
         "codeNote": "",
-        "more": "### Из чего состоит окно Bruno (в Postman — так же)\n| Часть | Что в ней | Пример |\n|---|---|---|\n| Метод и URL | действие и полный адрес | `GET {{baseUrl}}/products/3?lang=ru` |\n| Params | параметры после `?` | `q = латте` |\n| Headers | заголовки запроса | `Content-Type: application/json` |\n| Body | тело запроса; для JSON — **Body → JSON** (в Postman **raw → JSON**) | `{\"productId\":3,\"quantity\":1}` |\n| Auth | способ входа и токен | Bearer Token |\n| Assert / Tests | проверки ответа | `res.status` equals `200` |\n| Ответ | код, время, размер, тело и вкладка **Headers** | `200 OK · 85 ms · 412 B` |\n\n### Как отправить первый запрос в Bruno\n1. Установи Bruno: [usebruno.com/downloads](https://www.usebruno.com/downloads) → **Download for Windows**. Ставить программы нельзя — скачай **Windows x64 (Portable)**, распакуй архив и запусти **Bruno**. Аккаунт не нужен.\n2. **+** у надписи **Collections** слева вверху → **Create collection** → в поле в списке впиши имя → **Enter**.\n3. У коллекции **···** → **New Request**: имя, метод, URL → **Create**.\n4. **Ctrl+Enter** или жёлтая **Send** — отправить. Справа над ответом код, время и размер, ниже тело, во вкладке **Headers** — заголовки ответа (имена маленькими буквами: `content-type`).\n5. **Ctrl+S** — сохранить запрос в коллекцию.\n\n### Bruno и Postman\nОкна устроены одинаково: метод, URL, Params, Headers, Body, ответ. Отправить — **Send** (в Bruno ещё **Ctrl+Enter**), сохранить — **Save** в Postman и **Ctrl+S** в Bruno. Postman по своим правилам разрешён только с 18 лет (кроме США), Bruno бесплатный, с открытым кодом и работает без аккаунта: коллекции лежат папкой на компьютере. Научился в одном — разберёшься и в другом.\n\n### Учебный API кофейни\nДля Bruno учебный API работает в облаке: `https://qala-api.lilguntrap.workers.dev/1.5/v<вариант>-<имя>/…`. У каждого студента свои корзина и цены, корзина сайта с ними не связана. Каким должен быть ответ — правило **API-02** в [«Требованиях 1.5»](menu.html?req=1&version=1.5)."
+        "more": "### Из чего состоит окно Bruno (в Postman — так же)\n| Часть | Что в ней | Пример |\n|---|---|---|\n| Метод и URL | действие и полный адрес | `GET {{baseUrl}}/products/3?lang=ru` |\n| Params | параметры после `?` | `q = латте` |\n| Headers | заголовки запроса | `Content-Type: application/json` |\n| Body | тело запроса; для JSON — **Body → JSON** (в Postman **raw → JSON**) | `{\"productId\":3,\"quantity\":1}` |\n| Auth | способ входа и токен | Bearer Token |\n| Assert / Tests | проверки ответа | `res.status` equals `200` |\n| Ответ | код, время, размер, тело и вкладка **Headers** | `200 OK · 85 ms · 412 B` |\n\n### Как отправить первый запрос в Bruno\n1. Установи Bruno: [usebruno.com/downloads](https://www.usebruno.com/downloads) → **Download for Windows**. Ставить программы нельзя — скачай **Windows x64 (Portable)**, распакуй архив и запусти **Bruno**. Аккаунт не нужен.\n2. **+** у надписи **Collections** слева вверху → **Create collection** → в поле в списке впиши имя → **Enter**.\n3. У коллекции **···** → **New Request**: имя, метод, URL → **Create**.\n4. **Ctrl+Enter** или жёлтая **Send** — отправить. Справа над ответом код, время и размер, ниже тело, во вкладке **Headers** — заголовки ответа (имена маленькими буквами: `content-type`).\n5. **Ctrl+S** — сохранить запрос в коллекцию.\n\n### Bruno и Postman\nОкна устроены одинаково: метод, URL, Params, Headers, Body, ответ. Отправить — **Send** (в Bruno ещё **Ctrl+Enter**), сохранить — **Save** в Postman и **Ctrl+S** в Bruno. Postman по своим правилам разрешён только с 18 лет (кроме США), Bruno бесплатный, с открытым кодом и работает без аккаунта: коллекции лежат папкой на компьютере. Научился в одном — разберёшься и в другом.\n\n### Учебный API кофейни\nДля Bruno учебный API работает в облаке: `https://qala-api.lilguntrap.workers.dev/1.5/v<вариант>-<имя>/…`. У каждого студента свои корзина и цены. Магазин qala coffe показывает их, когда ты вошёл в профиль на странице [«Мои данные в API»](api-state.html); без входа корзина сайта своя, в браузере. Каким должен быть ответ — правило **API-02** в [«Требованиях 1.5»](menu.html?req=1&version=1.5)."
       },
       "kz": {
         "title": "Bruno және Postman: сұраныс жіберіп, жауапты оқу",
@@ -3189,7 +3189,7 @@
         "template": "",
         "code": "",
         "codeNote": "",
-        "more": "### Bruno терезесі неден тұрады (Postman-да — дәл солай)\n| Бөлігі | Ішінде не бар | Мысал |\n|---|---|---|\n| Әдіс және URL | әрекет және толық мекенжай | `GET {{baseUrl}}/products/3?lang=kz` |\n| Params | `?` белгісінен кейінгі параметрлер | `q = латте` |\n| Headers | сұраныс тақырыптары | `Content-Type: application/json` |\n| Body | сұраныс денесі; JSON үшін — **Body → JSON** (Postman-да **raw → JSON**) | `{\"productId\":3,\"quantity\":1}` |\n| Auth | кіру тәсілі мен токен | Bearer Token |\n| Assert / Tests | жауапты тексеру | `res.status` equals `200` |\n| Жауап | код, уақыт, өлшем, дене және **Headers** қойындысы | `200 OK · 85 ms · 412 B` |\n\n### Bruno-да алғашқы сұранысты қалай жіберу керек\n1. Bruno-ны орнат: [usebruno.com/downloads](https://www.usebruno.com/downloads) → **Download for Windows**. Бағдарлама орнатуға болмаса — **Windows x64 (Portable)** жүктеп, архивті аш та, **Bruno** іске қос. Аккаунт керек емес.\n2. Сол жақ жоғарыдағы **Collections** жазуының **+** → **Create collection** → тізімдегі өріске атын жаз → **Enter**.\n3. Жинақта **···** → **New Request**: аты, әдіс, URL → **Create**.\n4. **Ctrl+Enter** не сары **Send** — жіберу. Жауаптың үстінде оң жақта код, уақыт және өлшем, төменде дене, **Headers** қойындысында — жауап тақырыптары (атаулары кіші әріппен: `content-type`).\n5. **Ctrl+S** — сұранысты жинаққа сақтау.\n\n### Bruno және Postman\nТерезелері бірдей құрылған: әдіс, URL, Params, Headers, Body, жауап. Жіберу — **Send** (Bruno-да **Ctrl+Enter** те), сақтау — Postman-да **Save**, Bruno-да **Ctrl+S**. Postman өз ережесі бойынша тек 18 жастан рұқсат етілген (АҚШ-тан басқа), Bruno тегін, ашық кодты және аккаунтсыз жұмыс істейді: жинақтар компьютерде папка болып жатады. Біреуін үйренсең — екіншісін де түсінесің.\n\n### Кофехананың оқу API-ы\nBruno үшін оқу API-ы бұлтта жұмыс істейді: `https://qala-api.lilguntrap.workers.dev/1.5/v<нұсқа>-<атың>/…`. Әр студенттің өз себеті мен бағалары бар, сайт себеті олармен байланыспайды. Жауап қандай болуы керек — [«1.5 талаптарындағы»](menu.html?req=1&version=1.5) **API-02** ережесі."
+        "more": "### Bruno терезесі неден тұрады (Postman-да — дәл солай)\n| Бөлігі | Ішінде не бар | Мысал |\n|---|---|---|\n| Әдіс және URL | әрекет және толық мекенжай | `GET {{baseUrl}}/products/3?lang=kz` |\n| Params | `?` белгісінен кейінгі параметрлер | `q = латте` |\n| Headers | сұраныс тақырыптары | `Content-Type: application/json` |\n| Body | сұраныс денесі; JSON үшін — **Body → JSON** (Postman-да **raw → JSON**) | `{\"productId\":3,\"quantity\":1}` |\n| Auth | кіру тәсілі мен токен | Bearer Token |\n| Assert / Tests | жауапты тексеру | `res.status` equals `200` |\n| Жауап | код, уақыт, өлшем, дене және **Headers** қойындысы | `200 OK · 85 ms · 412 B` |\n\n### Bruno-да алғашқы сұранысты қалай жіберу керек\n1. Bruno-ны орнат: [usebruno.com/downloads](https://www.usebruno.com/downloads) → **Download for Windows**. Бағдарлама орнатуға болмаса — **Windows x64 (Portable)** жүктеп, архивті аш та, **Bruno** іске қос. Аккаунт керек емес.\n2. Сол жақ жоғарыдағы **Collections** жазуының **+** → **Create collection** → тізімдегі өріске атын жаз → **Enter**.\n3. Жинақта **···** → **New Request**: аты, әдіс, URL → **Create**.\n4. **Ctrl+Enter** не сары **Send** — жіберу. Жауаптың үстінде оң жақта код, уақыт және өлшем, төменде дене, **Headers** қойындысында — жауап тақырыптары (атаулары кіші әріппен: `content-type`).\n5. **Ctrl+S** — сұранысты жинаққа сақтау.\n\n### Bruno және Postman\nТерезелері бірдей құрылған: әдіс, URL, Params, Headers, Body, жауап. Жіберу — **Send** (Bruno-да **Ctrl+Enter** те), сақтау — Postman-да **Save**, Bruno-да **Ctrl+S**. Postman өз ережесі бойынша тек 18 жастан рұқсат етілген (АҚШ-тан басқа), Bruno тегін, ашық кодты және аккаунтсыз жұмыс істейді: жинақтар компьютерде папка болып жатады. Біреуін үйренсең — екіншісін де түсінесің.\n\n### Кофехананың оқу API-ы\nBruno үшін оқу API-ы бұлтта жұмыс істейді: `https://qala-api.lilguntrap.workers.dev/1.5/v<нұсқа>-<атың>/…`. Әр студенттің өз себеті мен бағалары бар. [«API-дегі деректерім»](api-state.html) бетінде профиліңе кірсең, qala coffe дүкені соларды көрсетеді; кірмесең, сайт себеті бөлек, браузерде. Жауап қандай болуы керек — [«1.5 талаптарындағы»](menu.html?req=1&version=1.5) **API-02** ережесі."
       }
     },
     {
@@ -3531,8 +3531,8 @@
       "icon": "book",
       "ru": {
         "title": "Какой инструмент для чего: карта для новичка",
-        "short": "Выбирай инструмент по задаче: Postman/встроенный клиент — запросы; Jira/YouTrack — баги; Zephyr — тест-кейсы и прогоны; Figma — макеты; DevTools — факты браузера. Осваивать всё сразу не нужно.",
-        "good": "Нужно увидеть ответ API — открываем API-клиент. Нужно передать найденный баг — шаблон и трекер.",
+        "short": "Выбирай инструмент по задаче: Bruno/Postman — запросы; Jira/YouTrack — баги; Zephyr — тест-кейсы и прогоны; Figma — макеты; DevTools — факты браузера. Осваивать всё сразу не нужно.",
+        "good": "Нужно увидеть ответ API — открываем Bruno. Нужно передать найденный баг — шаблон и трекер.",
         "bad": "Пытаться отправить API-запрос через карточку Jira.",
         "mistakes": [
           "Начни с одного действия в нужном инструменте. Доступ к внешним учебным проектам выдаёт ментор."
@@ -3544,8 +3544,8 @@
       },
       "kz": {
         "title": "Қай құрал не үшін: жаңадан бастаушы картасы",
-        "short": "Құралды міндетке сай таңда: Postman/кіріктірілген клиент — сұраныс; Jira/YouTrack — баг; Zephyr — кейс пен прогон; Figma — макет; DevTools — браузер фактісі. Бәрін бірден үйрену қажет емес.",
-        "good": "API жауабы керек — API клиентін ашамыз. Баг беру керек — үлгі мен трекер.",
+        "short": "Құралды міндетке сай таңда: Bruno/Postman — сұраныс; Jira/YouTrack — баг; Zephyr — кейс пен прогон; Figma — макет; DevTools — браузер фактісі. Бәрін бірден үйрену қажет емес.",
+        "good": "API жауабы керек — Bruno-ны ашамыз. Баг беру керек — үлгі мен трекер.",
         "bad": "API сұранысын Jira карточкасы арқылы жіберуге тырысу.",
         "mistakes": [
           "Қажет құралдағы бір әрекеттен баста. Сыртқы оқу жобасына рұқсатты ментор береді."
@@ -4637,8 +4637,8 @@
         ],
         "steps": [],
         "template": "",
-        "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import подключает test и expect. request отправляет запросы к API без браузера: get — прочитать, post — отправить тело из data. response.status() — код ответа; expect сравнивает его с ожидаемым: 200 — напиток есть, 400 — количество 0 отклонено. Адрес API задают в настройках проекта (baseURL), поэтому в запросе — только путь.",
+        "code": "import { test, expect } from '@playwright/test';\n\nconst API = 'https://qala-api.lilguntrap.workers.dev/2.0/v1-aruzhan';\n\ntest('Product exists', async ({ request }) => {\n  const response = await request.get(API + '/products/3');\n  expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post(API + '/cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  expect(response.status()).toBe(400);\n});",
+        "codeNote": "import подключает test и expect. request отправляет запросы к API без браузера: get — прочитать, post — отправить тело из data. response.status() — код ответа; expect сравнивает его с ожидаемым: 200 — напиток есть, 400 — количество 0 отклонено. const API — полный адрес API, как в Bruno: замени вариант и имя на свои. baseURL в playwright.config.js — адрес сайта, поэтому для API адрес пишем целиком.",
         "more": "### Assert в Bruno\n1. Открой запрос → вкладка **Assert**.\n2. В пустой строке: **Expr** — что проверяем (`res.status`, `res.body.quantity`), оператор **equals**, **Value** — ожидаемое значение.\n3. Отправь запрос. На вкладке ответа **Tests** появится «Assertions (2), Passed: 1, Failed: 1»: зелёная галочка — совпало, красный крест — нет, с подписью «expected … to equal …».\n\n### Что проверять\n| Expr | Пример ожидания | Что ловит |\n|---|---|---|\n| `res.status` | `201` | неверный код ответа |\n| `res.body.quantity` | `3` | неверное количество в корзине |\n\n### Запуск всех проверок\n**···** у коллекции → **Run** → **Run N Requests**. Bruno отправит запросы по порядку списка и покажет Passed и Failed по каждому → [порядок запуска](kb.html#collection-runner)."
       },
       "kz": {
@@ -4651,8 +4651,8 @@
         ],
         "steps": [],
         "template": "",
-        "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import test пен expect қосады. request API-ге браузерсіз сұрау жібереді: get — оқу, post — data ішіндегі денені жіберу. response.status() — жауап коды; expect оны күтілгенмен салыстырады: 200 — сусын бар, 400 — 0 саны қабылданбады. API мекенжайы жоба баптауларында (baseURL) жазылады, сондықтан сұрауда — тек жол.",
+        "code": "import { test, expect } from '@playwright/test';\n\nconst API = 'https://qala-api.lilguntrap.workers.dev/2.0/v1-aruzhan';\n\ntest('Product exists', async ({ request }) => {\n  const response = await request.get(API + '/products/3');\n  expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post(API + '/cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  expect(response.status()).toBe(400);\n});",
+        "codeNote": "import test пен expect қосады. request API-ге браузерсіз сұрау жібереді: get — оқу, post — data ішіндегі денені жіберу. response.status() — жауап коды; expect оны күтілгенмен салыстырады: 200 — сусын бар, 400 — 0 саны қабылданбады. const API — Bruno-дағыдай толық API мекенжайы: нұсқа мен атыңды өзіңдікіне ауыстыр. playwright.config.js ішіндегі baseURL — сайт мекенжайы, сондықтан API мекенжайын толық жазамыз.",
         "more": "### Bruno-дағы Assert\n1. Сұранысты аш → **Assert** қойындысы.\n2. Бос жолда: **Expr** — нені тексереміз (`res.status`, `res.body.quantity`), оператор **equals**, **Value** — күтілетін мән.\n3. Сұранысты жібер. Жауаптың **Tests** қойындысында «Assertions (2), Passed: 1, Failed: 1» шығады: жасыл белгі — сәйкес, қызыл крест — жоқ, «expected … to equal …» деген жазуымен.\n\n### Нені тексеру керек\n| Expr | Күтілетін мысал | Нені ұстайды |\n|---|---|---|\n| `res.status` | `201` | қате жауап коды |\n| `res.body.quantity` | `3` | себеттегі қате сан |\n\n### Барлық тексеруді іске қосу\nКоллекциядағы **···** → **Run** → **Run N Requests**. Bruno сұраныстарды тізім ретімен жіберіп, әрқайсысы бойынша Passed және Failed көрсетеді → [іске қосу реті](kb.html#collection-runner)."
       }
     },
@@ -4690,9 +4690,9 @@
         ],
         "steps": [],
         "template": "",
-        "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import подключает test и expect. request отправляет запросы к API без браузера: get — прочитать, post — отправить тело из data. response.status() — код ответа; expect сравнивает его с ожидаемым: 200 — напиток есть, 400 — количество 0 отклонено. Адрес API задают в настройках проекта (baseURL), поэтому в запросе — только путь.",
-        "more": "### Как работает негативный API-автотест\n1. **Подготовка (`request.delete('cart')`)** — очищаем корзину в самом начале, чтобы тест не зависел от прошлых запусков.\n2. **Неверный запрос (`request.post('cart/items', ...)`)** — отправляем запрещённое значение (например, `quantity: 0`).\n3. **Проверка отказа** — проверяем и код ответа (`400`, `404` или `409`), и точный `body.error.code` (`INVALID_QUANTITY`). Если отказ совпал с правилом — тест **зелёный (`Passed`)**, это успех.\n4. **Проверка состояния (`request.get('cart')`)** — проверяем `cart.items.length === 0`, чтобы убедиться, что невалидный товар не попал в корзину."
+        "code": "import { test, expect } from '@playwright/test';\n\nconst API = 'https://qala-api.lilguntrap.workers.dev/2.0/v1-aruzhan';\n\ntest('Product exists', async ({ request }) => {\n  const response = await request.get(API + '/products/3');\n  expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post(API + '/cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  expect(response.status()).toBe(400);\n});",
+        "codeNote": "import подключает test и expect. request отправляет запросы к API без браузера: get — прочитать, post — отправить тело из data. response.status() — код ответа; expect сравнивает его с ожидаемым: 200 — напиток есть, 400 — количество 0 отклонено. const API — полный адрес API, как в Bruno: замени вариант и имя на свои. baseURL в playwright.config.js — адрес сайта, поэтому для API адрес пишем целиком.",
+        "more": "### Как работает негативный API-автотест\n1. **Подготовка (`request.delete(API + '/cart')`)** — очищаем корзину в самом начале, чтобы тест не зависел от прошлых запусков.\n2. **Неверный запрос (`request.post(API + '/cart/items', ...)`)** — отправляем запрещённое значение (например, `quantity: 0`).\n3. **Проверка отказа** — проверяем и код ответа (`400`, `404` или `409`), и точный `body.error.code` (`INVALID_QUANTITY`). Если отказ совпал с правилом — тест **зелёный (`Passed`)**, это успех.\n4. **Проверка состояния (`request.get(API + '/cart')`)** — проверяем `cart.items.length === 0`, чтобы убедиться, что невалидный товар не попал в корзину."
       },
       "kz": {
         "title": "Негативті автотест",
@@ -4704,9 +4704,9 @@
         ],
         "steps": [],
         "template": "",
-        "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import test пен expect қосады. request API-ге браузерсіз сұрау жібереді: get — оқу, post — data ішіндегі денені жіберу. response.status() — жауап коды; expect оны күтілгенмен салыстырады: 200 — сусын бар, 400 — 0 саны қабылданбады. API мекенжайы жоба баптауларында (baseURL) жазылады, сондықтан сұрауда — тек жол.",
-        "more": "### Негативтік API автотесі қалай жұмыс істейді\n1. **Дайындық (`request.delete('cart')`)** — алдыңғы іске қосулар әсер етпеуі үшін себетті тазалаймыз.\n2. **Қате сұраныс (`request.post('cart/items', ...)`)** — тыйым салынған мәнді (`quantity: 0`) жібереміз.\n3. **Бас тартуды тексеру** — жауап кодын (`400`, `404`, `409`) және `body.error.code` мәнін тексереміз. Сервер ережеге сай бас тартса — тест **жасыл (`Passed`)**.\n4. **Күйді тексеру (`request.get('cart')`)** — жарамсыз тауар себетке түспегенін `cart.items.length === 0` арқылы тексереміз."
+        "code": "import { test, expect } from '@playwright/test';\n\nconst API = 'https://qala-api.lilguntrap.workers.dev/2.0/v1-aruzhan';\n\ntest('Product exists', async ({ request }) => {\n  const response = await request.get(API + '/products/3');\n  expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post(API + '/cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  expect(response.status()).toBe(400);\n});",
+        "codeNote": "import test пен expect қосады. request API-ге браузерсіз сұрау жібереді: get — оқу, post — data ішіндегі денені жіберу. response.status() — жауап коды; expect оны күтілгенмен салыстырады: 200 — сусын бар, 400 — 0 саны қабылданбады. const API — Bruno-дағыдай толық API мекенжайы: нұсқа мен атыңды өзіңдікіне ауыстыр. playwright.config.js ішіндегі baseURL — сайт мекенжайы, сондықтан API мекенжайын толық жазамыз.",
+        "more": "### Негативтік API автотесі қалай жұмыс істейді\n1. **Дайындық (`request.delete(API + '/cart')`)** — алдыңғы іске қосулар әсер етпеуі үшін себетті тазалаймыз.\n2. **Қате сұраныс (`request.post(API + '/cart/items', ...)`)** — тыйым салынған мәнді (`quantity: 0`) жібереміз.\n3. **Бас тартуды тексеру** — жауап кодын (`400`, `404`, `409`) және `body.error.code` мәнін тексереміз. Сервер ережеге сай бас тартса — тест **жасыл (`Passed`)**.\n4. **Күйді тексеру (`request.get(API + '/cart')`)** — жарамсыз тауар себетке түспегенін `cart.items.length === 0` арқылы тексереміз."
       }
     },
     {
@@ -4749,8 +4749,8 @@
         ],
         "steps": [],
         "template": "",
-        "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import подключает test и expect. request отправляет запросы к API без браузера: get — прочитать, post — отправить тело из data. response.status() — код ответа; expect сравнивает его с ожидаемым: 200 — напиток есть, 400 — количество 0 отклонено. Адрес API задают в настройках проекта (baseURL), поэтому в запросе — только путь.",
+        "code": "import { test, expect } from '@playwright/test';\n\nconst API = 'https://qala-api.lilguntrap.workers.dev/2.0/v1-aruzhan';\n\ntest('Product exists', async ({ request }) => {\n  const response = await request.get(API + '/products/3');\n  expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post(API + '/cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  expect(response.status()).toBe(400);\n});",
+        "codeNote": "import подключает test и expect. request отправляет запросы к API без браузера: get — прочитать, post — отправить тело из data. response.status() — код ответа; expect сравнивает его с ожидаемым: 200 — напиток есть, 400 — количество 0 отклонено. const API — полный адрес API, как в Bruno: замени вариант и имя на свои. baseURL в playwright.config.js — адрес сайта, поэтому для API адрес пишем целиком.",
         "more": "### Run в Bruno\n1. У коллекции слева **···** → **Run**. Откроется вкладка **Runner** со списком запросов и галочками.\n2. Порядок — как в списке слева (порядок создания); запросы можно перетащить.\n3. **Run N Requests** — Bruno отправит запросы по очереди и покажет у каждого код ответа и проверки **Assert**.\n4. Фильтр **All / Passed / Failed** показывает, что упало. **Run Again** — повторить, **Reset** — очистить результаты.\n\nЗапуск с файлом данных (**Run with Parameters**) в Bruno платный — в курсе он не нужен."
       },
       "kz": {
@@ -4763,8 +4763,8 @@
         ],
         "steps": [],
         "template": "",
-        "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import test пен expect қосады. request API-ге браузерсіз сұрау жібереді: get — оқу, post — data ішіндегі денені жіберу. response.status() — жауап коды; expect оны күтілгенмен салыстырады: 200 — сусын бар, 400 — 0 саны қабылданбады. API мекенжайы жоба баптауларында (baseURL) жазылады, сондықтан сұрауда — тек жол.",
+        "code": "import { test, expect } from '@playwright/test';\n\nconst API = 'https://qala-api.lilguntrap.workers.dev/2.0/v1-aruzhan';\n\ntest('Product exists', async ({ request }) => {\n  const response = await request.get(API + '/products/3');\n  expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post(API + '/cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  expect(response.status()).toBe(400);\n});",
+        "codeNote": "import test пен expect қосады. request API-ге браузерсіз сұрау жібереді: get — оқу, post — data ішіндегі денені жіберу. response.status() — жауап коды; expect оны күтілгенмен салыстырады: 200 — сусын бар, 400 — 0 саны қабылданбады. const API — Bruno-дағыдай толық API мекенжайы: нұсқа мен атыңды өзіңдікіне ауыстыр. playwright.config.js ішіндегі baseURL — сайт мекенжайы, сондықтан API мекенжайын толық жазамыз.",
         "more": "### Bruno-дағы Run\n1. Сол жақтағы коллекцияда **···** → **Run**. Сұраныстар тізімі мен белгілері бар **Runner** қойындысы ашылады.\n2. Реті — сол жақтағы тізімдегідей (жасалу реті); сұраныстарды сүйреп ауыстыруға болады.\n3. **Run N Requests** — Bruno сұраныстарды кезекпен жіберіп, әрқайсысының жауап кодын және **Assert** тексерулерін көрсетеді.\n4. **All / Passed / Failed** сүзгісі не құлағанын көрсетеді. **Run Again** — қайталау, **Reset** — нәтижелерді тазалау.\n\nДерек файлымен іске қосу (**Run with Parameters**) Bruno-да ақылы — курста ол керек емес."
       }
     },
@@ -4795,7 +4795,7 @@
       "icon": "book",
       "ru": {
         "title": "Небольшой набор автотестов",
-        "short": "Набор автотестов — несколько отдельных проверок одной области. У каждой своё название, подготовка и ожидание. Начни с 2–3 тестов; большой учебный набор запускай блоками по 1–3.",
+        "short": "Набор автотестов — несколько отдельных проверок одной области. У каждой своё название, подготовка и ожидание. Начни с 2–3 тестов, а отдельный тест запускай командой `npx playwright test <имя файла>`.",
         "good": "Отдельно проверить чтение каталога и правильный отказ для quantity 0; понятно, какой сценарий упал.",
         "bad": "Один огромный тест из несвязанных действий без промежуточных проверок.",
         "mistakes": [
@@ -4803,13 +4803,13 @@
         ],
         "steps": [],
         "template": "",
-        "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import подключает test и expect. request отправляет запросы к API без браузера: get — прочитать, post — отправить тело из data. response.status() — код ответа; expect сравнивает его с ожидаемым: 200 — напиток есть, 400 — количество 0 отклонено. Адрес API задают в настройках проекта (baseURL), поэтому в запросе — только путь.",
+        "code": "import { test, expect } from '@playwright/test';\n\nconst API = 'https://qala-api.lilguntrap.workers.dev/2.0/v1-aruzhan';\n\ntest('Product exists', async ({ request }) => {\n  const response = await request.get(API + '/products/3');\n  expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post(API + '/cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  expect(response.status()).toBe(400);\n});",
+        "codeNote": "import подключает test и expect. request отправляет запросы к API без браузера: get — прочитать, post — отправить тело из data. response.status() — код ответа; expect сравнивает его с ожидаемым: 200 — напиток есть, 400 — количество 0 отклонено. const API — полный адрес API, как в Bruno: замени вариант и имя на свои. baseURL в playwright.config.js — адрес сайта, поэтому для API адрес пишем целиком.",
         "more": "### Правила стабильного набора автотестов (Test Suite)\n- **Независимость тестов**: каждый тест в наборе сам готовит свои данные (например, очищает корзину в начале) и не рассчитывает на результат предыдущего теста.\n- **Двойной запуск**: набор запускают дважды подряд без изменений, чтобы убедиться, что все тесты дают одинаковый стабильный результат.\n- **Ревью кода (Code review)**: коллега читает тесты и проверяет, понятны ли названия, нет ли лишних шагов и зависимости между тестами."
       },
       "kz": {
         "title": "Шағын автотест жиыны",
-        "short": "Автотест жиыны — бір аймақтың бірнеше бөлек тексеруі. Әрқайсысының атауы, дайындығы, күтуі бар. 2–3 тесттен баста; үлкен оқу жиынын 1–3 блокпен орында.",
+        "short": "Автотест жиыны — бір аймақтың бірнеше бөлек тексеруі. Әрқайсысының атауы, дайындығы, күтуі бар. 2–3 тесттен баста, жеке тестті `npx playwright test <файл аты>` командасымен іске қос.",
         "good": "Каталог оқу мен quantity 0-ден дұрыс бас тартуды бөлек тексеру; қай сценарий құлағаны түсінікті.",
         "bad": "Байланыссыз әрекеттерді аралық тексерусіз бір үлкен тестке салу.",
         "mistakes": [
@@ -4817,8 +4817,8 @@
         ],
         "steps": [],
         "template": "",
-        "code": "import { test, expect } from '@playwright/test';\ntest('Product exists', async ({ request }) => {\n  const response = await request.get('products/3');\n  await expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post('cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  await expect(response.status()).toBe(400);\n});",
-        "codeNote": "import test пен expect қосады. request API-ге браузерсіз сұрау жібереді: get — оқу, post — data ішіндегі денені жіберу. response.status() — жауап коды; expect оны күтілгенмен салыстырады: 200 — сусын бар, 400 — 0 саны қабылданбады. API мекенжайы жоба баптауларында (baseURL) жазылады, сондықтан сұрауда — тек жол.",
+        "code": "import { test, expect } from '@playwright/test';\n\nconst API = 'https://qala-api.lilguntrap.workers.dev/2.0/v1-aruzhan';\n\ntest('Product exists', async ({ request }) => {\n  const response = await request.get(API + '/products/3');\n  expect(response.status()).toBe(200);\n});\ntest('Zero quantity is rejected', async ({ request }) => {\n  const response = await request.post(API + '/cart/items', {\n    data: { productId: 3, quantity: 0, size: 'M' }\n  });\n  expect(response.status()).toBe(400);\n});",
+        "codeNote": "import test пен expect қосады. request API-ге браузерсіз сұрау жібереді: get — оқу, post — data ішіндегі денені жіберу. response.status() — жауап коды; expect оны күтілгенмен салыстырады: 200 — сусын бар, 400 — 0 саны қабылданбады. const API — Bruno-дағыдай толық API мекенжайы: нұсқа мен атыңды өзіңдікіне ауыстыр. playwright.config.js ішіндегі baseURL — сайт мекенжайы, сондықтан API мекенжайын толық жазамыз.",
         "more": "### Тұрақты автотесттер жиынының (Test Suite) ережелері\n- **Тесттердің тәуелсіздігі**: әр тест өз деректерін өзі дайындайды және алдыңғы тесттің нәтижесіне сүйенбейді.\n- **Екі рет іске қосу**: нәтиженің тұрақты екеніне көз жеткізу үшін жиынды қатарынан екі рет іске қосады.\n- **Код ревьюі (Code review)**: әріптес тесттерді оқып, атаулардың түсініктілігін және артық қадам жоқтығын тексереді."
       }
     },
@@ -8477,25 +8477,25 @@
       },
       {
         "ru": [
-          "Чего клиент не умеет",
-          "Вставили {{itemId}} или pm.test во встроенный клиент.",
-          "Автоподстановка и Post-response здесь не поддерживаются. ID переносим вручную; автотесты запускаем отдельно."
+          "Чужой адрес",
+          "Отправили запрос на адрес с другим вариантом или именем.",
+          "Сервер меняет данные того адреса, что в URL. Проверь свой вариант и имя — иначе твой магазин не изменится."
         ],
         "kz": [
-          "Клиент не істемейді",
-          "Кіріктірілген клиентке {{itemId}} не pm.test қойдық.",
-          "Автоқою мен Post-response қолдау таппайды. ID-ді қолмен қоямыз, автотест бөлек іске қосылады."
+          "Бөтен мекенжай",
+          "Сұранысты басқа нұсқа не аты бар мекенжайға жібердік.",
+          "Сервер URL-дегі мекенжайдың деректерін өзгертеді. Нұсқаң мен атыңды тексер — әйтпесе дүкенің өзгермейді."
         ]
       },
       {
         "ru": [
           "Ответ и сайт",
-          "Отправили POST /cart/items, получили 201, потом обновили корзину на сайте 1.5.",
+          "Отправили POST /cart/items, получили 201 и посмотрели корзину в своём магазине 1.5 — с профилем она обновляется сама.",
           "Сверяем два места: новая строка должна быть и в Response, и в корзине на сайте."
         ],
         "kz": [
           "Жауап және сайт",
-          "POST /cart/items жібердік, 201 алдық, сосын 1.5 сайтындағы себетті жаңарттық.",
+          "POST /cart/items жібердік, 201 алдық және өз 1.5 дүкеніміздегі себетті қарадық — профильмен ол өзі жаңарады.",
           "Екі жерді салыстырамыз: жаңа жол Response-та да, сайттағы себетте де болуы керек."
         ]
       },
@@ -9305,12 +9305,12 @@
         "ru": [
           "Учебный API",
           "Отправили из Bruno запрос учебной кофейни на свой адрес …/1.5/v7-aruzhan/products/3?lang=ru.",
-          "Облачный API отвечает как настоящий сервер: код, время, заголовки, JSON. Корзина в Bruno своя у каждого студента и с корзиной сайта не связана."
+          "Облачный API отвечает как настоящий сервер: код, время, заголовки, JSON. Корзина на сервере своя у каждого студента; магазин показывает её, когда ты вошёл в профиль."
         ],
         "kz": [
           "Оқу API-ы",
           "Bruno-дан оқу кофеханасының сұранысын өз мекенжайымызға жібердік: …/1.5/v7-aruzhan/products/3?lang=ru.",
-          "Бұлттық API нақты сервер сияқты жауап береді: код, уақыт, тақырыптар, JSON. Bruno-дағы себет әр студентте өзінікі және сайт себетімен байланыспайды."
+          "Бұлттық API нақты сервер сияқты жауап береді: код, уақыт, тақырыптар, JSON. Сервердегі себет әр студентте өзінікі; профиліңе кірсең, дүкен соны көрсетеді."
         ]
       },
       {
@@ -9690,12 +9690,12 @@
       {
         "ru": [
           "Правильный подход",
-          "Нужно увидеть ответ API — открываем API-клиент. Нужно передать найденный баг — шаблон и трекер.",
+          "Нужно увидеть ответ API — открываем Bruno. Нужно передать найденный баг — шаблон и трекер.",
           "Начни с одного действия в нужном инструменте. Доступ к внешним учебным проектам выдаёт ментор."
         ],
         "kz": [
           "Дұрыс тәсіл",
-          "API жауабы керек — API клиентін ашамыз. Баг беру керек — үлгі мен трекер.",
+          "API жауабы керек — Bruno-ны ашамыз. Баг беру керек — үлгі мен трекер.",
           "Қажет құралдағы бір әрекеттен баста. Сыртқы оқу жобасына рұқсатты ментор береді."
         ]
       },

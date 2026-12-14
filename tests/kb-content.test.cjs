@@ -35,9 +35,16 @@ test('templates make preparation and data optional and keep expected/actual resu
     assert.doesNotMatch(t.ru.template,/RU.*KZ/);
   }
 });
-test('published automation snippets compile in the real supported classroom language',async()=>{
-  const {compile}=await import('../server/language.mjs');let checked=0;
-  for(const t of topics)for(const lang of ['ru','kz'])if(t[lang].code){assert.ok(compile(t[lang].code).length,t.id);checked++;}
+test('published automation snippets are valid JavaScript for the local Playwright project',()=>{
+  let checked=0;
+  for(const t of topics)for(const lang of ['ru','kz'])if(t[lang].code){
+    const code=t[lang].code;
+    assert.match(code,/^import \{ test, expect \} from '@playwright\/test';\n/,t.id);
+    assert.doesNotThrow(()=>new vm.Script('(async()=>{'+code.replace(/^import[^\n]*\n/,'')+'\n})'),t.id);
+    // the lab runner is gone: API calls need the full address (baseURL of the project is the site)
+    assert.doesNotMatch(code,/request\.\w+\(\s*'(?!https:)/,t.id);
+    checked++;
+  }
   assert.equal(checked,12);
 });
 test('documented API bodies and cart IDs match the real teaching store',()=>{
