@@ -35,7 +35,7 @@
 .as-shop .btn { display: inline-block; }
 .as-tabs { display: flex; gap: 6px; margin: 0 0 12px; }
 .as-tab { font: inherit; padding: 8px 16px; border: 1px solid var(--theme-line, #e5e0ee); border-radius: 999px; background: var(--theme-surface, #fff); color: inherit; cursor: pointer; }
-.as-tab.on { background: var(--theme-accent, #6d4fc2); border-color: var(--theme-accent, #6d4fc2); color: var(--theme-on-accent, #fff); font-weight: 650; }
+.as-tab.on { background: var(--theme-accent, #6d4fc2); border-color: var(--theme-accent, #6d4fc2); color: var(--theme-onaccent, #fff); font-weight: 650; }
 .as-auth { display: grid; gap: 12px; max-width: 460px; }
 .as-auth label { display: grid; gap: 6px; margin: 0; }
 .as-auth input { font: inherit; padding: 10px 12px; border: 1px solid var(--theme-control-line, #c9c3d6); border-radius: 10px; background: var(--theme-surface, #fff); color: inherit; }

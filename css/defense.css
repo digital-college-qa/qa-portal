@@ -9,3 +9,6 @@
 .df .ln-code pre { overflow-x: auto; }
 .df-downloads { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
 .df-downloads .btn { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
+
+/* Long inline code (expect(...) lines) wraps on phones instead of widening the page. */
+.df :not(pre) > code { overflow-wrap: anywhere; }

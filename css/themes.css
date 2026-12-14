@@ -153,3 +153,10 @@ html[data-theme] :is(.toast,#coffee-toast,.studio-toast) {
   border:1px solid var(--theme-control-line);
   box-shadow:0 8px 28px var(--theme-shadow);
 }
+
+/* Shop in dark themes: the warm #eeeee2 chips of the shop (phone menu links, filters, food facts) stay readable. */
+html[data-tone="dark"] :is(.coffee-release .nav a,.coffee-filters,.food-facts) {
+  background:var(--theme-soft)!important;
+  color:var(--theme-text);
+}
+html[data-tone="dark"] .coffee-release .nav a { color:var(--theme-link)!important; }
