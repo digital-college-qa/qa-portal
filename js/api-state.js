@@ -129,10 +129,12 @@
       <h2 class="as-pair">${tr("Что лежит на сервере", "Серверде не жатыр")}</h2>
       <p class="as-live" id="as-live"></p>
       <p class="as-addr">${tr(`Адрес запросов на паре ${pair}`, `${pair}-сабақтағы сұраныстар мекенжайы`)}: <code>${esc(base())}</code></p>
+      <p class="as-hint"><a href="#as-builder">${tr("Конструктор запросов ↓", "Сұраныс құрастырғышы ↓")}</a> — ${tr("собери запрос из готовых слов: от корзины до надписей и фото в магазине.", "сұранысты дайын сөздерден құрастыр: себеттен дүкендегі жазулар мен суреттерге дейін.")}</p>
       <div id="as-status" aria-live="polite"></div>
       <div id="as-cart"></div>
       <div id="as-products"></div>
       <p class="as-updated" id="as-updated"></p>
+      <section class="ab" id="as-builder"></section>
     </section>`;
     $("as-logout").onclick = () => { save(PROFILE_KEY, null); profile = null; renderAuth("login"); };
     $("as-copy").onclick = async e => {
@@ -143,6 +145,7 @@
       b.textContent = tr("Скопировано ✓", "Көшірілді ✓");
       setTimeout(() => { b.textContent = tr("Копировать", "Көшіру"); }, 1800);
     };
+    if (window.QAApiBuilder) window.QAApiBuilder.mount($("as-builder"), { host: HOST, student: `v${profile.variant}-${profile.name}`, key: profile.key, kz });
     products = null; lastQty = null;
     refresh();
     connect();

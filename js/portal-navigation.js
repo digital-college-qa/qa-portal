@@ -27,7 +27,8 @@
       kb: '<path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1zm0 0v15"/>',
       shop: '<path d="M4 8h12v7a6 6 0 0 1-12 0zm12 1h2a3 3 0 0 1 0 6h-2M3 22h15M7 2v3m5-3v3"/>',
       releases: '<path d="M8 3v12a4 4 0 1 0 4 4M8 8h8V3m0 5 4-4m-4 4-4-4"/>',
-      defense: '<path d="M3 4h18v11H3zm9 11v3m-4 3 4-3 4 3M7 11l3-3 2 2 4-4"/>'
+      defense: '<path d="M3 4h18v11H3zm9 11v3m-4 3 4-3 4 3M7 11l3-3 2 2 4-4"/>',
+      user: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0"/>'
     };
     const icon = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[id]}</svg>`;
     const items = [["index.html", tr("Главная", "Басты бет"), "hub"], ["learn.html", t("learn"), "learn"], ["kb.html", t("kb"), "kb"], ["defense.html", t("defense"), "defense"]];
@@ -38,6 +39,11 @@
       ...Object.keys(releases).map(v => [`home.html?version=${v}`, "v" + v, tr(`Версия ${v}`, `${v} нұсқа`), releases[v].title[kk ? 1 : 0]])
     ];
     const inProject = active === "shop";
+    // Вход на портал — профиль студента в учебном API (api-state.html): ключ X-Api-Key и свой магазин qala coffe.
+    let me = null;
+    try { me = JSON.parse(localStorage.getItem("qc_api_profile")); } catch (_) { me = null; }
+    if (!me || !/^[a-z0-9]{2,24}$/.test(me.name || "")) me = null;
+    const profileLink = `<a class="p-profile ${me ? "in" : "out"}${active === "apistate" ? " active" : ""}" href="api-state.html" title="${tr("Ключ и профиль", "Кілт пен профиль")}" aria-label="${me ? tr(`Ключ и профиль: ${me.name}`, `Кілт пен профиль: ${me.name}`) : tr("Войти: ключ и профиль", "Кіру: кілт пен профиль")}">${icon("user")}<span>${me ? me.name : tr("Войти", "Кіру")}</span></a>`;
     root.innerHTML = `
       <div class="wrap p-head">
         <a class="p-logo" href="index.html"><span class="logo-mark">Q</span> ${t("portal")}</a>
@@ -51,9 +57,12 @@
             </section>
           </div>
         </nav>
+        <div class="p-right">
         <div class="lang" role="group" aria-label="${tr("Язык портала", "Портал тілі")}">
           <button type="button" data-lang="ru" aria-pressed="${lang() === "ru"}" class="${lang() === "ru" ? "on" : ""}">RU</button>
           <button type="button" data-lang="kz" aria-pressed="${lang() === "kz"}" class="${lang() === "kz" ? "on" : ""}">KZ</button>
+        </div>
+        ${profileLink}
         </div>
       </div>`;
     stampLinks(root);
