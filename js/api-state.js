@@ -1,11 +1,11 @@
 /* «Мои данные в API» (пары 10–13): что лежит на учебном сервере у студента — корзина и цены, как в магазине.
-   Адрес: api-state.html?pair=11&v=20. Страница только читает (GET) раз в 3 секунды; в парах 11–12 есть кнопка
+   Адрес: api-state.html?pair=11&v=20. Страница читает (GET) один раз при открытии — обновить: F5 (сервер не опрашивается, чтобы не тратить дневной лимит Cloudflare); в парах 11–12 есть кнопка
    очистки корзины (DELETE /cart). Показываются значения сервера как есть — страница ничего не пересчитывает,
    чтобы не раскрывать баги вариантов. Предел строки (10) виден только в парах 11–12: в паре 13 его спрашивают у ментора. */
 (function () {
   "use strict";
   const HOST = "https://qala-api.lilguntrap.workers.dev";
-  const NAME_KEY = "qc_api_name", LIMIT = 10, EVERY = 3000;
+  const NAME_KEY = "qc_api_name", LIMIT = 10;
   const raw = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch (_) { return f; } };
   const kz = raw("qc_lang", "ru") === "kz";
   const tr = (ru, k) => (kz ? k : ru);
@@ -16,7 +16,7 @@
   const hasCart = pair >= 11, showLimit = pair === 11 || pair === 12, canClear = showLimit, showPrices = pair === 10 || pair === 12;
   const valid = n => /^[a-z0-9]{2,24}$/.test(n);
   let name = String(raw(NAME_KEY, "") || "");
-  let products = null, lastQty = {}, timer = 0, busy = false;
+  let products = null, lastQty = {}, busy = false;
   const base = () => `${HOST}${pair === 10 ? "" : "/p" + pair}/1.5/v${v}-${name}`;
   const money = x => (typeof x === "number" ? x.toLocaleString("ru-RU").replace(/ /g, " ") + " ₸" : `${esc(JSON.stringify(x))}`);
   const nameOf = n => (n && typeof n === "object" ? n[kz ? "kz" : "ru"] || n.ru : n);
@@ -25,8 +25,8 @@
   app.innerHTML = `
     <section class="as-wrap">
       <h1>${tr("Мои данные в API", "API-дағы деректерім")}</h1>
-      <p class="as-lead">${tr(`Пара ${pair} · вариант ${v}. Здесь видно, что лежит на сервере после твоих запросов из Bruno. Страница обновляется сама каждые 3 секунды — держи её открытой рядом с Bruno.`,
-        `${pair}-сабақ · ${v}-нұсқа. Мұнда Bruno-дағы сұраныстарыңнан кейін серверде не жатқаны көрінеді. Бет әр 3 секунд сайын өзі жаңарады — оны Bruno-ның жанында ашық ұста.`)}</p>
+      <p class="as-lead">${tr(`Пара ${pair} · вариант ${v}. Здесь видно, что лежит на сервере после твоих запросов из Bruno. Данные загружаются при открытии страницы. Отправил запрос в Bruno — нажми <b>F5</b> на этой странице, и увидишь, что изменилось.`,
+        `${pair}-сабақ · ${v}-нұсқа. Мұнда Bruno-дағы сұраныстарыңнан кейін серверде не жатқаны көрінеді. Деректер бет ашылғанда жүктеледі. Bruno-да сұраныс жібердің бе — осы бетте <b>F5</b> бас, сонда не өзгергені көрінеді.`)}</p>
       <form class="as-name" id="as-form">
         <label for="as-name-input">${tr("Твоё имя латиницей — как в адресе твоих запросов", "Латынша атың — сұраныстарыңның мекенжайындағыдай")}</label>
         <div class="as-name-row"><input id="as-name-input" autocomplete="off" spellcheck="false" placeholder="${tr("например, aruzhan", "мысалы, aruzhan")}" value="${esc(name)}"><button class="btn" type="submit">${tr("Показать", "Көрсету")}</button></div>
@@ -123,7 +123,7 @@
       status("", "");
       $("as-updated").textContent = tr("Обновлено: ", "Жаңартылды: ") + new Date().toLocaleTimeString("ru-RU");
     } catch (_) {
-      status("bad", tr("Нет связи с сервером. Проверь интернет — страница попробует снова через 3 секунды.", "Сервермен байланыс жоқ. Интернетті тексер — бет 3 секундтан кейін қайта көреді."));
+      status("bad", tr("Нет связи с сервером. Проверь интернет и нажми F5.", "Сервермен байланыс жоқ. Интернетті тексеріп, F5 бас."));
     } finally { busy = false; }
   }
 
@@ -137,7 +137,6 @@
   }
 
   function start() {
-    clearInterval(timer);
     const hint = $("as-name-hint");
     if (!name) { hint.textContent = tr("Впиши имя и нажми «Показать».", "Атыңды жазып, «Көрсету» бас."); return; }
     if (!valid(name)) { hint.textContent = tr("Только маленькие латинские буквы и цифры, без пробелов, от 2 до 24 знаков — как в адресе запросов.", "Тек кіші латын әріптері мен сандар, бос орынсыз, 2-ден 24 таңбаға дейін — сұраныстар мекенжайындағыдай."); return; }
@@ -145,7 +144,6 @@
     $("as-addr").innerHTML = `${tr("Адрес твоих запросов", "Сұраныстарыңның мекенжайы")}: <code>${esc(base())}</code>`;
     products = null; lastQty = {};
     refresh();
-    timer = setInterval(() => { if (!document.hidden) refresh(); }, EVERY);
   }
 
   $("as-form").addEventListener("submit", e => {
@@ -154,6 +152,5 @@
     try { localStorage.setItem(NAME_KEY, JSON.stringify(name)); } catch (_) { /* storage unavailable */ }
     start();
   });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   start();
 })();
