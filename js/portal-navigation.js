@@ -1,15 +1,13 @@
 /* One navigation renderer shared by portal pages and standalone coffee pages. */
 (function () {
   "use strict";
-  const revision = "20261112-project-menu";
+  const revision = "20261214-one-shop";
   const lang = () => QAVersions.read("qc_lang", "ru") === "kz" ? "kz" : "ru";
   const version = () => QAVersions.current;
   const save = (key, value) => QAVersions.write(key, value);
   const labels = {
     portal: ["QA Portal", "QA Portal"], learn: ["Уроки", "Сабақтар"],
-    kb: ["База знаний", "Білім қоры"], docs: ["Требования", "Талаптар"],
-    data: ["Тестовые данные", "Тест деректері"], releases: ["Релизы", "Релиздер"],
-    labs: ["Лаборатория", "Зертхана"],
+    kb: ["База знаний", "Білім қоры"],
     defense: ["Защита", "Қорғау"]
   };
   const t = key => labels[key][lang() === "kz" ? 1 : 0];
@@ -28,22 +26,18 @@
       learn: '<path d="m2 8 10-5 10 5-10 5zm4 3v6c4 3 8 3 12 0v-6m4-3v8"/>',
       kb: '<path d="M12 5c-3-2-6-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1zm0 0v15"/>',
       shop: '<path d="M4 8h12v7a6 6 0 0 1-12 0zm12 1h2a3 3 0 0 1 0 6h-2M3 22h15M7 2v3m5-3v3"/>',
-      docs: '<path d="M5 3h9l5 5v13H5zm9 0v6h5M8 13h8m-8 4h6"/>',
-      data: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',
       releases: '<path d="M8 3v12a4 4 0 1 0 4 4M8 8h8V3m0 5 4-4m-4 4-4-4"/>',
-      labs: '<path d="m7 6-5 6 5 6m10-12 5 6-5 6m-3-15-4 18"/>',
       defense: '<path d="M3 4h18v11H3zm9 11v3m-4 3 4-3 4 3M7 11l3-3 2 2 4-4"/>'
     };
     const icon = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[id]}</svg>`;
     const items = [["index.html", tr("Главная", "Басты бет"), "hub"], ["learn.html", t("learn"), "learn"], ["kb.html", t("kb"), "kb"], ["defense.html", t("defense"), "defense"]];
+    // Меню qala coffe: открыть магазин и сменить версию — больше ничего (остальные разделы убраны 14.12.2026).
+    const releases = QAVersions.releases;
     const project = [
-      ["home.html", "shop", tr("Сайт, который тестируем", "Біз тестілейтін сайт")],
-      ["docs.html", "docs", tr("Как должно работать", "Қалай жұмыс істеуі керек")],
-      ["testdata.html", "data", tr("Данные для проверок", "Тексеру деректері")],
-      ["releases.html", "releases", tr("Версии и изменения", "Нұсқалар мен өзгерістер")],
-      ["labs.html", "labs", tr("API, тесты и журнал", "API, тесттер және журнал")]
+      ["home.html", "shop", tr("Открыть кофейню", "Кофехананы ашу"), tr("Сайт, который тестируем", "Біз тестілейтін сайт")],
+      ...Object.keys(releases).map(v => [`home.html?version=${v}`, "v" + v, tr(`Версия ${v}`, `${v} нұсқа`), releases[v].title[kk ? 1 : 0]])
     ];
-    const inProject = project.some(([, id]) => active === id);
+    const inProject = active === "shop";
     root.innerHTML = `
       <div class="wrap p-head">
         <a class="p-logo" href="index.html"><span class="logo-mark">Q</span> ${t("portal")}</a>
@@ -52,8 +46,8 @@
           <div class="p-project">
             <button class="p-project-toggle ${inProject ? "active" : ""}" id="project-toggle" type="button" aria-expanded="false" aria-controls="project-panel">${icon("shop")}<span>qala coffe</span><svg class="p-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.7"/></svg></button>
             <section id="project-panel" class="p-project-panel" aria-labelledby="project-title" hidden>
-              <div class="p-project-intro"><span class="p-project-badge">${tr("УЧЕБНЫЙ ПРОЕКТ", "ОҚУ ЖОБАСЫ")}</span><h2 id="project-title">qala coffe <span>☕</span></h2><p>${tr("Кофейня и всё для её тестирования. Выбери, с чего начать.", "Кофехана және оны тестілеуге қажеттінің бәрі. Неден бастайтыныңды таңда.")}</p><span class="p-project-version">${tr("Текущая версия", "Ағымдағы нұсқа")} <b data-project-version>${version()}</b></span></div>
-              <div class="p-project-links">${project.map(([href, id, note]) => `<a href="${href}" class="p-project-link ${active === id ? "active" : ""}" ${active === id ? 'aria-current="page"' : ''}>${icon(id)}<span><strong>${id === "shop" ? tr("Открыть кофейню", "Кофехананы ашу") : t(id === "data" ? "data" : id)}</strong><small>${note}</small></span><span class="p-link-arrow" aria-hidden="true">↗</span></a>`).join("")}</div>
+              <div class="p-project-intro"><span class="p-project-badge">${tr("УЧЕБНЫЙ ПРОЕКТ", "ОҚУ ЖОБАСЫ")}</span><h2 id="project-title">qala coffe <span>☕</span></h2><p>${tr("Кофейня, которую мы тестируем. Выбери версию — она сохранится для всего портала.", "Біз тестілейтін кофехана. Нұсқаны таңда — ол бүкіл порталға сақталады.")}</p><span class="p-project-version">${tr("Текущая версия", "Ағымдағы нұсқа")} <b data-project-version>${version()}</b></span></div>
+              <div class="p-project-links">${project.map(([href, id, title, note]) => { const on = id === "v" + version(); return `<a href="${href}" class="p-project-link ${on ? "active" : ""}" ${on ? 'aria-current="true"' : ''}>${icon(id === "shop" ? "shop" : "releases")}<span><strong>${title}${on ? ` · ${tr("сейчас", "қазір")}` : ""}</strong><small>${note}</small></span><span class="p-link-arrow" aria-hidden="true">↗</span></a>`; }).join("")}</div>
             </section>
           </div>
         </nav>

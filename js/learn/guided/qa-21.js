@@ -107,7 +107,7 @@ window.LEARN_PAIRS["qa-21"] = {
       ],
       [
         "Требования 1.5",
-        "docs.html?version=1.5"
+        "menu.html?req=1&version=1.5"
       ],
       [
         "Разные браузеры и мобильная версия",
@@ -226,7 +226,7 @@ window.LEARN_PAIRS["qa-21"] = {
       ],
       [
         "1.5 талаптары",
-        "docs.html?version=1.5"
+        "menu.html?req=1&version=1.5"
       ],
       [
         "Әртүрлі браузерлер және мобильді нұсқа",

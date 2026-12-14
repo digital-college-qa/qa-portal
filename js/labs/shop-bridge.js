@@ -10,5 +10,5 @@
     if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=='qa-refresh')return;
     apply();window.QAShop?.refresh();
   });
-  try{if(new URLSearchParams(location.search).has('embedded')||(window.parent!==window&&window.parent.location.pathname.endsWith('/labs.html')))document.body.classList.add('shop-embedded');}catch(_){}
+  try{if(new URLSearchParams(location.search).has('embedded'))document.body.classList.add('shop-embedded');}catch(_){}
 })();

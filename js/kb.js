@@ -146,7 +146,7 @@
       <div class="kb-commandbar">
         <a class="kb-brand" href="#home">${icon('book')}<span>${u('title')}</span></a>
         <form class="kb-searchbox" role="search" id="kb-search-form"><label class="kb-sr-only" for="kb-q">${tr('Поиск по базе знаний', 'Білім қорынан іздеу')}</label>${icon('search')}<input id="kb-q" class="kb-search" type="search" autocomplete="off" placeholder="${tr('Что ищем? Баг, Network, API…', 'Не іздейміз? Баг, Network, API…')}"><kbd aria-hidden="true">/</kbd></form>
-        <a class="kb-practice-link" href="labs.html">${tr('В лабораторию', 'Зертханаға')}${icon('arrow')}</a>
+        <a class="kb-practice-link" href="home.html">${tr('Открыть qala coffe', 'qala coffe ашу')}${icon('arrow')}</a>
       </div>
       <div class="kb kb-layout" id="kb-layout">
         <button class="btn btn-small kb-toggle" type="button" id="kb-toggle" aria-expanded="false" aria-controls="kb-side">${u("topics")}</button>
@@ -246,7 +246,7 @@
   function drawTopic(tp) {
     const c = tp[lang()];
     const testsTopic = Boolean(c.code);
-    const practiceHref = c.exampleLink?.href || (testsTopic ? 'labs.html?version=2.0&tool=tests' : tp.block === 'practice' || ['tool-postman','tool-network'].includes(tp.id) ? 'labs.html?version=1.5&tool=api' : 'menu.html?version=1.5');
+    const practiceHref = c.exampleLink?.href || (testsTopic ? 'home.html?version=2.0' : tp.block === 'practice' || ['tool-postman','tool-network'].includes(tp.id) ? 'api-state.html' : 'menu.html?version=1.5');
     const idx = topics.indexOf(tp);
     const prev = topics[idx - 1], next = topics[idx + 1];
     const done = readSet().has(tp.id);

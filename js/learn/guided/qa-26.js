@@ -108,7 +108,7 @@ window.LEARN_PAIRS["qa-26"] = {
     "links": [
       [
         "Требования 2.0",
-        "docs.html?version=2.0"
+        "menu.html?req=1&version=2.0"
       ],
       [
         "Как показать и передать работу",
@@ -228,7 +228,7 @@ window.LEARN_PAIRS["qa-26"] = {
     "links": [
       [
         "2.0 талаптары",
-        "docs.html?version=2.0"
+        "menu.html?req=1&version=2.0"
       ],
       [
         "Жұмысты қалай көрсету және тапсыру",

@@ -374,7 +374,7 @@ window.LEARN_PAIRS["qa-3"] = {
       ],
       [
         "Требования 1.0",
-        "docs.html?version=1.0"
+        "menu.html?req=1&version=1.0"
       ],
       [
         "Тест-кейс: шаблон и объяснение полей",
@@ -768,7 +768,7 @@ window.LEARN_PAIRS["qa-3"] = {
       ],
       [
         "1.0 талаптары",
-        "docs.html?version=1.0"
+        "menu.html?req=1&version=1.0"
       ],
       [
         "Тест-кейс: үлгі және өрістер түсіндірмесі",

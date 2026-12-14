@@ -107,8 +107,8 @@ window.LEARN_PAIRS["qa-15"] = {
     ],
     "links": [
       [
-        "Лаборатория 2.0: автотесты",
-        "labs.html?version=2.0&tool=tests"
+        "Установщик автотестов qala-setup.bat",
+        "files/qala-setup.bat"
       ],
       [
         "Меню 2.0",
@@ -231,8 +231,8 @@ window.LEARN_PAIRS["qa-15"] = {
     ],
     "links": [
       [
-        "2.0 зертханасы: автотесттер",
-        "labs.html?version=2.0&tool=tests"
+        "qala-setup.bat автотест орнатқышы",
+        "files/qala-setup.bat"
       ],
       [
         "2.0 мәзірі",

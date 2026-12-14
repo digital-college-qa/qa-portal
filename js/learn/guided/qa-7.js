@@ -378,7 +378,7 @@ window.LEARN_PAIRS["qa-7"] = {
       ],
       [
         "Требования 1.0",
-        "docs.html?version=1.0"
+        "menu.html?req=1&version=1.0"
       ],
       [
         "Требования и макеты",
@@ -773,7 +773,7 @@ window.LEARN_PAIRS["qa-7"] = {
       ],
       [
         "1.0 талаптары",
-        "docs.html?version=1.0"
+        "menu.html?req=1&version=1.0"
       ],
       [
         "Талаптар және макеттер",

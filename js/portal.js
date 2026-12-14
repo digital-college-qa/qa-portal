@@ -20,110 +20,44 @@
     ru: {
       portal: "QA Portal",
       home: "Главная портала",
-      shop: "Магазин", learn: "Уроки", kb: "База знаний", docs: "Требования", data: "Тестовые данные", releases: "Релизы", labs: "Лаборатория",
+      shop: "Магазин", learn: "Уроки", kb: "База знаний",
       hub_title: "QA Portal",
-      hub_sub: "Здесь всё для тестирования сайта кофейни qala coffe: сам сайт, требования заказчика, тестовые данные и версии.",
-      hub_version: "Сейчас на стенде: <b>версия {v}</b>. Сменить версию — в разделе «Релизы».",
+      hub_sub: "Здесь всё для тестирования сайта кофейни qala coffe: уроки, база знаний и сам сайт в трёх версиях.",
+      hub_version: "Сейчас на стенде: <b>версия {v}</b>. Сменить версию — в меню «qala coffe» вверху.",
       tiles: [
         ["home.html", "🛒", "Магазин", "Сайт кофейни, который мы тестируем."],
         ["learn.html", "🎓", "Уроки", "Все пары: короткое объяснение, примеры и понятная задача на сегодня."],
         ["kb.html", "📚", "База знаний", "Понятные темы, инструменты QA и пошаговые инструкции для практики."],
-        ["docs.html", "📄", "Требования", "Правила выбранной версии. Макеты выдаёт ментор отдельно."],
-        ["testdata.html", "🧪", "Тестовые данные", "Email, пароли, телефоны, промокод и длинные тексты для проверок."],
-        ["releases.html", "🔁", "Релизы", "Версии сайта: что исправили и что добавили. Здесь выбирается версия."],
-        ["labs.html", "🔌", "API и автотесты", "Окна инструментов поверх кофейни. Отправь запрос — увидишь результат на сайте."]
       ],
       reset_title: "Начать с чистого листа",
       reset_text: "Удалить всё, что сайт хранит в этом браузере: аккаунты, корзину, заказы, черновики работ в уроках, язык, тему, версию и другие настройки. Сайт откроется как в первый раз.",
       reset_btn: "Сбросить мои данные",
       reset_confirm: "Удалить всё, что сайт хранит в этом браузере? Черновики работ в уроках тоже удалятся — скопируй их заранее, если они нужны.",
       reset_done: "Готово: всё сброшено. Страница перезагружается…",
-      // docs
-      docs_title: "Требования заказчика (ТЗ)",
-      docs_meta: "Версия документа 1.0 · составил ментор со слов заказчика",
-      docs_note: "Если в ТЗ чего-то нет или написано непонятно — не угадывай, а задай вопрос ментору.",
-      mock_title: "Макеты экранов",
-      mock_note: "Макеты нарисовал дизайнер до разработки. Серые блоки — места для картинок и текста.",
-      // data
-      data_title: "Тестовые данные",
-      data_note: "Не используй настоящую почту и настоящие пароли — только данные со страницы или придуманные.",
-      copy: "Скопировать", copied: "Скопировано",
-      long_title: "Длинные тексты",
-      long_text: "Текст на {n} символов",
-      // releases
-      rel_title: "Релизы",
-      rel_switch: "Какую версию тестируем",
-      rel_current: "текущая",
-      rel_apply: "Переключить",
-      rel_switched: "Версия {v} включена. Открой магазин — в серой полосе сверху будет номер версии.",
-      fixed: "Исправлено", added: "Новое", planned: "В разработке"
     },
     kz: {
       portal: "QA Portal",
       home: "Порталдың басты беті",
-      shop: "Дүкен", learn: "Сабақтар", kb: "Білім қоры", docs: "Талаптар", data: "Тест деректері", releases: "Релиздер", labs: "Зертхана",
+      shop: "Дүкен", learn: "Сабақтар", kb: "Білім қоры",
       hub_title: "QA Portal",
-      hub_sub: "qala coffe кофеханасының сайтын тестілеуге қажеттінің бәрі осында: сайттың өзі, тапсырыс берушінің талаптары, тест деректері және нұсқалар.",
-      hub_version: "Қазір стендте: <b>{v} нұсқа</b>. Нұсқаны «Релиздер» бөлімінде ауыстыруға болады.",
+      hub_sub: "qala coffe кофеханасының сайтын тестілеуге қажеттінің бәрі осында: сабақтар, білім қоры және сайттың өзі үш нұсқада.",
+      hub_version: "Қазір стендте: <b>{v} нұсқа</b>. Нұсқаны жоғарыдағы «qala coffe» мәзірінде ауыстыруға болады.",
       tiles: [
         ["home.html", "🛒", "Дүкен", "Біз тестілейтін кофехана сайты."],
         ["learn.html", "🎓", "Сабақтар", "Барлық сабақ: қысқа түсіндіру, мысалдар және бүгінгі түсінікті тапсырма."],
         ["kb.html", "📚", "Білім қоры", "Түсінікті тақырыптар, QA құралдары және тәжірибеге арналған қадамдық нұсқаулықтар."],
-        ["docs.html", "📄", "Талаптар", "Таңдалған нұсқа ережелері. Макетті ментор бөлек береді."],
-        ["testdata.html", "🧪", "Тест деректері", "Тексеруге арналған email, құпиясөздер, телефондар, промокод және ұзын мәтіндер."],
-        ["releases.html", "🔁", "Релиздер", "Сайт нұсқалары: не түзетілді, не қосылды. Нұсқа осында таңдалады."],
-        ["labs.html", "🔌", "API және автотесттер", "Құралдар кофехананың үстінде. Сұраныс жібер — нәтижесін сайттан көр."]
       ],
       reset_title: "Таза парақтан бастау",
       reset_text: "Сайттың осы браузерде сақтағанының бәрін өшіру: аккаунттар, себет, тапсырыстар, сабақтардағы жұмыс жобалары, тіл, тақырып, нұсқа және басқа баптаулар. Сайт алғаш ашқандай болады.",
       reset_btn: "Деректерімді тазарту",
       reset_confirm: "Сайттың осы браузерде сақтағанының бәрін өшіру керек пе? Сабақтардағы жұмыс жобалары да өшеді — керек болса, алдын ала көшіріп ал.",
       reset_done: "Дайын: бәрі тазартылды. Бет қайта жүктелуде…",
-      docs_title: "Тапсырыс берушінің талаптары (ТТ)",
-      docs_meta: "Құжат нұсқасы 1.0 · ментор тапсырыс берушінің сөзінен жазды",
-      docs_note: "ТТ-да бірдеңе жоқ болса немесе түсініксіз жазылса — болжама, менторға сұрақ қой.",
-      mock_title: "Экран макеттері",
-      mock_note: "Макеттерді дизайнер әзірлеуге дейін салған. Сұр блоктар — сурет пен мәтінге арналған орындар.",
-      data_title: "Тест деректері",
-      data_note: "Нақты поштаңды және нақты құпиясөздеріңді қолданба — тек осы беттегі немесе ойдан шығарылған деректер.",
-      copy: "Көшіру", copied: "Көшірілді",
-      long_title: "Ұзын мәтіндер",
-      long_text: "{n} таңбалы мәтін",
-      rel_title: "Релиздер",
-      rel_switch: "Қай нұсқаны тестілейміз",
-      rel_current: "ағымдағы",
-      rel_apply: "Ауыстыру",
-      rel_switched: "{v} нұсқа қосылды. Дүкенді аш — жоғарыдағы сұр жолақта нұсқа нөмірі тұрады.",
-      fixed: "Түзетілді", added: "Жаңа", planned: "Әзірленуде"
     }
   };
   const t = (k, vars) => {
     let s = T[lang()][k];
     if (vars) Object.keys(vars).forEach(x => { s = s.split("{" + x + "}").join(vars[x]); });
     return s;
-  };
-
-  const DATA = {
-    ru: [
-      ["Email для регистрации", [["test1@example.com", ""], ["test2@example.com", ""], ["Test1@Example.com", "тот же email, но с заглавными буквами"], ["test1example.com", "без @"]]],
-      ["Пароли", [["abc", "3 символа"], ["Qwer", "4 символа"], ["Qwerty1", "7 символов"], ["Qwerty12", "8 символов"], ["Qwerty123", "9 символов"]]],
-      ["Телефоны", [["+7 701 123 45 67", ""], ["87011234567", ""], ["абвгд", "буквы"], ["123", "слишком короткий"]]],
-      ["Адрес доставки", [["г. Алматы, ул. Сатпаева, 22, кв. 5", ""]]],
-      ["Промокод из рассылки кофейни", [["KOFE10", ""], ["kofe10", "тот же, маленькими буквами"]]],
-      ["Размеры экрана", [["375 × 812", "телефон"], ["768 × 1024", "планшет"], ["1280 × 800", "компьютер"]]],
-    ],
-    kz: [
-      ["Тіркелуге арналған email", [["test1@example.com", ""], ["test2@example.com", ""], ["Test1@Example.com", "сол email, бірақ бас әріптермен"], ["test1example.com", "@ жоқ"]]],
-      ["Құпиясөздер", [["abc", "3 таңба"], ["Qwer", "4 таңба"], ["Qwerty1", "7 таңба"], ["Qwerty12", "8 таңба"], ["Qwerty123", "9 таңба"]]],
-      ["Телефондар", [["+7 701 123 45 67", ""], ["87011234567", ""], ["абвгд", "әріптер"], ["123", "тым қысқа"]]],
-      ["Жеткізу мекенжайы", [["Алматы қ., Сәтбаев к-сі, 22, 5-пәтер", ""]]],
-      ["Кофехана таратқан промокод", [["KOFE10", ""], ["kofe10", "сол промокод, кіші әріптермен"]]],
-      ["Экран өлшемдері", [["375 × 812", "телефон"], ["768 × 1024", "планшет"], ["1280 × 800", "компьютер"]]],
-    ]
-  };
-  const SCREEN_HOWTO = {
-    ru: "Как включить размер телефона в Chrome или Edge: F12 → Ctrl+Shift+M → вверху выбрать размер. Браузеры для проверки: Chrome, Edge, Firefox — используй доступные браузеры и записывай их фактические версии.",
-    kz: "Chrome немесе Edge-те телефон өлшемін қосу: F12 → Ctrl+Shift+M → жоғарыдан өлшемді таңда. Тексеруге арналған браузерлер: Chrome, Edge, Firefox — қолжетімді браузерді қолдан, нақты нұсқасын жаз."
   };
 
   const pages = {};
@@ -137,8 +71,8 @@
           <div class="hub-hero-copy"><span class="hub-eyebrow"><i></i> ${tr("ТВОЯ ТЕРРИТОРИЯ ПРАКТИКИ", "СЕНІҢ ПРАКТИКА АЛАҢЫҢ")}</span>
           <h1>${tr("Любопытство.<br>Практика.<br><em>Твой первый баг.</em>", "Қызығушылық.<br>Практика.<br><em>Алғашқы багың.</em>")}</h1>
           <p>${tr("QA — это внимательность и осознанное мышление. Замечай то, что другие пропустили, и объясняй, почему это важно.", "QA — бұл зейін мен саналы ойлау. Басқалар байқамағанды байқа және оның неге маңызды екенін түсіндір.")}</p>
-          <div class="hub-cta"><a class="btn hub-primary" href="labs.html">${tr("Открыть лабораторию", "Зертхананы ашу")} <span>↗</span></a><a class="hub-secondary" href="learn.html#k1">${tr("Начать с уроков", "Сабақтардан бастау")} <span>→</span></a></div>
-          <div class="hub-details"><span><i class="mint-dot"></i> ${tr("Без внешних аккаунтов для API", "API үшін сыртқы аккаунтсыз")}</span><span>RU + KZ</span></div>
+          <div class="hub-cta"><a class="btn hub-primary" href="home.html">${tr("Открыть qala coffe", "qala coffe ашу")} <span>↗</span></a><a class="hub-secondary" href="learn.html#k1">${tr("Начать с уроков", "Сабақтардан бастау")} <span>→</span></a></div>
+          <div class="hub-details"><span><i class="mint-dot"></i> ${tr("Учебный API — в облаке", "Оқу API-і — бұлтта")}</span><span>RU + KZ</span></div>
           </div>
           <div class="hub-side">
           <section class="hub-rules" aria-labelledby="hub-rules-title">
@@ -193,48 +127,6 @@
     });
   };
 
-  pages.docs = function (app) {
-    QARequirementsPage.render(app, version(), lang() === "kz");
-  };
-
-  function filler(n) {
-    const base = lang() === "kz"
-      ? "Кофе өте дәмді болды, курьер уақытында жеткізді, рахмет! "
-      : "Кофе был очень вкусный, курьер привёз вовремя, спасибо! ";
-    let s = "";
-    while (s.length < n) s += base;
-    return s.slice(0, n);
-  }
-
-  pages.data = function (app) {
-    const l = lang();
-    app.innerHTML = `
-      <section class="wrap section p-doc">
-        <h1>${t("data_title")}</h1>
-        <p class="p-callout">${t("data_note")}</p><p>${lang()==="kz"?"Бұл мәндер автоматты түрде жарамды деп саналмайды. Оларды таңдалған нұсқаның талабымен салыстыр: 1.0-де тіркелу мен промокод жоқ; 1.5-тен бастап бар. Email мысалы дайын аккаунт емес — оны алдымен тіркеу керек.":"Значения здесь не означают, что сайт должен их принять. Сверяйся с требованиями выбранной версии: в 1.0 нет регистрации и промокода, с 1.5 они доступны. Email из таблицы — пример данных, а не готовый аккаунт: его нужно зарегистрировать."}</p>
-        ${DATA[l].map(([h, rows]) => `<h2>${h}</h2>
-          <table class="p-table">${rows.map(([v, note]) => `<tr><td><code>${esc(v)}</code></td><td class="muted">${esc(note)}</td>
-            <td><button class="btn btn-small btn-ghost copy" type="button" data-v="${esc(v)}">${t("copy")}</button></td></tr>`).join("")}</table>`).join("")}
-        <p class="muted">${SCREEN_HOWTO[l]}</p>
-        <h2>${t("long_title")}</h2>
-        <table class="p-table">${[63, 64, 65, 199, 200, 201, 250, 1000].map(n => `<tr><td>${t("long_text", { n })}</td><td></td>
-          <td><button class="btn btn-small btn-ghost copy" type="button" data-n="${n}">${t("copy")}</button></td></tr>`).join("")}</table>
-      </section>`;
-    document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () => {
-      const text = b.dataset.n ? filler(Number(b.dataset.n)) : b.dataset.v;
-      const done = () => { b.textContent = t("copied"); setTimeout(() => { b.textContent = t("copy"); }, 1500); };
-      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => prompt("Ctrl+C", text));
-      else prompt("Ctrl+C", text);
-    }));
-  };
-
-  pages.releases = function (app) {
-    const kk=lang()==="kz",tr=(r,k)=>kk?k:r;
-    const descriptions={"1.0":tr("6 напитков, один объём, корзина и учебный заказ. Документация: 14 из 20 правил. Вопросы — ментору в Discord.","6 сусын, бір көлем, себет пен оқу тапсырысы. Құжаттама: 20 ережеден 14. Сұрақтар — Discord-та менторға."),"1.5":tr("12 напитков, категории, избранное, молоко и сиропы, самовывоз, кабинет, повтор заказа и API-клиент. Точные требования.","12 сусын, санаттар, таңдаулы, сүт пен сироп, алып кету, кабинет, тапсырысты қайталау мен API клиент. Нақты талаптар."),"2.0":tr("Предварительная версия: 40 позиций, сэндвичи, завтраки, закуски и выпечка; комбо, акции, баллы, профиль, сетевые сценарии и журнал. Playwright требует подключённого сервера. Полный набор сложных сценариев ещё в разработке.","Алдын ала нұсқа: 40 тауар, сэндвич, таңғы ас, тіскебасар мен пісірме; комбо, акция, ұпай, профиль, желі сценарийлері мен журнал. Playwright серверді қажет етеді. Күрделі сценарийлердің толық жинағы әзірленуде.")};
-    app.innerHTML=`<section class="wrap section p-doc"><h1>${t("rel_title")}</h1><p class="p-callout">${tr("Выбери стенд. Корзина, аккаунты, цены и заказы каждой версии хранятся отдельно в твоём браузере.","Стендті таңда. Әр нұсқаның себеті, аккаунты, бағасы мен тапсырысы браузерде бөлек сақталады.")}</p><div class="release-cards">${Object.entries(QAVersions.releases).map(([v,p])=>`<article class="p-rel"><span class="p-project-badge">${p.stage==='preview'?tr('В РАЗРАБОТКЕ','ӘЗІРЛЕНУДЕ'):tr('УЧЕБНЫЙ СТЕНД','ОҚУ СТЕНДІ')}</span><h2>qala coffe ${v}</h2><h3>${p.title[kk?1:0]}</h3><p>${descriptions[v]}</p><button class="btn" data-version="${v}">${v===version()?tr('Выбрана ✓','Таңдалды ✓'):tr('Выбрать','Таңдау')}</button> <a class="btn btn-ghost" href="menu.html?version=${v}">${tr('Открыть кофейню','Кофехананы ашу')} ↗</a></article>`).join('')}</div><p id="sw-msg" role="status"></p></section>`;
-    document.querySelectorAll('[data-version]').forEach(b=>b.onclick=()=>{QAVersions.select(b.dataset.version);const url=new URL(location.href);url.searchParams.set("version",b.dataset.version);location.href=url;});
-  };
-
   document.documentElement.lang = lang() === "kz" ? "kk" : "ru";
   const page = document.body.dataset.page;
   QAPortalNavigation.render(page);
@@ -243,7 +135,7 @@
   // GitHub Pages caches HTML as well as assets. Version cross-page links so a
   // previously visited page cannot bring back an older navigation shell.
   const shellRevision = QAPortalNavigation.revision;
-  const portalPages = new Set(["index.html", "api-state.html", "learn.html", "kb.html", "defense.html", "docs.html", "testdata.html", "releases.html", "labs.html", "home.html", "menu.html", "product.html", "cart.html", "checkout.html", "account.html", "login.html", "register.html", "contacts.html", "aktsii.html"]);
+  const portalPages = new Set(["index.html", "api-state.html", "learn.html", "kb.html", "defense.html", "home.html", "menu.html", "product.html", "cart.html", "checkout.html", "account.html", "login.html", "register.html", "contacts.html", "aktsii.html"]);
   function refreshPortalLinks() {
     document.querySelectorAll('a[href]').forEach(link => {
       const href = link.getAttribute("href");

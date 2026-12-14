@@ -452,7 +452,7 @@
   function renderSimpleLesson(d, head, nav) {
     const content = window.STUDY_CONTENT, x = d[L], tr = (ru, kz) => L === 'kz' ? kz : ru;
     const topic = id => content.topics.find(t => t.id === id);
-    const destination = d.kind === 'api' ? `labs.html?version=${d.version}&tool=api` : d.kind === 'auto' ? `labs.html?version=${d.version}&tool=tests` : `menu.html?version=${d.version}`;
+    const destination = d.kind === 'api' ? `home.html?version=${d.version}` : `menu.html?version=${d.version}`;
     const template = {case:'test-case',bug:'bug-report',checklist:'checklist',api:'api-test-design',auto:'playwright-basics',record:'qa-report'}[d.kind];
     const taskFormat = ['case','bug','checklist','api'].includes(d.kind) ? `<p class="ln-format-link"><a href="kb.html#${template}" target="_blank" rel="noopener">${tr('Открыть шаблон и объяснение полей', 'Үлгі мен өріс түсіндіруін ашу')} ↗</a></p>` : '';
     const submission = d.kind === 'record' ? tr('Запиши короткие ответы по трём пунктам и версию сайта.', 'Үш пунктке қысқа жауап пен сайт нұсқасын жаз.') : d.kind === 'auto' ? tr('Сохрани код, результат запуска или причину Blocked и короткий вывод.', 'Код, орындау нәтижесі не Blocked себебін, қысқа қорытындыны сақта.') : tr('Оформи результат по шаблону ниже. Необязательные поля без нужды удали.', 'Нәтижені төмендегі үлгімен жаз. Қажетсіз міндетті емес өрісті алып таста.');
@@ -465,7 +465,7 @@
         <div class="ln-example"><div class="ln-example-bar"><span class="ln-example-count"></span><div class="ln-example-controls"><button type="button" class="ln-example-prev" aria-label="${tr('Предыдущий пример','Алдыңғы мысал')}">← ${tr('Назад','Артқа')}</button><button type="button" class="ln-example-next" aria-label="${tr('Следующий пример','Келесі мысал')}">${tr('Вперёд','Алға')} →</button></div></div><div class="ln-example-content" aria-live="polite" aria-atomic="true"></div></div>
       </section>
       <section class="ln-sec ln-first-tasks" aria-labelledby="simple-tasks"><h2 id="simple-tasks">${tr('Задачи','Тапсырмалар')}</h2>
-        <p><a class="ln-work-link" href="${destination}" target="_blank" rel="noopener">${tr('Открыть рабочую страницу','Жұмыс бетін ашу')} · ${esc(d.version)} ↗</a> · <a href="docs.html?version=${d.version}" target="_blank" rel="noopener">${tr('Требования','Талаптар')}</a></p>
+        <p><a class="ln-work-link" href="${destination}" target="_blank" rel="noopener">${tr('Открыть рабочую страницу','Жұмыс бетін ашу')} · ${esc(d.version)} ↗</a> · <a href="menu.html?req=1&version=${d.version}" target="_blank" rel="noopener">${tr('Требования','Талаптар')}</a></p>
         <ol>${x.tasks.map(t=>`<li>${inline(t,'s')}</li>`).join('')}<li>${submission} ${tr('Отправь в свою ветку','Өз тармағыңа жібер')} <a href="https://discord.com/channels/1559176798489673840" target="_blank" rel="noopener">Discord</a>: work-chat → «Сдать работу» → ${tr('ссылка бота','бот сілтемесі')}. <a href="kb.html#start-here" target="_blank" rel="noopener">${tr('Как отправить по шагам','Жіберу қадамдары')} ↗</a></li></ol>${taskFormat}
       </section>${nav}</div>`;
     let selected=d.topics[0], index=0;

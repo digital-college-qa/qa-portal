@@ -363,7 +363,7 @@ window.LEARN_PAIRS["qa-2"] = {
       ],
       [
         "Требования 1.0",
-        "docs.html?version=1.0"
+        "menu.html?req=1&version=1.0"
       ],
       [
         "Чек-лист",
@@ -742,7 +742,7 @@ window.LEARN_PAIRS["qa-2"] = {
       ],
       [
         "1.0 талаптары",
-        "docs.html?version=1.0"
+        "menu.html?req=1&version=1.0"
       ],
       [
         "Чек-лист",

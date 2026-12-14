@@ -103,7 +103,7 @@ window.LEARN_PAIRS["qa-19"] = {
     "links": [
       [
         "Требования 1.5",
-        "docs.html?version=1.5"
+        "menu.html?req=1&version=1.5"
       ],
       [
         "Магазин 1.5",
@@ -222,7 +222,7 @@ window.LEARN_PAIRS["qa-19"] = {
     "links": [
       [
         "1.5 талаптары",
-        "docs.html?version=1.5"
+        "menu.html?req=1&version=1.5"
       ],
       [
         "1.5 дүкені",

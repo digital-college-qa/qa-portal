@@ -107,7 +107,7 @@ window.LEARN_PAIRS["qa-24"] = {
       ],
       [
         "Требования 2.0",
-        "docs.html?version=2.0"
+        "menu.html?req=1&version=2.0"
       ],
       [
         "Smoke, sanity, ретест и регресс",
@@ -230,7 +230,7 @@ window.LEARN_PAIRS["qa-24"] = {
       ],
       [
         "2.0 талаптары",
-        "docs.html?version=2.0"
+        "menu.html?req=1&version=2.0"
       ],
       [
         "Smoke, sanity, ретест және регресс",

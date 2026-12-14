@@ -385,7 +385,7 @@ window.LEARN_PAIRS["qa-11"] = {
     "links": [
       [
         "Требования 1.5",
-        "docs.html?version=1.5"
+        "menu.html?req=1&version=1.5"
       ],
       [
         "Методы HTTP",
@@ -790,7 +790,7 @@ window.LEARN_PAIRS["qa-11"] = {
     "links": [
       [
         "1.5 талаптары",
-        "docs.html?version=1.5"
+        "menu.html?req=1&version=1.5"
       ],
       [
         "HTTP әдістері",

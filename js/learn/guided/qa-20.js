@@ -107,7 +107,7 @@ window.LEARN_PAIRS["qa-20"] = {
       ],
       [
         "Требования 1.5",
-        "docs.html?version=1.5"
+        "menu.html?req=1&version=1.5"
       ],
       [
         "Функциональное тестирование",
@@ -230,7 +230,7 @@ window.LEARN_PAIRS["qa-20"] = {
       ],
       [
         "1.5 талаптары",
-        "docs.html?version=1.5"
+        "menu.html?req=1&version=1.5"
       ],
       [
         "Функционалдық тестілеу",

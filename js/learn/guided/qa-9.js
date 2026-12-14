@@ -399,7 +399,7 @@ window.LEARN_PAIRS["qa-9"] = {
       ],
       [
         "Требования 1.5",
-        "docs.html?version=1.5"
+        "menu.html?req=1&version=1.5"
       ],
       [
         "DevTools",
@@ -822,7 +822,7 @@ window.LEARN_PAIRS["qa-9"] = {
       ],
       [
         "1.5 талаптары",
-        "docs.html?version=1.5"
+        "menu.html?req=1&version=1.5"
       ],
       [
         "DevTools",

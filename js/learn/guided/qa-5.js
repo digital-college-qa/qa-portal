@@ -372,7 +372,7 @@ window.LEARN_PAIRS["qa-5"] = {
       ],
       [
         "Требования 1.5",
-        "docs.html?version=1.5"
+        "menu.html?req=1&version=1.5"
       ],
       [
         "Позитивные и негативные проверки",
@@ -761,7 +761,7 @@ window.LEARN_PAIRS["qa-5"] = {
       ],
       [
         "1.5 талаптары",
-        "docs.html?version=1.5"
+        "menu.html?req=1&version=1.5"
       ],
       [
         "Позитивтік және негативтік тексерулер",

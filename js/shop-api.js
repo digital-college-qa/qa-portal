@@ -1,11 +1,14 @@
-/* Режим API магазина qala coffe (с 14.12.2026). Включается ссылкой ?api=<пара 10–13> и держится во вкладке
-   (sessionStorage), выключается ?api=off. Нужен профиль студента (api-state.html → qc_api_profile).
+/* Режим API магазина qala coffe (с 14.12.2026). Магазин один на весь QA Portal: режим API включён везде, где студент
+   вошёл в профиль (api-state.html → qc_api_profile), — и по ссылке с пары, и по кнопке «qala coffe» в верхней панели.
+   Учебный API пар 10–13 — версия 1.5, поэтому данные с сервера показываются в версии 1.5; в 1.0 и 2.0 полоса
+   предлагает перейти на 1.5. Пара (10–13) хранится в localStorage qc_api_pair: её ставит ссылка ?api=<пара>
+   или выбор пары в полосе. Выход из профиля на api-state.html выключает режим API.
    В режиме API:
    - корзина, заказы и изменения товаров читаются с сервера студента (GET /site) и пишутся туда же (PUT /site/cart,
      /site/orders) — через QAVersions (versions.js → window.__qaApiStore);
    - правила с сервера меняют на страницах любые слова (texts) и картинки (images);
    - WebSocket /live: изменение из Bruno появляется в магазине сразу, без опроса сервера.
-   Без режима API магазин работает как раньше (пары 1–9, автотесты пары 14). В iframe лаборатории режим не включается. */
+   Без профиля магазин обычный (пары 1–9, автотесты пары 14). Во встроенном окне (iframe) режим не включается. */
 (function (root) {
   'use strict';
   const q = new URLSearchParams(location.search);
@@ -17,24 +20,28 @@
     get: (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch (_) { return f; } },
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* full or unavailable */ } },
   };
-  const want = q.get('api');
-  if (want === 'off') ss.set('qc_api_mode', null);
-  else if (['10', '11', '12', '13'].includes(want)) ss.set('qc_api_mode', want);
+  const PAIRS = [10, 11, 12, 13];
+  const want = Number(q.get('api'));
+  if (PAIRS.includes(want)) ls.set('qc_api_pair', want);
   const host = q.get('apihost');
   if (host !== null) ss.set('qc_api_host', /^http:\/\/127\.0\.0\.1:\d+$/.test(host) ? host : null); // проверка на своём ПК
-  const pair = Number(ss.get('qc_api_mode') || 0);
   let embedded = false;
   try { embedded = window.parent !== window; } catch (_) { embedded = true; }
-  if (!pair || embedded) return;
+  if (embedded) return;
+  const p = ls.get('qc_api_profile', null);
+  const profile = p && /^[a-z0-9]{2,24}$/.test(p.name) && p.variant >= 1 && p.variant <= 20 && /^qk-/.test(p.key) ? p : null;
+  if (!profile && !PAIRS.includes(want)) return; // не вошёл — обычный магазин; полоса «войди» только по ссылке с пары
+  const stored = Number(ls.get('qc_api_pair', 10));
+  const pair = PAIRS.includes(stored) ? stored : 10;
+  const version = root.QAVersions ? root.QAVersions.current : '1.5';
+  const API_VERSION = '1.5';
 
   const HOST = ss.get('qc_api_host') || 'https://qala-api.lilguntrap.workers.dev';
   const kz = () => ls.get('qc_lang', 'ru') === 'kz';
   const tr = (ru, k) => (kz() ? k : ru);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const p = ls.get('qc_api_profile', null);
-  const profile = p && /^[a-z0-9]{2,24}$/.test(p.name) && p.variant >= 1 && p.variant <= 20 && /^qk-/.test(p.key) ? p : null;
+  const here = params => { const u = new URL(location.href); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v); return u.pathname.split('/').pop() + u.search; };
   const loginUrl = `api-state.html?pair=${pair}&v=${profile ? profile.variant : 1}&back=shop`;
-  const offUrl = () => { const u = new URL(location.href); u.searchParams.set('api', 'off'); return u.pathname.split('/').pop() + u.search; };
 
   /* ---------- полоса режима API ---------- */
   let liveKind = 'wait', note = '';
@@ -48,21 +55,29 @@
     }
     const live = liveKind === 'on' ? tr('● обновляется сама', '● өзі жаңарады')
       : liveKind === 'wait' ? tr('○ подключаюсь…', '○ қосылып жатырмын…') : tr('○ связь прервалась — нажми F5', '○ байланыс үзілді — F5 бас');
-    el.innerHTML = profile
-      ? `<span><b>API</b> · ${esc(profile.name)} · ${tr('вариант', 'нұсқа')} ${profile.variant} · ${tr(`пара ${pair}`, `${pair}-сабақ`)} · <span class="qc-api-live qc-api-${liveKind}">${live}</span>${note ? ` · <span class="qc-api-note">${esc(note)}</span>` : ''}</span>
-         <span class="qc-api-links"><a href="api-state.html?pair=${pair}&v=${profile.variant}">${tr('Ключ и профиль', 'Кілт пен профиль')}</a><a href="${esc(offUrl())}">${tr('Выйти из режима API', 'API режимінен шығу')}</a></span>`
-      : `<span><b>API</b> · ${tr('войди в профиль — тогда магазин покажет твои данные с сервера', 'профиліңе кір — сонда дүкен сервердегі деректеріңді көрсетеді')}</span>
-         <span class="qc-api-links"><a href="${loginUrl}">${tr('Войти', 'Кіру')}</a><a href="${esc(offUrl())}">${tr('Выйти из режима API', 'API режимінен шығу')}</a></span>`;
+    const pairs = PAIRS.map(n => (n === pair ? `<b class="qc-api-pair">${n}</b>` : `<a class="qc-api-pair" href="${esc(here({ api: n }))}">${n}</a>`)).join('');
+    const who = profile ? `<b>API</b> · ${esc(profile.name)} · ${tr('вариант', 'нұсқа')} ${profile.variant}` : '';
+    if (!profile) {
+      el.innerHTML = `<span><b>API</b> · ${tr('войди в профиль — тогда магазин покажет твои данные с сервера', 'профиліңе кір — сонда дүкен сервердегі деректеріңді көрсетеді')}</span>
+         <span class="qc-api-links"><a href="${loginUrl}">${tr('Войти', 'Кіру')}</a></span>`;
+    } else if (version !== API_VERSION) {
+      el.innerHTML = `<span>${who} · ${tr(`твои данные с сервера — в версии ${API_VERSION}`, `сервердегі деректерің — ${API_VERSION} нұсқасында`)}</span>
+         <span class="qc-api-links"><a href="${esc(here({ version: API_VERSION }))}">${tr(`Перейти на ${API_VERSION}`, `${API_VERSION} нұсқасына өту`)}</a><a href="api-state.html?pair=${pair}&v=${profile.variant}">${tr('Ключ и профиль', 'Кілт пен профиль')}</a></span>`;
+    } else {
+      el.innerHTML = `<span>${who} · ${tr('пара', 'сабақ')} <span class="qc-api-pairs">${pairs}</span> · <span class="qc-api-live qc-api-${liveKind}">${live}</span>${note ? ` · <span class="qc-api-note">${esc(note)}</span>` : ''}</span>
+         <span class="qc-api-links"><a href="api-state.html?pair=${pair}&v=${profile.variant}">${tr('Ключ и профиль', 'Кілт пен профиль')}</a></span>`;
+    }
   }
   const style = document.createElement('style');
   style.textContent = `#qc-api-bar{position:sticky;top:0;z-index:1000;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:center;padding:7px 16px;background:#1f1a2e;color:#f4f0ff;font:14px/1.4 "Segoe UI",Arial,sans-serif}
-#qc-api-bar a{color:#cfc2ff;margin-left:14px}#qc-api-bar .qc-api-on{color:#7be3a4}#qc-api-bar .qc-api-off{color:#ffcf7a}#qc-api-bar .qc-api-note{color:#ffcf7a}`;
+#qc-api-bar a{color:#cfc2ff;margin-left:14px}#qc-api-bar .qc-api-on{color:#7be3a4}#qc-api-bar .qc-api-off{color:#ffcf7a}#qc-api-bar .qc-api-note{color:#ffcf7a}
+#qc-api-bar .qc-api-pairs{display:inline-flex;gap:4px}#qc-api-bar .qc-api-pair{display:inline-block;min-width:26px;margin:0;padding:0 5px;border-radius:5px;text-align:center}#qc-api-bar b.qc-api-pair{background:#cfc2ff;color:#1f1a2e}#qc-api-bar a.qc-api-pair{margin:0;border:1px solid #4a4166;text-decoration:none}`;
   document.head.appendChild(style);
   document.addEventListener('DOMContentLoaded', bar);
-  if (!profile) return;
+  if (!profile || version !== API_VERSION) return;
 
   /* ---------- данные с сервера ---------- */
-  const base = `${HOST}${pair === 10 ? '' : '/p' + pair}/1.5/v${profile.variant}-${profile.name}`;
+  const base = `${HOST}${pair === 10 ? '' : '/p' + pair}/${API_VERSION}/v${profile.variant}-${profile.name}`;
   const cacheKey = `qc_apicache_p${pair}_v${profile.variant}-${profile.name}`;
   const client = ss.get('qc_api_client') || Math.random().toString(36).slice(2, 12);
   ss.set('qc_api_client', client);

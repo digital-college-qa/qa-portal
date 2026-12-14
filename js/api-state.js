@@ -15,7 +15,9 @@
   const kz = raw("qc_lang", "ru") === "kz";
   const tr = (ru, k) => (kz ? k : ru);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const pair = [10, 11, 12, 13].includes(Number(q.get("pair"))) ? Number(q.get("pair")) : 11;
+  const isPair = n => [10, 11, 12, 13].includes(Number(n));
+  // пара из ссылки урока; без неё — та, что выбрана в магазине (qc_api_pair, магазин один на весь портал)
+  const pair = isPair(q.get("pair")) ? Number(q.get("pair")) : isPair(raw("qc_api_pair", 0)) ? Number(raw("qc_api_pair", 0)) : 11;
   const shopUrl = () => `home.html?version=1.5&api=${pair}${local ? "&apihost=" + encodeURIComponent(local) : ""}`;
   const urlV = Math.min(20, Math.max(1, parseInt(q.get("v"), 10) || 1));
   const hasCart = pair >= 11, showLimit = pair === 11 || pair === 12, canClear = showLimit, showPrices = pair === 10 || pair === 12;
@@ -98,6 +100,7 @@
           save(PROFILE_KEY, profile);
           save(OLD_NAME_KEY, profile.name);
           save(LAST_KEY, profile.name);
+          save("qc_api_pair", pair);
           if (q.get("back") === "shop") { location.href = shopUrl(); return; }
           renderProfile(r.status === 201);
         } else status("bad", errText(r.body && r.body.error && r.body.error.code, r.status));

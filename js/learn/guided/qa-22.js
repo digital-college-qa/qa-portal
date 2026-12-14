@@ -24,7 +24,7 @@ window.LEARN_PAIRS["qa-22"] = {
       [
         "Журнал",
         "Logs",
-        "окно лаборатории, где события идут по времени."
+        "журнал магазина 2.0: события идут по времени."
       ],
       [
         "Номер запроса",
@@ -107,12 +107,12 @@ window.LEARN_PAIRS["qa-22"] = {
     ],
     "links": [
       [
-        "API-клиент 2.0",
-        "labs.html?version=2.0&tool=api"
+        "Мой магазин qala coffe и ключ API",
+        "api-state.html"
       ],
       [
-        "Автотесты 2.0",
-        "labs.html?version=2.0&tool=tests"
+        "Установщик автотестов qala-setup.bat",
+        "files/qala-setup.bat"
       ],
       [
         "Автотест и Playwright",
@@ -152,7 +152,7 @@ window.LEARN_PAIRS["qa-22"] = {
       [
         "Журнал",
         "Logs",
-        "оқиғалар уақыт бойынша жүретін зертхана терезесі."
+        "2.0 дүкенінің журналы: оқиғалар уақыт бойынша жүреді."
       ],
       [
         "Сұраныс нөмірі",
@@ -235,12 +235,12 @@ window.LEARN_PAIRS["qa-22"] = {
     ],
     "links": [
       [
-        "2.0 API-клиенті",
-        "labs.html?version=2.0&tool=api"
+        "Менің qala coffe дүкенім және API кілті",
+        "api-state.html"
       ],
       [
-        "2.0 автотесттері",
-        "labs.html?version=2.0&tool=tests"
+        "qala-setup.bat автотест орнатқышы",
+        "files/qala-setup.bat"
       ],
       [
         "Автотест және Playwright",
