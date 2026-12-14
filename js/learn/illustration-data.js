@@ -609,5 +609,53 @@ window.LEARN_ILLUSTRATIONS = {
         ]
       }
     ]
+  },
+  "qa-14": {
+    "ru": [
+      {
+        "src": "img/lessons/playwright-run-ru.svg?v=1",
+        "mobile": "img/lessons/playwright-run-ru-mobile.svg?v=1",
+        "title": "Автотест: действие и проверка",
+        "alt": "Автотест: действие и проверка. Проверочный тест проекта: page.goto открывает меню, expect проверяет заголовок. Совпало — в терминале 1 passed.",
+        "caption": "Проверочный тест проекта: page.goto открывает меню, expect проверяет заголовок. Совпало — в терминале 1 passed.",
+        "referenceCodes": [
+          "VS"
+        ]
+      },
+      {
+        "src": "img/lessons/playwright-failed-ru.svg?v=1",
+        "mobile": "img/lessons/playwright-failed-ru-mobile.svg?v=1",
+        "title": "Тест упал: что ждал и что получил",
+        "alt": "Тест упал: что ждал и что получил. Учебный кинотеатр из образца: тест ждал 2 выбранных места, получил 1. Кто ошибся, решает правило CIN-04, а не сам тест.",
+        "caption": "Учебный кинотеатр из образца: тест ждал 2 выбранных места, получил 1. Кто ошибся, решает правило CIN-04, а не сам тест.",
+        "referenceCodes": [
+          "CIN",
+          "VS"
+        ]
+      }
+    ],
+    "kz": [
+      {
+        "src": "img/lessons/playwright-run-kz.svg?v=1",
+        "mobile": "img/lessons/playwright-run-kz-mobile.svg?v=1",
+        "title": "Автотест: әрекет және тексеру",
+        "alt": "Автотест: әрекет және тексеру. Жобаның тексеру тесті: page.goto мәзірді ашады, expect тақырыпты тексереді. Сәйкес келді — терминалда 1 passed.",
+        "caption": "Жобаның тексеру тесті: page.goto мәзірді ашады, expect тақырыпты тексереді. Сәйкес келді — терминалда 1 passed.",
+        "referenceCodes": [
+          "VS"
+        ]
+      },
+      {
+        "src": "img/lessons/playwright-failed-kz.svg?v=1",
+        "mobile": "img/lessons/playwright-failed-kz-mobile.svg?v=1",
+        "title": "Тест құлады: не күтті және не алды",
+        "alt": "Тест құлады: не күтті және не алды. Үлгідегі оқу кинотеатры: тест 2 таңдалған орын күтті, 1 алды. Кім қателескенін тест емес, CIN-04 ережесі шешеді.",
+        "caption": "Үлгідегі оқу кинотеатры: тест 2 таңдалған орын күтті, 1 алды. Кім қателескенін тест емес, CIN-04 ережесі шешеді.",
+        "referenceCodes": [
+          "CIN",
+          "VS"
+        ]
+      }
+    ]
   }
 };

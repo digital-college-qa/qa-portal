@@ -675,6 +675,69 @@ def api_negative(c,price=False):
     c.note(c.tr('400 относится к неверному запросу; проверка состояния вернула 200.','400 — қате сұраудың коды; күйді тексеру 200 қайтарды.'))
 
 
+# Pair 14: a Playwright test on the student's PC; the failed run uses the cinema from the sample.
+def code_panel(c, x, y, w, title, rows):
+    """rows: (kind, text, color, bold) — kind 'code' (monospace) or 'text' (Arial, wraps)."""
+    slot = len(c.parts); c.box(x, y, w, 1)
+    c.box(x, y, w, 44, '#eae4f6', stroke='none', r=12)
+    c.text(x+16, y+29, title, 21, PURPLE, w-32, bold=True)
+    yy = y + 78
+    size = 16 if c.mobile else 18
+    for kind, value, color, bold in rows:
+        if kind == 'gap':
+            yy += 10; continue
+        if kind == 'code':
+            c.parts.append(f'<text x="{x+18}" y="{yy}" font-size="{size}" font-family="Consolas, Menlo, monospace" xml:space="preserve"'
+                           f'{" font-weight=\"700\"" if bold else ""} fill="{color}">{escape(value)}</text>')
+            yy += size + 12
+        else:
+            yy = c.text(x+18, yy, value, 21, color, w-36, bold=bold) + 34
+    h = yy - y - 8
+    c.parts[slot] = re.sub(r'height="[^"]+"', f'height="{h}"', c.parts[slot], count=1)
+    return y + h
+
+def run_passed(c):
+    def draw(x, y, w, terminal):
+        if terminal:
+            return code_panel(c, x, y, w, c.tr('Терминал VS Code', 'VS Code терминалы'), [
+                ('code', '> npx playwright test 00', INK, True),
+                ('code', 'Running 1 test using 1 worker', MUTED, False),
+                ('code', '✓ 00-proverka.spec.js', GREEN, False),
+                ('gap', '', '', False),
+                ('code', '1 passed (3.1s)', GREEN, True)])
+        return code_panel(c, x, y, w, 'tests/00-proverka.spec.js', [
+            ('code', 'await page.goto(', INK, False),
+            ('code', "  'menu.html?version=2.0');", INK, False),
+            ('text', c.tr('↑ действие: открыть меню', '↑ әрекет: мәзірді ашу'), PURPLE, True),
+            ('code', 'await expect(page.getByRole(', INK, False),
+            ('code', "  'heading', { name: 'Меню' }))", INK, False),
+            ('code', '  .toBeVisible();', INK, False),
+            ('text', c.tr('↑ проверка: заголовок «Меню» виден', '↑ тексеру: «Меню» тақырыбы көрінеді'), GREEN, True)])
+    c.panels([False, True], draw)
+    c.note(c.tr('Действие делает шаг, expect сверяет страницу с ожиданием. Совпало — passed, нет — failed.',
+                'Әрекет қадам жасайды, expect бетті күтілгенмен салыстырады. Сәйкес — passed, жоқ — failed.'))
+
+def run_failed(c):
+    def draw(x, y, w, terminal):
+        if terminal:
+            return code_panel(c, x, y, w, c.tr('Терминал VS Code', 'VS Code терминалы'), [
+                ('code', '✘ 1 failed', RED, True),
+                ('code', 'expect(seats).toHaveCount(2)', INK, False),
+                ('gap', '', '', False),
+                ('code', 'Expected: 2', GREEN, True),
+                ('code', 'Received: 1', RED, True)])
+        return code_panel(c, x, y, w, c.tr('Кинотеатр · правило CIN-04', 'Кинотеатр · CIN-04 ережесі'), [
+            ('text', c.tr('Можно выбрать от 1 до 6 мест. Выбранные места подсвечены.',
+                          '1-ден 6-ға дейін орын таңдауға болады. Таңдалған орындар белгіленеді.'), INK, False),
+            ('text', c.tr('Тест: нажал 2 места → ждёт 2 подсвеченных.',
+                          'Тест: 2 орынды басты → 2 белгіленген орын күтеді.'), PURPLE, True)])
+    c.panels([False, True], draw)
+    c.note(c.tr('Expected — что ждал тест. Received — что получил на самом деле.',
+                'Expected — тест не күтті. Received — шын мәнінде не алды.'))
+    c.note(c.tr('CIN-04 разрешает 2 места → ошибся сайт, а не тест.',
+                'CIN-04 2 орынға рұқсат береді → тест емес, сайт қателесті.'), GREEN)
+
+
 # Each caption anchors a picture to the actual lesson sentence or filled sample.
 SPECS = {
 1:[('cart-menu',cart_menu,('Проверка ссылки из пустой корзины','Бос себеттегі сілтемені тексеру'),('К образцу CRT-05: нажали «В меню» и записали, что открылось.','CRT-05 мысалы: «Мәзірге» басып, не ашылғанын жаздық.')),
@@ -704,7 +767,13 @@ SPECS = {
 11:[('api-methods',api_methods,('Метод говорит, что сделать','Әдіс не істеу керегін айтады'),('GET читает, POST добавляет, PATCH меняет часть, DELETE удаляет. На этой паре — все четыре: корзина, своя строка, новое количество, удаление.','GET оқиды, POST қосады, PATCH бөлігін өзгертеді, DELETE жояды. Осы сабақта — төртеуі де: себет, өз жолың, жаңа сан, жою.'))],
 12:[('api-ids',api_ids,('Номер напитка и id строки — разные','Сусын нөмірі мен жол id-сі — бөлек'),('productId 4 — напиток, id 4-S-0 — строка корзины. В Bruno id строки сохраняем из ответа POST в {{lineId}} и берём его в PATCH и DELETE.','productId 4 — сусын, id 4-S-0 — себет жолы. Bruno-да жол id-ін POST жауабынан {{lineId}} ішіне сақтап, PATCH пен DELETE-те қолданамыз.'))],
 13:[('api-negative-quantity',lambda c: api_negative(c),('Неверное количество: отказ и пустая корзина','Қате сан: бас тарту және бос себет'),('Проверяем два ответа: POST с quantity 0 → 400 INVALID_QUANTITY; затем GET /cart → 200 и пустой items. Это ожидаемое поведение.','Екі жауапты тексереміз: quantity 0 бар POST → 400 INVALID_QUANTITY; кейін GET /cart → 200 және бос items. Бұл — күтілетін әрекет.')),
-    ('api-negative-price',lambda c: api_negative(c,True),('Образец: неверная цена не сохранилась','Үлгі: қате баға сақталмады'),('PATCH с price 100001 → 400 INVALID_PRICE. Отдельный GET /products/4 → 200, цена осталась 1300, как в образце пары.','price 100001 бар PATCH → 400 INVALID_PRICE. Бөлек GET /products/4 → 200, баға сабақ үлгісіндегідей 1300 қалды.'))]
+    ('api-negative-price',lambda c: api_negative(c,True),('Образец: неверная цена не сохранилась','Үлгі: қате баға сақталмады'),('PATCH с price 100001 → 400 INVALID_PRICE. Отдельный GET /products/4 → 200, цена осталась 1300, как в образце пары.','price 100001 бар PATCH → 400 INVALID_PRICE. Бөлек GET /products/4 → 200, баға сабақ үлгісіндегідей 1300 қалды.'))],
+14:[('playwright-run', run_passed, ('Автотест: действие и проверка', 'Автотест: әрекет және тексеру'),
+     ('Проверочный тест проекта: page.goto открывает меню, expect проверяет заголовок. Совпало — в терминале 1 passed.',
+      'Жобаның тексеру тесті: page.goto мәзірді ашады, expect тақырыпты тексереді. Сәйкес келді — терминалда 1 passed.')),
+    ('playwright-failed', run_failed, ('Тест упал: что ждал и что получил', 'Тест құлады: не күтті және не алды'),
+     ('Учебный кинотеатр из образца: тест ждал 2 выбранных места, получил 1. Кто ошибся, решает правило CIN-04, а не сам тест.',
+      'Үлгідегі оқу кинотеатры: тест 2 таңдалған орын күтті, 1 алды. Кім қателескенін тест емес, CIN-04 ережесі шешеді.'))]
 }
 
 manifest={}
@@ -730,4 +799,4 @@ for n,stem,title,caption in [
         else:manifest[f'qa-{n}'][lang].append(slide)
 
 (ROOT/'js/learn/illustration-data.js').write_text('/* Original teaching images, CC0; devtools-* slides use Chrome DevTools icons, BSD-3-Clause (scripts/devtools-icons/LICENSE). Generated by scripts/build-lesson-illustrations.py. */\nwindow.LEARN_ILLUSTRATIONS = '+json.dumps(manifest,ensure_ascii=False,indent=2)+';\n',encoding='utf8')
-print(f'Built {sum(len(v["ru"]) for v in manifest.values())} bilingual slides for pairs 1–13; responsive originals are CC0.')
+print(f'Built {sum(len(v["ru"]) for v in manifest.values())} bilingual slides for pairs 1–14; responsive originals are CC0.')
