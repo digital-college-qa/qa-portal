@@ -16,7 +16,7 @@ $ProgressPreference = 'SilentlyContinue'
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
 $checkOnly = $env:QA_SETUP_CHECK -eq '1'
 $site = 'https://digital-college-qa.github.io/qa-portal'
-$docs = if ($env:QA_SETUP_DOCS) { $env:QA_SETUP_DOCS } else { [Environment]::GetFolderPath('MyDocuments') }  # QA_SETUP_DOCS — только для проверки установщика
+$docs = if ($env:QA_SETUP_DOCS) { $env:QA_SETUP_DOCS } else { [Environment]::GetFolderPath('MyDocuments') }  # QA_SETUP_DOCS — только для проверки установщика · QA_SETUP_NOCODE=1 — не открывать VS Code
 $project = Join-Path $docs 'qala-autotests'
 $temp = Join-Path $env:TEMP 'qala-setup'
 New-Item -ItemType Directory -Force -Path $temp | Out-Null
@@ -116,60 +116,92 @@ function Fix-ScriptPolicy {
   }
 }
 
+function Update-Tests {
+  # Папка проекта уже была (скачана раньше): добавляем новые файлы и обновляем тесты, которые студент не менял.
+  # Тест считается неизменённым, если он совпадает с новой версией без блока «Что делает тест — простыми словами».
+  $zip = Join-Path $temp 'qala-autotests-new.zip'
+  $kit = Join-Path $temp 'kit'
+  if (Test-Path $kit) { Remove-Item -Recurse -Force $kit }
+  Download "$site/files/qala-autotests.zip" $zip
+  Expand-Archive -Path $zip -DestinationPath $kit
+  $root = Join-Path $kit 'qala-autotests'
+  $utf8 = New-Object Text.UTF8Encoding($false)
+  $norm = { param($t) ($t -replace "`r`n", "`n").TrimEnd() }
+  $added = 0; $updated = 0
+  foreach ($file in Get-ChildItem -Path $root -Recurse -File) {
+    $rel = $file.FullName.Substring($root.Length + 1)
+    $target = Join-Path $project $rel
+    if (-not (Test-Path $target)) {
+      New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
+      Copy-Item $file.FullName $target; $added++; continue
+    }
+    if ($rel -notmatch '^tests\\v\d\d\.spec\.js$') { continue }
+    $new = [IO.File]::ReadAllText($file.FullName, $utf8)
+    $old = [IO.File]::ReadAllText($target, $utf8)
+    if ((& $norm $old) -eq (& $norm $new)) { continue }
+    $plain = [regex]::Replace(($new -replace "`r`n", "`n"), "(?s)\n//\n// Что делает тест — простыми словами:.*?\n// Тест құлайды[^\n]*\n\n", "`n")
+    if ((& $norm $old) -eq (& $norm $plain)) { Copy-Item $file.FullName $target -Force; $updated++ }
+  }
+  if ($added -or $updated) { Say "  Проект обновлён · Жоба жаңартылды: новых файлов $added, тестов $updated" Green }
+}
+function Open-Project {
+  $exe = Find-Code
+  if ($exe -and $env:QA_SETUP_NOCODE -ne '1') { Start-Process -FilePath $exe -ArgumentList "`"$project`"" }
+}
+
 # ---------- ход работы ----------
 Clear-Host
 Say 'qala coffe · установка программ для автотестов (пары 14–17)' Cyan
 Say 'qala coffe · автотесттерге арналған бағдарламаларды орнату (14–17-сабақтар)' Cyan
 Title 'Проверяю, что уже есть на компьютере · Компьютерде не бар екенін тексеремін'
+$hadProject = Test-Path (Join-Path $project 'package.json')
 $missing = Show-Status
-
-if (-not $missing.Count) {
-  Write-Host ''
-  Say 'Всё уже установлено. Можно открывать проект в VS Code.' Green
-  Say 'Бәрі орнатылған. Жобаны VS Code-та ашуға болады.' Green
-  if (-not $checkOnly) { Fix-ScriptPolicy }
-  return
-}
-Write-Host ''
-Say ('Не хватает · Жетіспейді: ' + ($missing -join ', ')) Yellow
-if ($checkOnly) { Say 'Режим проверки: ничего не устанавливаю.' Gray; return }
-if (-not $edge) {
-  Say 'Edge нет — его этот установщик не ставит. Скажи ментору. · Edge жоқ — ментордан көмек сұра.' Red
-}
-Say 'Через 5 секунд начну установку. Чтобы отменить — закрой это окно.' Yellow
-Say '5 секундтан кейін орнатуды бастаймын. Тоқтату үшін — бұл терезені жап.' Yellow
-Start-Sleep -Seconds 5
-
 $failed = @()
 function Step($name, [scriptblock]$job) {
   try { & $job } catch { $script:failed += $name; Say "  Не получилось · Болмады: $name — $($_.Exception.Message)" Red }
 }
-if (-not $nodeOk) { Step 'Node.js' { Install-Node }; $node = Find-Node }
-if (-not $code) { Step 'VS Code' { Install-Code } }
-if (-not $hasProject) { Step 'Проект qala-autotests' { Install-Project } }
+
+Write-Host ''
+if ($missing.Count) {
+  Say ('Не хватает · Жетіспейді: ' + ($missing -join ', ')) Yellow
+  if ($checkOnly) { Say 'Режим проверки: ничего не устанавливаю.' Gray; return }
+  if (-not $edge) { Say 'Edge нет — его этот установщик не ставит. Скажи ментору. · Edge жоқ — ментордан көмек сұра.' Red }
+  Say 'Через 5 секунд начну установку. Чтобы отменить — закрой это окно.' Yellow
+  Say '5 секундтан кейін орнатуды бастаймын. Тоқтату үшін — бұл терезені жап.' Yellow
+  Start-Sleep -Seconds 5
+  if (-not $nodeOk) { Step 'Node.js' { Install-Node }; $node = Find-Node }
+  if (-not $code) { Step 'VS Code' { Install-Code } }
+  if (-not $hasProject) { Step 'Проект qala-autotests' { Install-Project } }
+} else {
+  Say 'Всё уже установлено · Бәрі орнатылған.' Green
+  if ($checkOnly) { return }
+}
+if ($hadProject) { Step 'Обновление проекта' { Update-Tests } }
 if ((Test-Path (Join-Path $project 'package.json')) -and -not (Find-Playwright)) {
   if ($node) { Step 'Playwright' { Install-Playwright } } else { $failed += 'Playwright' }
 }
 Step 'Политика скриптов' { Fix-ScriptPolicy }
 
-Title 'Итог · Қорытынды'
-$missing = Show-Status
+if ($missing.Count) { Title 'Итог · Қорытынды'; $missing = Show-Status }
 if ($missing.Count -eq 0 -and $edge) {
   Title 'Пробный автотест: открываю магазин в Edge · Сынақ автотест: дүкенді Edge-те ашамын'
   $npx = Join-Path (Split-Path $node.Exe) 'npx.cmd'
   Push-Location $project
   try { & $npx playwright test 00 } finally { Pop-Location }
+  $ok = $LASTEXITCODE -eq 0
   Write-Host ''
-  if ($LASTEXITCODE -eq 0) {
-    Say 'Готово! Всё установлено и пробный тест прошёл (1 passed).' Green
-    Say 'Дайын! Бәрі орнатылды, сынақ тест өтті (1 passed).' Green
-    Say "Дальше: VS Code → File → Open Folder… → $project" Green
+  Say "Проект лежит здесь · Жоба осында: $project" Cyan
+  Say '  Проводник (Win+E) → Документы → qala-autotests · Өткізгіш (Win+E) → Документы (Құжаттар) → qala-autotests' Cyan
+  if ($ok) {
+    Say 'Готово! Всё установлено и пробный тест прошёл (1 passed). Открываю проект в VS Code.' Green
+    Say 'Дайын! Бәрі орнатылды, сынақ тест өтті (1 passed). Жобаны VS Code-та ашамын.' Green
+    Open-Project
   } else {
     Say 'Программы установлены, но пробный тест не прошёл. Проверь интернет и покажи это окно ментору.' Yellow
     Say 'Бағдарламалар орнатылды, бірақ сынақ тест өтпеді. Интернетті тексеріп, бұл терезені менторға көрсет.' Yellow
   }
 } else {
   Say ('Не установилось · Орнатылмады: ' + ((@($missing) + @($failed) | Where-Object { $_ } | Select-Object -Unique) -join ', ')) Red
-  Say 'Сделай скриншот этого окна (Win+Shift+S) и отправь ментору, остальное поставь по шагам задачи 1 пары 14.' Yellow
-  Say 'Осы терезенің скриншотын (Win+Shift+S) менторға жібер, қалғанын 14-сабақтың 1-тапсырмасы бойынша орнат.' Yellow
+  Say 'Сделай скриншот этого окна (Win+Shift+S) и покажи ментору.' Yellow
+  Say 'Осы терезенің скриншотын (Win+Shift+S) жасап, менторға көрсет.' Yellow
 }

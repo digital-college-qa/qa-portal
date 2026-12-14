@@ -33,16 +33,20 @@ test('a two-level pair has 4 equal-level task variants and templates for both le
   const two=Object.entries(pairs).filter(([,pair])=>pair.format==='two-level');
   assert.equal(two.length,26);
   const words=list=>list.join(' ').split(/\s+/).length;
+  // Пара 14 — первая с кодом: по просьбе ментора (14.12.2026) в «Объяснении» разобрано, что такое JS и что за что
+  // отвечает в файле теста (таблица), поэтому ей дано больше места. Остальные пары — в обычных рамках.
+  const roomy={'qa-14':{learn:6,simple:600,full:330}};
   for(const [id,pair] of two){
+    const lim=roomy[id]||{learn:4,simple:250,full:270};
     assert.ok(pair.summary.length===2&&pair.sourcePairs.length,id);
     for(const lang of ['ru','kz']){
       const x=pair[lang],list=x.options||x.steps||[];
       assert.ok(x.intro.trim()&&x.topic.trim()&&x.task.trim(),id);assert.ok(!('teacher' in x),id);assert.equal(x.practiceKind,'written',id);
-      assert.ok(x.learn.length>=1&&x.learn.length<=4&&list.length>=2,id);
-      assert.ok(words([...x.learn,x.task,...list])<=250,`${id} ${lang}: простой уровень короткий`);
+      assert.ok(x.learn.length>=1&&x.learn.length<=lim.learn&&list.length>=2,id);
+      assert.ok(words([...x.learn,x.task,...list])<=lim.simple,`${id} ${lang}: простой уровень короткий`);
       assert.ok(x.terms.length>=3&&x.terms.every(t=>t.length===3&&t.every(v=>v.trim())),id);
       assert.equal(x.why.length,4,id+': четыре пункта «почему»');
-      assert.ok(words([...x.terms.flat(),...x.why])<=270,`${id} ${lang}: продвинутый уровень добавляет немного`);
+      assert.ok(words([...x.terms.flat(),...x.why])<=lim.full,`${id} ${lang}: продвинутый уровень добавляет немного`);
       for(const w of x.why){const m=w.match(/\(kb\.html#([^)]+)\)/);assert.ok(m&&ids.has(m[1]),`${id} ${lang}: ссылка на базу знаний в «почему»`);}
       assert.ok(x.sample.note.trim()&&x.sample.text.trim(),id);
       assert.ok(Array.isArray(x.variants)&&x.variants.length===(x.case?20:4),`${id} ${lang}: 4 варианта (новый формат — 20, по одному на студента)`);
@@ -58,7 +62,7 @@ test('a two-level pair has 4 equal-level task variants and templates for both le
         const vList=v.options||v.steps||[];
         assert.ok(v.title&&v.title.trim()&&v.task&&v.task.trim()&&v.template&&v.template.trim(),`${id} ${lang} variant ${idx+1}`);
         assert.ok(vList.length>=2,`${id} ${lang} variant ${idx+1}: шаги или опции`);
-        assert.ok(words([...x.learn,v.task,...vList])<=250,`${id} ${lang} variant ${idx+1}: короткий объём`);
+        assert.ok(words([...x.learn,v.task,...vList])<=lim.simple,`${id} ${lang} variant ${idx+1}: короткий объём`);
         assert.match(v.template,/\([^()\n]+\)/,`${id} ${lang} variant ${idx+1}: места для ответа`);
         assert.equal(v.template.split('\n').length,pair.ru.variants[idx].template.split('\n').length,`${id} variant ${idx+1}: шаблоны RU и KZ`);
       });
