@@ -18,8 +18,10 @@
   rawWrite('qc_version', current);
   const scoped = key => key.startsWith('qc_') && !['qc_lang', 'qc_version'].includes(key);
   const keyFor = key => scoped(key) ? 'qc_v' + current + '_' + key.slice(3) : key;
-  const read = (key, fallback) => key === 'qc_version' ? current : rawRead(keyFor(key), fallback);
-  const write = (key, value) => rawWrite(keyFor(key), value);
+  // Режим API магазина (js/shop-api.js): корзина, заказы и изменения товаров берутся с учебного сервера студента.
+  const apiStore = key => { const s = root.__qaApiStore; return s && s.has(key) ? s : null; };
+  const read = (key, fallback) => { if (key === 'qc_version') return current; const s = apiStore(key); return s ? s.read(key, fallback) : rawRead(keyFor(key), fallback); };
+  const write = (key, value) => { const s = apiStore(key); if (s) s.write(key, value); else rawWrite(keyFor(key), value); };
   function select(version) { if (!releases[version]) throw Error('Unknown release'); rawWrite('qc_version', version); }
   root.QAVersions = Object.freeze({ releases, current, profile: releases[current], read, write, keyFor, select });
 })(typeof window === 'undefined' ? globalThis : window);

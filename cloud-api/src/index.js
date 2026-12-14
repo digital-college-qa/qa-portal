@@ -8,17 +8,18 @@ import seed from './seed.json';
 import { PAIR10 } from './lesson-bugs.js';
 import { handleLesson } from './lessons.js';
 import { handleAccount, checkKey } from './accounts.js';
+import { handleSite } from './site.js';
 export { Account } from './accounts.js';
 
 const VERSIONS = new Set(['1.5', '2.0']);
 const STUDENT = /^v(?:[1-9]|1\d|20)-[a-z0-9]{2,24}$/;
-const KEYS = ['qc_cart', 'qc_product_overrides', 'qc_orders', 'qc_tokens', 'qc_first_qty'];
+const KEYS = ['qc_cart', 'qc_product_overrides', 'qc_orders', 'qc_tokens', 'qc_first_qty', 'qc_texts', 'qc_images'];
 const PAIRS = new Set(['p11', 'p12', 'p13']);
 const MAX_BODY = 10000;
 const CORS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Api-Key, X-Admin-Key',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Api-Key, X-Admin-Key, X-Client-Id',
   'Access-Control-Max-Age': '86400',
   'Access-Control-Expose-Headers': 'X-Request-Id',
 };
@@ -31,6 +32,7 @@ const ENDPOINTS = [
   'GET /products?q=&category=', 'GET /products/{id}?lang=ru|kz', 'PATCH /products/{id}',
   'GET /cart', 'DELETE /cart', 'POST /cart/items', 'PATCH /cart/items/{lineId}', 'DELETE /cart/items/{lineId}',
   'GET /orders', 'POST /session/reset',
+  'GET /site — your shop: products, texts, images (needs X-Api-Key)',
 ];
 const PROFILE = 'Every request needs header X-Api-Key: <your key>. Get the key on https://digital-college-qa.github.io/qa-portal/api-state.html';
 const ACCOUNT = ['POST /account/register {name, variant, password, group}', 'POST /account/login {name, password}', 'GET /account/me (X-Api-Key)'];
@@ -60,6 +62,7 @@ export default {
       return fail(400, 'INVALID_STUDENT', 'After the version write v<variant 1-20>-<name in small latin letters>, e.g. /1.5/v7-aruzhan/products/3');
     }
     if (rest[0] === 'live' && rest.length === 1) return live(req, env, url, student, pair, version);
+    if (rest[0] === 'site' && !req.headers.get('X-Api-Key')) return fail(401, 'API_KEY_REQUIRED', PROFILE);
     const denied = await checkOwner(req, env, student);
     if (denied) return denied;
     if (!rest.length) return json(200, { ...(pair ? { pair } : {}), version, student, endpoints: pair >= 12 ? [...ENDPOINTS, ...AUTH] : ENDPOINTS });
@@ -70,6 +73,7 @@ export default {
       method: req.method,
       headers: {
         'X-QA-Version': version, 'X-QA-Student': student, 'X-QA-Pair': String(pair), 'Content-Type': 'application/json',
+        ...(req.headers.get('X-Client-Id') ? { 'X-Client-Id': req.headers.get('X-Client-Id').slice(0, 40) } : {}),
         ...(req.headers.get('Authorization') ? { Authorization: req.headers.get('Authorization') } : {}),
       },
       body: ['GET', 'HEAD'].includes(req.method) ? undefined : await req.text(),
@@ -122,7 +126,7 @@ async function withBug(bug, res, rest, url, stub) {
 }
 
 // Хранилище одного студента: корзина, изменённые цены, заказы.
-const WATCHED = new Set(['qc_cart', 'qc_product_overrides', 'qc_orders']);
+const WATCHED = new Set(['qc_cart', 'qc_product_overrides', 'qc_orders', 'qc_texts', 'qc_images']);
 export class Student {
   constructor(state) {
     this.state = state;
@@ -154,7 +158,16 @@ export class Student {
     });
     const requestId = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
     let result;
-    if (pair) {
+    const parts = url.pathname.split('/').filter(Boolean);
+    if (parts[0] === 'site') {
+      let parsed = {};
+      try { parsed = body ? JSON.parse(body) : {}; } catch { parsed = null; }
+      result = handleSite({
+        method: req.method, parts, json: parsed,
+        read: (k, fallback) => (k in data ? JSON.parse(JSON.stringify(data[k])) : fallback),
+        write: (k, v) => { data[k] = v; dirty.add(k); },
+      });
+    } else if (pair) {
       let parsed = {};
       try { parsed = body ? JSON.parse(body) : {}; } catch { parsed = null; }
       result = handleLesson({
@@ -169,7 +182,7 @@ export class Student {
     if (dirty.size) {
       await this.storage.put(Object.fromEntries([...dirty].map(k => [k, data[k]])));
       const keys = [...dirty].filter(k => WATCHED.has(k));
-      if (keys.length) this.notify({ type: 'changed', keys, method: req.method, path: url.pathname, status: result.status });
+      if (keys.length) this.notify({ type: 'changed', keys, method: req.method, path: url.pathname, status: result.status, client: req.headers.get('X-Client-Id') || '' });
     }
     return json(result.status, result.status === 204 ? null : result.body, { 'X-Request-Id': requestId });
   }

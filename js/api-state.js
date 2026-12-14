@@ -16,6 +16,7 @@
   const tr = (ru, k) => (kz ? k : ru);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pair = [10, 11, 12, 13].includes(Number(q.get("pair"))) ? Number(q.get("pair")) : 11;
+  const shopUrl = () => `home.html?version=1.5&api=${pair}${local ? "&apihost=" + encodeURIComponent(local) : ""}`;
   const urlV = Math.min(20, Math.max(1, parseInt(q.get("v"), 10) || 1));
   const hasCart = pair >= 11, showLimit = pair === 11 || pair === 12, canClear = showLimit, showPrices = pair === 10 || pair === 12;
   const okProfile = p => p && /^[a-z0-9]{2,24}$/.test(p.name) && p.variant >= 1 && p.variant <= 20 && /^qk-/.test(p.key);
@@ -97,6 +98,7 @@
           save(PROFILE_KEY, profile);
           save(OLD_NAME_KEY, profile.name);
           save(LAST_KEY, profile.name);
+          if (q.get("back") === "shop") { location.href = shopUrl(); return; }
           renderProfile(r.status === 201);
         } else status("bad", errText(r.body && r.body.error && r.body.error.code, r.status));
       } catch (_) {
@@ -118,6 +120,8 @@
         <p class="as-key-label">${tr("Твой ключ — пропуск к твоим данным на сервере. В Bruno его вставляют в заголовок", "Сенің кілтің — сервердегі деректеріңе рұқсат. Bruno-да оны тақырыпқа қояды:")} <code>X-Api-Key</code>${tr(". Никому не отправляй.", ". Ешкімге жіберме.")}</p>
         <div class="as-key"><code id="as-key">${esc(profile.key)}</code><button class="btn" type="button" id="as-copy">${tr("Копировать", "Көшіру")}</button></div>
       </div>
+      <div class="as-shop"><a class="btn" href="${shopUrl()}">${tr("Открыть мой магазин qala coffe", "Менің qala coffe дүкенімді ашу")}</a>
+        <p class="as-hint">${tr("Магазин с твоими данными с сервера: всё, что ты меняешь через API, — цены, названия, фото, слова на страницах, корзина — сразу видно там.", "Сервердегі деректеріңмен дүкен: API арқылы өзгерткеннің бәрі — бағалар, атаулар, суреттер, беттердегі сөздер, себет — онда бірден көрінеді.")}</p></div>
       ${other ? `<p class="as-note as-warn">${tr(`Ссылка открыта для варианта ${urlV}, а в твоём профиле вариант ${profile.variant}. Показаны данные твоего профиля. Если вариант в профиле неверный — напиши ментору.`, `Сілтеме ${urlV}-нұсқаға ашылды, ал профиліңде ${profile.variant}-нұсқа. Профиліңнің деректері көрсетілген. Профильдегі нұсқа қате болса — менторға жаз.`)}</p>` : ""}
       <h2 class="as-pair">${tr(`Пара ${pair} · что лежит на сервере`, `${pair}-сабақ · серверде не жатыр`)}</h2>
       <p class="as-live" id="as-live"></p>

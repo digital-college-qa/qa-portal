@@ -31,6 +31,8 @@
 .as-products span { color: var(--theme-muted, #5d5b70); font-size: .92em; }
 .as-out { opacity: .6; }
 .as-updated { color: var(--theme-muted, #5d5b70); font-size: .88em; margin-top: 18px; }
+.as-shop { margin: 18px 0 4px; padding: 14px 16px; border: 1px solid var(--theme-good, #24623e); border-radius: 14px; background: var(--theme-goodbg, #e6f4ec); }
+.as-shop .btn { display: inline-block; }
 .as-tabs { display: flex; gap: 6px; margin: 0 0 12px; }
 .as-tab { font: inherit; padding: 8px 16px; border: 1px solid var(--theme-line, #e5e0ee); border-radius: 999px; background: var(--theme-surface, #fff); color: inherit; cursor: pointer; }
 .as-tab.on { background: var(--theme-accent, #6d4fc2); border-color: var(--theme-accent, #6d4fc2); color: var(--theme-on-accent, #fff); font-weight: 650; }
