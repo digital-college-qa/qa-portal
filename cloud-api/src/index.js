@@ -7,6 +7,8 @@ import QAStore from '../../js/labs/store.js';
 import seed from './seed.json';
 import { PAIR10 } from './lesson-bugs.js';
 import { handleLesson } from './lessons.js';
+import { handleAccount, checkKey } from './accounts.js';
+export { Account } from './accounts.js';
 
 const VERSIONS = new Set(['1.5', '2.0']);
 const STUDENT = /^v(?:[1-9]|1\d|20)-[a-z0-9]{2,24}$/;
@@ -16,7 +18,8 @@ const MAX_BODY = 10000;
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Api-Key, X-Admin-Key',
+  'Access-Control-Max-Age': '86400',
   'Access-Control-Expose-Headers': 'X-Request-Id',
 };
 const json = (status, body, headers = {}) => new Response(body == null ? null : JSON.stringify(body, null, 2), {
@@ -29,6 +32,8 @@ const ENDPOINTS = [
   'GET /cart', 'DELETE /cart', 'POST /cart/items', 'PATCH /cart/items/{lineId}', 'DELETE /cart/items/{lineId}',
   'GET /orders', 'POST /session/reset',
 ];
+const PROFILE = 'Every request needs header X-Api-Key: <your key>. Get the key on https://digital-college-qa.github.io/qa-portal/api-state.html';
+const ACCOUNT = ['POST /account/register {name, variant, password, group}', 'POST /account/login {name, password}', 'GET /account/me (X-Api-Key)'];
 const AUTH = ['POST /auth/login', 'PATCH /products/{id} — only with Authorization: Bearer <token> of an administrator'];
 
 export default {
@@ -37,6 +42,7 @@ export default {
     const url = new URL(req.url);
     const segments = url.pathname.split('/').filter(Boolean);
     const pair = PAIRS.has(segments[0]) ? Number(segments.shift().slice(1)) : 0;
+    if (!pair && segments[0] === 'account') return handleAccount(req, env, segments[1], { json, fail });
     const [version, student, ...rest] = segments;
     if (!version) {
       return json(200, {
@@ -45,12 +51,16 @@ export default {
         rule: 'Path: /<version 1.5 or 2.0>/v<your variant 1-20>-<your name in latin letters>/<endpoint>',
         lessons: 'Pairs 11-13 start the path with the pair: /p11/1.5/v7-aruzhan/cart',
         endpoints: ENDPOINTS,
+        key: PROFILE,
+        account: ACCOUNT,
       });
     }
     if (!VERSIONS.has(version)) return fail(404, 'UNKNOWN_VERSION', 'Use /1.5/ or /2.0/ at the start of the path');
     if (!student || !STUDENT.test(student)) {
       return fail(400, 'INVALID_STUDENT', 'After the version write v<variant 1-20>-<name in small latin letters>, e.g. /1.5/v7-aruzhan/products/3');
     }
+    const denied = await checkOwner(req, env, student);
+    if (denied) return denied;
     if (!rest.length) return json(200, { ...(pair ? { pair } : {}), version, student, endpoints: pair >= 12 ? [...ENDPOINTS, ...AUTH] : ENDPOINTS });
     const size = Number(req.headers.get('Content-Length') || 0);
     if (size > MAX_BODY) return fail(413, 'BODY_TOO_LARGE', 'Body must be smaller than 10 KB');
@@ -68,6 +78,18 @@ export default {
     return bug ? withBug(bug, res, rest, url, stub) : res;
   },
 };
+
+// Личный ключ: X-Api-Key открывает только данные своего профиля (v<вариант>-<имя>).
+// Пока REQUIRE_KEY не '1', запрос без ключа проходит, как раньше (переходный режим); неверный или чужой ключ — нет.
+async function checkOwner(req, env, student) {
+  const key = req.headers.get('X-Api-Key');
+  if (!key) return env.REQUIRE_KEY === '1' ? fail(401, 'API_KEY_REQUIRED', PROFILE) : null;
+  const owner = await checkKey(env, key);
+  if (!owner) return fail(401, 'API_KEY_INVALID', 'The key is wrong. Copy it again from your profile page');
+  const mine = `v${owner.variant}-${owner.name}`;
+  if (mine !== student) return fail(403, 'NOT_YOUR_DATA', `Your key opens only your own data: /…/${mine}/`);
+  return null;
+}
 
 // Нарушение варианта (пара 10) накладывается на уже готовый ответ хранилища.
 async function withBug(bug, res, rest, url, stub) {

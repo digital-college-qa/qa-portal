@@ -4,8 +4,11 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  // REQUIRE_KEY "1" — без X-Api-Key данные не открываются (включить вместе с новыми парами 10–13).
+  // Секреты (wrangler secret put): KEY_SECRET, GROUP_CODES, ADMIN_KEY; локально — файл .dev.vars (не в git).
+  "vars": { "REQUIRE_KEY": "0" },
   "durable_objects": {
-    "bindings": [{ "name": "STUDENT", "class_name": "Student" }]
+    "bindings": [{ "name": "STUDENT", "class_name": "Student" }, { "name": "ACCOUNT", "class_name": "Account" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Student"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Student"] }, { "tag": "v2", "new_sqlite_classes": ["Account"] }]
 }

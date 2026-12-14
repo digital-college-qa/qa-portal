@@ -8,3 +8,4 @@ cloud-api/src/seed.json
 cloud-api/.wrangler/
 cloud-api/src/lesson-bugs.js
 cloud-api/src/lessons.js
+cloud-api/.dev.vars
