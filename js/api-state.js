@@ -1,15 +1,15 @@
-/* «Мои данные в API» (пары 10–13): профиль студента и что лежит у него на учебном сервере — корзина и цены, как в магазине.
-   Адрес: api-state.html?pair=11&v=20. Хранилище одно на все пары: пара меняет только адрес запросов (баги урока) и подсказки. Вход: имя + пароль (регистрация по коду группы) → личный ключ X-Api-Key, его студент
-   копирует в Bruno. Данные читаются при открытии, дальше страница держит WebSocket к своему хранилищу (/live?key=…) и
-   перечитывает данные, только когда сервер сообщил об изменении — без опроса, чтобы не тратить дневной лимит Cloudflare.
-   В парах 11–12 есть кнопка очистки корзины (DELETE /cart). Значения сервера показываются как есть — страница ничего не
-   пересчитывает, чтобы не раскрывать баги вариантов. Предел строки (10) виден только в парах 11–12. */
+/* «Мои данные в API» (пары 10–13): профиль студента, ключ X-Api-Key и конструктор запросов (api-builder.js).
+   Адрес: api-state.html?pair=11&v=20. Хранилище одно на все пары: пара меняет только адрес запросов (баги урока) и подсказки.
+   Вход: имя + пароль (регистрация по коду группы) → личный ключ, его студент копирует в Bruno. Изменения (корзина, цены,
+   надписи, фото) студент смотрит в своём магазине qala coffe — блока корзины здесь нет (решение ментора 14.12.2026).
+   В парах 10 и 12 ниже — каталог с ценами (GET /products): читается при открытии, дальше WebSocket (/live?key=…) без опроса.
+   Значения сервера показываются как есть — страница ничего не пересчитывает, чтобы не раскрывать баги вариантов. */
 (function () {
   "use strict";
   const q = new URLSearchParams(location.search);
   const local = /^http:\/\/127\.0\.0\.1:\d+$/.test(q.get("api") || "") ? q.get("api") : ""; // проверка на своём ПК
   const HOST = local || "https://qala-api.lilguntrap.workers.dev";
-  const PROFILE_KEY = "qc_api_profile", OLD_NAME_KEY = "qc_api_name", LAST_KEY = "qc_api_last", LIMIT = 10, PING = 45000;
+  const PROFILE_KEY = "qc_api_profile", OLD_NAME_KEY = "qc_api_name", LAST_KEY = "qc_api_last", PING = 45000;
   const raw = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch (_) { return f; } };
   const save = (k, x) => { try { x == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(x)); } catch (_) { /* storage unavailable */ } };
   const kz = raw("qc_lang", "ru") === "kz";
@@ -20,10 +20,10 @@
   const pair = isPair(q.get("pair")) ? Number(q.get("pair")) : isPair(raw("qc_api_pair", 0)) ? Number(raw("qc_api_pair", 0)) : 11;
   const shopUrl = () => `home.html?version=1.5&api=${pair}${local ? "&apihost=" + encodeURIComponent(local) : ""}`;
   const urlV = Math.min(20, Math.max(1, parseInt(q.get("v"), 10) || 1));
-  const hasCart = true, showLimit = pair === 11 || pair === 12, canClear = showLimit, showPrices = pair === 10 || pair === 12;
+  const showPrices = pair === 10 || pair === 12; // каталог с ценами — пары 10 и 12; корзину студент смотрит в магазине
   const okProfile = p => p && /^[a-z0-9]{2,24}$/.test(p.name) && p.variant >= 1 && p.variant <= 20 && /^qk-/.test(p.key);
   let profile = okProfile(raw(PROFILE_KEY, null)) ? raw(PROFILE_KEY, null) : null;
-  let products = null, lastQty = null, busy = false, again = false, ws = null, pingTimer = 0, retries = 0;
+  let products = null, busy = false, again = false, ws = null, pingTimer = 0, retries = 0;
   const base = () => `${HOST}${pair === 10 ? "" : "/p" + pair}/1.5/v${profile.variant}-${profile.name}`;
   const money = x => (typeof x === "number" ? x.toLocaleString("ru-RU").replace(/ /g, " ") + " ₸" : `${esc(JSON.stringify(x))}`);
   const nameOf = n => (n && typeof n === "object" ? n[kz ? "kz" : "ru"] || n.ru : n);
@@ -112,7 +112,7 @@
 
   /* ---------- профиль и данные ---------- */
   function renderProfile(fresh) {
-    const other = urlV !== profile.variant;
+    const other = q.has("v") && urlV !== profile.variant; // только если ссылка пары явно назвала другой вариант
     app.innerHTML = `
     <section class="as-wrap">
       <h1>${tr("Мои данные в API", "API-дағы деректерім")}</h1>
@@ -126,12 +126,10 @@
       <div class="as-shop"><a class="btn" href="${shopUrl()}">${tr("Открыть мой магазин qala coffe", "Менің qala coffe дүкенімді ашу")}</a>
         <p class="as-hint">${tr("Магазин с твоими данными с сервера: всё, что ты меняешь через API, — цены, названия, фото, слова на страницах, корзина — сразу видно там. Пока ты вошёл в профиль, этот же магазин открывается и по кнопке «qala coffe» вверху (версия 1.5). Корзина и данные одни на все пары 10–13: на любой паре это тот же магазин.", "Сервердегі деректеріңмен дүкен: API арқылы өзгерткеннің бәрі — бағалар, атаулар, суреттер, беттердегі сөздер, себет — онда бірден көрінеді. Профиліңе кіріп тұрғанда, осы дүкен жоғарыдағы «qala coffe» батырмасынан да ашылады (1.5 нұсқасы). Себет пен деректер 10–13-сабақтың бәріне ортақ: кез келген сабақта дүкен сол біреу.")}</p></div>
       ${other ? `<p class="as-note as-warn">${tr(`Ссылка открыта для варианта ${urlV}, а в твоём профиле вариант ${profile.variant}. Показаны данные твоего профиля. Если вариант в профиле неверный — напиши ментору.`, `Сілтеме ${urlV}-нұсқаға ашылды, ал профиліңде ${profile.variant}-нұсқа. Профиліңнің деректері көрсетілген. Профильдегі нұсқа қате болса — менторға жаз.`)}</p>` : ""}
-      <h2 class="as-pair">${tr("Что лежит на сервере", "Серверде не жатыр")}</h2>
-      <p class="as-live" id="as-live"></p>
       <p class="as-addr">${tr(`Адрес запросов на паре ${pair}`, `${pair}-сабақтағы сұраныстар мекенжайы`)}: <code>${esc(base())}</code></p>
       <p class="as-hint"><a href="#as-builder">${tr("Конструктор запросов ↓", "Сұраныс құрастырғышы ↓")}</a> — ${tr("собери запрос из готовых слов: от корзины до надписей и фото в магазине.", "сұранысты дайын сөздерден құрастыр: себеттен дүкендегі жазулар мен суреттерге дейін.")}</p>
+      ${showPrices ? `<h2 class="as-pair">${tr("Напитки на сервере", "Сервердегі сусындар")}</h2><p class="as-live" id="as-live"></p>` : ""}
       <div id="as-status" aria-live="polite"></div>
-      <div id="as-cart"></div>
       <div id="as-products"></div>
       <p class="as-updated" id="as-updated"></p>
       <section class="ab" id="as-builder"></section>
@@ -146,9 +144,8 @@
       setTimeout(() => { b.textContent = tr("Копировать", "Көшіру"); }, 1800);
     };
     if (window.QAApiBuilder) window.QAApiBuilder.mount($("as-builder"), { host: HOST, student: `v${profile.variant}-${profile.name}`, key: profile.key, kz });
-    products = null; lastQty = null;
-    refresh();
-    connect();
+    products = null;
+    if (showPrices) { refresh(); connect(); }
   }
 
   function status(kind, html) { const el = $("as-status"); if (el) el.innerHTML = html ? `<div class="as-note as-${kind}">${html}</div>` : ""; }
@@ -168,48 +165,12 @@
     return errText(code, r.status);
   }
 
-  function cartHtml(cart) {
-    const items = Array.isArray(cart && cart.items) ? cart.items : [];
-    const head = `<h2>${tr("Корзина на сервере", "Сервердегі себет")}</h2>`;
-    if (!items.length) { lastQty = {}; return `${head}<p class="as-empty">${tr("Корзина пуста.", "Себет бос.")}</p>${clearHtml(false)}`; }
-    const now = {};
-    const rows = items.map(i => {
-      const id = String(i.id ?? ""), qty = i.quantity;
-      now[id] = qty;
-      const changed = lastQty !== null && (id in lastQty ? lastQty[id] !== qty : true);
-      const p = products && products.find(x => x.id === i.productId);
-      const title = nameOf(i.name);
-      let limit = "";
-      if (showLimit && typeof qty === "number" && qty >= LIMIT) limit = qty > LIMIT
-        ? `<p class="as-limit as-bad">${tr(`${qty} шт. — больше предела строки (${LIMIT}). Новые POST этого напитка с этим размером получат ошибку 400. Очисти корзину кнопкой ниже и начни задачу заново.`, `${qty} дана — жол шегінен (${LIMIT}) көп. Осы көлемдегі осы сусынға жаңа POST 400 қатесін алады. Төмендегі батырмамен себетті тазалап, тапсырманы қайта баста.`)}</p>`
-        : `<p class="as-limit as-warn">${tr(`Строка заполнена: ${LIMIT} из ${LIMIT}. Добавить ещё этот напиток с этим размером нельзя — POST получит ошибку 400.`, `Жол толды: ${LIMIT}/${LIMIT}. Осы көлемдегі осы сусынды тағы қосуға болмайды — POST 400 қатесін алады.`)}</p>`;
-      return `<li class="as-line${changed ? " as-changed" : ""}${limit ? " as-full" : ""}">
-        ${p && p.img ? `<img src="${esc(p.img)}" alt="">` : `<span class="as-noimg">☕</span>`}
-        <div class="as-line-main">
-          <strong>${title ? esc(title) : tr("— нет названия", "— атауы жоқ")}</strong>
-          <span>${tr("размер", "көлемі")} ${esc(i.size)}${i.syrup ? tr(" · с сиропом", " · шәрбатпен") : ""} · ${money(i.unitPrice)} ${tr("за шт.", "бір данасы")}</span>
-          <span class="as-id">${tr("id строки", "жол id-і")}: <code>${esc(id)}</code></span>
-          ${limit}
-        </div>
-        <b class="as-qty">× ${esc(qty)}</b>
-      </li>`;
-    }).join("");
-    lastQty = now;
-    return `${head}<ul class="as-lines">${rows}</ul>
-      <p class="as-total">${tr("Всего штук", "Барлығы")}: <b>${esc(JSON.stringify(cart.quantity))}</b> · ${tr("Сумма", "Сомасы")}: <b>${money(cart.subtotal)}</b></p>${clearHtml(true)}`;
-  }
-
-  function clearHtml(any) {
-    if (!canClear || !any) return "";
-    return `<p class="as-clear"><button class="btn btn-ghost" type="button" id="as-clear">${tr("Очистить корзину", "Себетті тазалау")}</button> <span class="as-hint">${tr("Удалит все строки на сервере (DELETE /cart), чтобы начать задачу заново.", "Сервердегі барлық жолды өшіреді (DELETE /cart), тапсырманы қайта бастау үшін.")}</span></p>`;
-  }
-
   function productsHtml(list) {
     if (!showPrices || !Array.isArray(list)) return "";
     const note = pair === 12
       ? tr("Цены напитков на сервере. Когда администратор меняет цену запросом PATCH, новая цена появится здесь.", "Сервердегі сусын бағалары. Әкімші PATCH сұранысымен бағаны өзгерткенде, жаңа баға осында шығады.")
       : tr("Каталог на сервере — те же данные, что приходят в Bruno на GET /products.", "Сервердегі каталог — Bruno-ға GET /products сұранысында келетін деректер.");
-    return `<h2>${tr("Напитки на сервере", "Сервердегі сусындар")}</h2><p class="as-hint">${note}</p>
+    return `<p class="as-hint">${note}</p>
       <ul class="as-products">${list.map(p => `<li${p.inStock === false ? ' class="as-out"' : ""}>
         ${p.img ? `<img src="${esc(p.img)}" alt="">` : ""}<strong>${esc(nameOf(p.name))}</strong>
         <span>id ${esc(p.id)} · ${money(p.price)}${p.inStock === false ? tr(" · нет в наличии", " · қолда жоқ") : ""}</span></li>`).join("")}</ul>`;
@@ -222,15 +183,8 @@
     try {
       if (!products || showPrices) {
         const r = await get("/products");
-        if (r.status !== 200) { status("bad", explain(r)); $("as-cart").innerHTML = ""; $("as-products").innerHTML = ""; return; }
+        if (r.status !== 200) { status("bad", explain(r)); $("as-products").innerHTML = ""; return; }
         products = Array.isArray(r.body && r.body.items) ? r.body.items : [];
-      }
-      if (hasCart) {
-        const r = await get("/cart");
-        if (r.status !== 200) { status("bad", explain(r)); return; }
-        $("as-cart").innerHTML = cartHtml(r.body);
-        const btn = $("as-clear");
-        if (btn) btn.onclick = clearCart;
       }
       $("as-products").innerHTML = productsHtml(products);
       status("", "");
@@ -241,14 +195,6 @@
       busy = false;
       if (again) { again = false; refresh(); }
     }
-  }
-
-  async function clearCart(e) {
-    const btn = e.currentTarget;
-    if (!btn.dataset.sure) { btn.dataset.sure = "1"; btn.textContent = tr("Точно очистить? Нажми ещё раз", "Шынымен тазалау ма? Тағы бас"); return; }
-    btn.disabled = true;
-    try { await call("DELETE", base() + "/cart", null, { "X-Api-Key": profile.key }); } catch (_) { /* refresh shows the error */ }
-    if (!ws || ws.readyState !== 1) refresh(); // при живом соединении сервер сам сообщит об изменении
   }
 
   /* ---------- живое обновление (WebSocket) ---------- */
