@@ -1,70 +1,172 @@
-/* «Мои данные в API» (пары 10–13): что лежит на учебном сервере у студента — корзина и цены, как в магазине.
-   Адрес: api-state.html?pair=11&v=20. Страница читает (GET) один раз при открытии — обновить: F5 (сервер не опрашивается, чтобы не тратить дневной лимит Cloudflare); в парах 11–12 есть кнопка
-   очистки корзины (DELETE /cart). Показываются значения сервера как есть — страница ничего не пересчитывает,
-   чтобы не раскрывать баги вариантов. Предел строки (10) виден только в парах 11–12: в паре 13 его спрашивают у ментора. */
+/* «Мои данные в API» (пары 10–13): профиль студента и что лежит у него на учебном сервере — корзина и цены, как в магазине.
+   Адрес: api-state.html?pair=11&v=20. Вход: имя + пароль (регистрация по коду группы) → личный ключ X-Api-Key, его студент
+   копирует в Bruno. Данные читаются при открытии, дальше страница держит WebSocket к своему хранилищу (/live?key=…) и
+   перечитывает данные, только когда сервер сообщил об изменении — без опроса, чтобы не тратить дневной лимит Cloudflare.
+   В парах 11–12 есть кнопка очистки корзины (DELETE /cart). Значения сервера показываются как есть — страница ничего не
+   пересчитывает, чтобы не раскрывать баги вариантов. Предел строки (10) виден только в парах 11–12. */
 (function () {
   "use strict";
-  const HOST = "https://qala-api.lilguntrap.workers.dev";
-  const NAME_KEY = "qc_api_name", LIMIT = 10;
+  const q = new URLSearchParams(location.search);
+  const local = /^http:\/\/127\.0\.0\.1:\d+$/.test(q.get("api") || "") ? q.get("api") : ""; // проверка на своём ПК
+  const HOST = local || "https://qala-api.lilguntrap.workers.dev";
+  const PROFILE_KEY = "qc_api_profile", OLD_NAME_KEY = "qc_api_name", LAST_KEY = "qc_api_last", LIMIT = 10, PING = 45000;
   const raw = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch (_) { return f; } };
+  const save = (k, x) => { try { x == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(x)); } catch (_) { /* storage unavailable */ } };
   const kz = raw("qc_lang", "ru") === "kz";
   const tr = (ru, k) => (kz ? k : ru);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const q = new URLSearchParams(location.search);
   const pair = [10, 11, 12, 13].includes(Number(q.get("pair"))) ? Number(q.get("pair")) : 11;
-  const v = Math.min(20, Math.max(1, parseInt(q.get("v"), 10) || 1));
+  const urlV = Math.min(20, Math.max(1, parseInt(q.get("v"), 10) || 1));
   const hasCart = pair >= 11, showLimit = pair === 11 || pair === 12, canClear = showLimit, showPrices = pair === 10 || pair === 12;
-  const valid = n => /^[a-z0-9]{2,24}$/.test(n);
-  let name = String(raw(NAME_KEY, "") || "");
-  let products = null, lastQty = {}, busy = false;
-  const base = () => `${HOST}${pair === 10 ? "" : "/p" + pair}/1.5/v${v}-${name}`;
-  const money = x => (typeof x === "number" ? x.toLocaleString("ru-RU").replace(/ /g, " ") + " ₸" : `${esc(JSON.stringify(x))}`);
+  const okProfile = p => p && /^[a-z0-9]{2,24}$/.test(p.name) && p.variant >= 1 && p.variant <= 20 && /^qk-/.test(p.key);
+  let profile = okProfile(raw(PROFILE_KEY, null)) ? raw(PROFILE_KEY, null) : null;
+  let products = null, lastQty = null, busy = false, again = false, ws = null, pingTimer = 0, retries = 0;
+  const base = () => `${HOST}${pair === 10 ? "" : "/p" + pair}/1.5/v${profile.variant}-${profile.name}`;
+  const money = x => (typeof x === "number" ? x.toLocaleString("ru-RU").replace(/ /g, " ") + " ₸" : `${esc(JSON.stringify(x))}`);
   const nameOf = n => (n && typeof n === "object" ? n[kz ? "kz" : "ru"] || n.ru : n);
-
   const app = document.getElementById("app");
-  app.innerHTML = `
+  const $ = id => document.getElementById(id);
+
+  const ERR = {
+    WRONG_LOGIN: ["Неверное имя или пароль.", "Аты не құпиясөз қате."],
+    TOO_MANY_ATTEMPTS: ["Слишком много неверных попыток. Подожди 5 минут или напиши ментору.", "Қате әрекет тым көп. 5 минут күт немесе менторға жаз."],
+    NAME_TAKEN: ["Это имя уже занято. Добавь цифру или первую букву фамилии, например aruzhan2 или aruzhank.", "Бұл ат бос емес. Сан немесе тегіңнің бірінші әрпін қос, мысалы aruzhan2 не aruzhank."],
+    WRONG_GROUP_CODE: ["Неверный код группы — спроси его у ментора.", "Топ коды қате — оны ментордан сұра."],
+    INVALID_NAME: ["Имя: только маленькие латинские буквы и цифры, без пробелов, от 2 до 24 знаков.", "Аты: тек кіші латын әріптері мен сандар, бос орынсыз, 2-ден 24 таңбаға дейін."],
+    WEAK_PASSWORD: ["Пароль: от 6 до 64 символов.", "Құпиясөз: 6-дан 64 таңбаға дейін."],
+    INVALID_VARIANT: ["Вариант — число от 1 до 20.", "Нұсқа — 1-ден 20-ға дейінгі сан."],
+    API_KEY_INVALID: ["Ключ не подошёл. Нажми «Выйти» и войди снова.", "Кілт жарамады. «Шығу» басып, қайта кір."],
+    NOT_YOUR_DATA: ["Ключ открывает только твои данные. Нажми «Выйти» и войди снова.", "Кілт тек өз деректеріңді ашады. «Шығу» басып, қайта кір."],
+  };
+  const errText = (code, status) => (ERR[code] ? tr(ERR[code][0], ERR[code][1]) : tr(`Сервер ответил кодом ${status}`, `Сервер ${status} кодымен жауап берді`) + (code ? ` · <code>${esc(code)}</code>` : ""));
+
+  async function call(method, path, body, headers = {}) {
+    const res = await fetch(path.startsWith("http") ? path : HOST + path, {
+      method, cache: "no-store",
+      headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...headers },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (_) { data = text; }
+    return { status: res.status, body: data };
+  }
+  const get = path => call("GET", base() + path, null, { "X-Api-Key": profile.key });
+
+  /* ---------- вход и регистрация ---------- */
+  function renderAuth(tab) {
+    disconnect();
+    const oldName = String(raw(OLD_NAME_KEY, "") || "");
+    app.innerHTML = `
     <section class="as-wrap">
       <h1>${tr("Мои данные в API", "API-дағы деректерім")}</h1>
-      <p class="as-lead">${tr(`Пара ${pair} · вариант ${v}. Здесь видно, что лежит на сервере после твоих запросов из Bruno. Данные загружаются при открытии страницы. Отправил запрос в Bruno — нажми <b>F5</b> на этой странице, и увидишь, что изменилось.`,
-        `${pair}-сабақ · ${v}-нұсқа. Мұнда Bruno-дағы сұраныстарыңнан кейін серверде не жатқаны көрінеді. Деректер бет ашылғанда жүктеледі. Bruno-да сұраныс жібердің бе — осы бетте <b>F5</b> бас, сонда не өзгергені көрінеді.`)}</p>
-      <form class="as-name" id="as-form">
-        <label for="as-name-input">${tr("Твоё имя латиницей — как в адресе твоих запросов", "Латынша атың — сұраныстарыңның мекенжайындағыдай")}</label>
-        <div class="as-name-row"><input id="as-name-input" autocomplete="off" spellcheck="false" placeholder="${tr("например, aruzhan", "мысалы, aruzhan")}" value="${esc(name)}"><button class="btn" type="submit">${tr("Показать", "Көрсету")}</button></div>
-        <p class="as-hint" id="as-name-hint"></p>
-      </form>
-      <p class="as-addr" id="as-addr"></p>
+      <p class="as-lead">${tr("Здесь видно, что лежит на сервере после твоих запросов из Bruno. Чтобы твои данные менял только ты, у каждого студента свой профиль: зарегистрируйся один раз, потом входи по имени и паролю.",
+        "Мұнда Bruno-дағы сұраныстарыңнан кейін серверде не жатқаны көрінеді. Деректеріңді тек сен өзгертуің үшін әр студенттің өз профилі бар: бір рет тіркел, кейін атың мен құпиясөзіңмен кір.")}</p>
+      <div class="as-tabs" role="tablist">
+        <button type="button" role="tab" class="as-tab${tab === "login" ? " on" : ""}" data-tab="login" aria-selected="${tab === "login"}">${tr("Вход", "Кіру")}</button>
+        <button type="button" role="tab" class="as-tab${tab === "register" ? " on" : ""}" data-tab="register" aria-selected="${tab === "register"}">${tr("Регистрация", "Тіркелу")}</button>
+      </div>
+      ${tab === "login" ? `
+      <form class="as-name as-auth" id="as-auth" novalidate>
+        <label>${tr("Имя латиницей", "Латынша атың")}<input id="as-n" autocomplete="username" spellcheck="false" placeholder="${tr("например, aruzhan", "мысалы, aruzhan")}" value="${esc(oldName)}"></label>
+        <label>${tr("Пароль", "Құпиясөз")}<input id="as-p" type="password" autocomplete="current-password"></label>
+        <button class="btn" type="submit">${tr("Войти", "Кіру")}</button>
+        <p class="as-hint">${tr("Нет профиля — открой вкладку «Регистрация». Забыл пароль — напиши ментору в свою ветку.", "Профилің жоқ болса — «Тіркелу» қойындысын аш. Құпиясөзді ұмытсаң — өз тармағыңда менторға жаз.")}</p>
+      </form>` : `
+      <form class="as-name as-auth" id="as-auth" novalidate>
+        <label>${tr("Имя латиницей — оно будет в адресе твоих запросов", "Латынша атың — ол сұраныстарыңның мекенжайында болады")}<input id="as-n" autocomplete="username" spellcheck="false" placeholder="${tr("например, aruzhan", "мысалы, aruzhan")}" value="${esc(oldName)}"></label>
+        <label>${tr("Номер варианта (по списку группы)", "Нұсқа нөмірі (топ тізімі бойынша)")}<input id="as-v" type="number" min="1" max="20" value="${urlV}"></label>
+        <label>${tr("Пароль — от 6 символов. Не ставь пароль от почты или соцсетей", "Құпиясөз — 6 таңбадан. Пошта не әлеуметтік желі құпиясөзін қойма")}<input id="as-p" type="password" autocomplete="new-password"></label>
+        <label>${tr("Код группы — даёт ментор", "Топ коды — ментор береді")}<input id="as-g" autocomplete="off" spellcheck="false"></label>
+        <button class="btn" type="submit">${tr("Зарегистрироваться", "Тіркелу")}</button>
+      </form>`}
+      <div id="as-status" aria-live="polite"></div>
+    </section>`;
+    app.querySelectorAll("[data-tab]").forEach(b => (b.onclick = () => renderAuth(b.dataset.tab)));
+    $("as-auth").onsubmit = async e => {
+      e.preventDefault();
+      const btn = e.target.querySelector("button[type=submit]");
+      const body = { name: $("as-n").value.trim().toLowerCase(), password: $("as-p").value };
+      if (tab === "register") Object.assign(body, { variant: Number($("as-v").value), group: $("as-g").value.trim() });
+      btn.disabled = true;
+      status("", "");
+      try {
+        const r = await call("POST", `/account/${tab}`, body);
+        if (r.status === 200 || r.status === 201) {
+          profile = { name: r.body.name, variant: r.body.variant, key: r.body.key };
+          save(PROFILE_KEY, profile);
+          save(OLD_NAME_KEY, profile.name);
+          save(LAST_KEY, profile.name);
+          renderProfile(r.status === 201);
+        } else status("bad", errText(r.body && r.body.error && r.body.error.code, r.status));
+      } catch (_) {
+        status("bad", tr("Нет связи с сервером. Проверь интернет и попробуй ещё раз.", "Сервермен байланыс жоқ. Интернетті тексеріп, қайта көр."));
+      } finally { btn.disabled = false; }
+    };
+  }
+
+  /* ---------- профиль и данные ---------- */
+  function renderProfile(fresh) {
+    const other = urlV !== profile.variant;
+    app.innerHTML = `
+    <section class="as-wrap">
+      <h1>${tr("Мои данные в API", "API-дағы деректерім")}</h1>
+      <div class="as-name as-me">
+        <p class="as-me-row"><span>${tr("Профиль", "Профиль")}: <b>${esc(profile.name)}</b> · ${tr("вариант", "нұсқа")} <b>${profile.variant}</b></span>
+          <button class="btn btn-ghost" type="button" id="as-logout">${tr("Выйти", "Шығу")}</button></p>
+        ${fresh ? `<p class="as-note as-good">${tr("Профиль создан. Запомни имя и пароль — по ним ты будешь входить.", "Профиль жасалды. Атың мен құпиясөзіңді есте сақта — солар арқылы кіресің.")}</p>` : ""}
+        <p class="as-key-label">${tr("Твой ключ — пропуск к твоим данным на сервере. В Bruno его вставляют в заголовок", "Сенің кілтің — сервердегі деректеріңе рұқсат. Bruno-да оны тақырыпқа қояды:")} <code>X-Api-Key</code>${tr(". Никому не отправляй.", ". Ешкімге жіберме.")}</p>
+        <div class="as-key"><code id="as-key">${esc(profile.key)}</code><button class="btn" type="button" id="as-copy">${tr("Копировать", "Көшіру")}</button></div>
+      </div>
+      ${other ? `<p class="as-note as-warn">${tr(`Ссылка открыта для варианта ${urlV}, а в твоём профиле вариант ${profile.variant}. Показаны данные твоего профиля. Если вариант в профиле неверный — напиши ментору.`, `Сілтеме ${urlV}-нұсқаға ашылды, ал профиліңде ${profile.variant}-нұсқа. Профиліңнің деректері көрсетілген. Профильдегі нұсқа қате болса — менторға жаз.`)}</p>` : ""}
+      <h2 class="as-pair">${tr(`Пара ${pair} · что лежит на сервере`, `${pair}-сабақ · серверде не жатыр`)}</h2>
+      <p class="as-live" id="as-live"></p>
+      <p class="as-addr">${tr("Адрес твоих запросов", "Сұраныстарыңның мекенжайы")}: <code>${esc(base())}</code></p>
       <div id="as-status" aria-live="polite"></div>
       <div id="as-cart"></div>
       <div id="as-products"></div>
       <p class="as-updated" id="as-updated"></p>
     </section>`;
-  const $ = id => document.getElementById(id);
+    $("as-logout").onclick = () => { save(PROFILE_KEY, null); profile = null; renderAuth("login"); };
+    $("as-copy").onclick = async e => {
+      const b = e.currentTarget;
+      try { await navigator.clipboard.writeText(profile.key); } catch (_) {
+        const r = document.createRange(); r.selectNodeContents($("as-key")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy");
+      }
+      b.textContent = tr("Скопировано ✓", "Көшірілді ✓");
+      setTimeout(() => { b.textContent = tr("Копировать", "Көшіру"); }, 1800);
+    };
+    products = null; lastQty = null;
+    refresh();
+    connect();
+  }
 
-  function status(kind, html) { $("as-status").innerHTML = html ? `<div class="as-note as-${kind}">${html}</div>` : ""; }
-
-  async function get(path) {
-    const res = await fetch(base() + path, { cache: "no-store" });
-    const text = await res.text();
-    let body = null;
-    try { body = text ? JSON.parse(text) : null; } catch (_) { body = text; }
-    return { status: res.status, body };
+  function status(kind, html) { const el = $("as-status"); if (el) el.innerHTML = html ? `<div class="as-note as-${kind}">${html}</div>` : ""; }
+  function liveState(kind) {
+    const el = $("as-live");
+    if (!el) return;
+    el.className = "as-live as-live-" + kind;
+    el.textContent = kind === "on"
+      ? tr("● Обновляется сама: отправил запрос в Bruno — изменения появятся здесь сразу.", "● Өзі жаңарады: Bruno-да сұраныс жібердің бе — өзгерістер осында бірден шығады.")
+      : kind === "wait" ? tr("○ Подключаюсь к серверу…", "○ Серверге қосылып жатырмын…")
+      : tr("○ Связь с сервером прервалась — нажми F5, чтобы увидеть свежие данные.", "○ Сервермен байланыс үзілді — жаңа деректерді көру үшін F5 бас.");
   }
 
   function explain(r) {
     const code = r.body && r.body.error && r.body.error.code;
     if (code === "INVALID_STUDENT") return tr("Сервер не принял адрес: имя пишется только маленькими латинскими буквами и цифрами, без пробелов.", "Сервер мекенжайды қабылдамады: аты тек кіші латын әріптерімен және сандармен, бос орынсыз жазылады.");
-    return tr(`Сервер ответил кодом ${r.status}`, `Сервер ${r.status} кодымен жауап берді`) + (code ? ` · <code>${esc(code)}</code>` : "");
+    return errText(code, r.status);
   }
 
   function cartHtml(cart) {
     const items = Array.isArray(cart && cart.items) ? cart.items : [];
     const head = `<h2>${tr("Корзина на сервере", "Сервердегі себет")}</h2>`;
-    if (!items.length) return `${head}<p class="as-empty">${tr("Корзина пуста.", "Себет бос.")}</p>${clearHtml(false)}`;
+    if (!items.length) { lastQty = {}; return `${head}<p class="as-empty">${tr("Корзина пуста.", "Себет бос.")}</p>${clearHtml(false)}`; }
     const now = {};
     const rows = items.map(i => {
       const id = String(i.id ?? ""), qty = i.quantity;
       now[id] = qty;
-      const changed = id in lastQty ? lastQty[id] !== qty : Object.keys(lastQty).length > 0;
+      const changed = lastQty !== null && (id in lastQty ? lastQty[id] !== qty : true);
       const p = products && products.find(x => x.id === i.productId);
       const title = nameOf(i.name);
       let limit = "";
@@ -104,7 +206,8 @@
   }
 
   async function refresh() {
-    if (busy || !valid(name)) return;
+    if (!profile) return;
+    if (busy) { again = true; return; }
     busy = true;
     try {
       if (!products || showPrices) {
@@ -124,33 +227,54 @@
       $("as-updated").textContent = tr("Обновлено: ", "Жаңартылды: ") + new Date().toLocaleTimeString("ru-RU");
     } catch (_) {
       status("bad", tr("Нет связи с сервером. Проверь интернет и нажми F5.", "Сервермен байланыс жоқ. Интернетті тексеріп, F5 бас."));
-    } finally { busy = false; }
+    } finally {
+      busy = false;
+      if (again) { again = false; refresh(); }
+    }
   }
 
   async function clearCart(e) {
     const btn = e.currentTarget;
     if (!btn.dataset.sure) { btn.dataset.sure = "1"; btn.textContent = tr("Точно очистить? Нажми ещё раз", "Шынымен тазалау ма? Тағы бас"); return; }
     btn.disabled = true;
-    try { await fetch(base() + "/cart", { method: "DELETE" }); } catch (_) { /* refresh shows the error */ }
-    lastQty = {};
-    refresh();
+    try { await call("DELETE", base() + "/cart", null, { "X-Api-Key": profile.key }); } catch (_) { /* refresh shows the error */ }
+    if (!ws || ws.readyState !== 1) refresh(); // при живом соединении сервер сам сообщит об изменении
   }
 
-  function start() {
-    const hint = $("as-name-hint");
-    if (!name) { hint.textContent = tr("Впиши имя и нажми «Показать».", "Атыңды жазып, «Көрсету» бас."); return; }
-    if (!valid(name)) { hint.textContent = tr("Только маленькие латинские буквы и цифры, без пробелов, от 2 до 24 знаков — как в адресе запросов.", "Тек кіші латын әріптері мен сандар, бос орынсыз, 2-ден 24 таңбаға дейін — сұраныстар мекенжайындағыдай."); return; }
-    hint.textContent = "";
-    $("as-addr").innerHTML = `${tr("Адрес твоих запросов", "Сұраныстарыңның мекенжайы")}: <code>${esc(base())}</code>`;
-    products = null; lastQty = {};
-    refresh();
+  /* ---------- живое обновление (WebSocket) ---------- */
+  function connect() {
+    if (!profile || !("WebSocket" in window)) { liveState("off"); return; }
+    disconnect();
+    liveState("wait");
+    const sock = new WebSocket(base().replace(/^http/, "ws") + "/live?key=" + encodeURIComponent(profile.key));
+    ws = sock;
+    sock.onopen = () => {
+      retries = 0;
+      liveState("on");
+      pingTimer = setInterval(() => { if (sock.readyState === 1) sock.send("ping"); }, PING);
+    };
+    sock.onmessage = e => {
+      if (e.data === "pong") return;
+      let m = null;
+      try { m = JSON.parse(e.data); } catch (_) { return; }
+      if (m && m.type === "changed") refresh();
+    };
+    sock.onclose = () => {
+      clearInterval(pingTimer);
+      if (ws !== sock) return; // закрыли сами
+      ws = null;
+      liveState("off");
+      if (retries < 4 && !document.hidden) setTimeout(() => { if (!ws && profile) { connect(); refresh(); } }, 2000 * 2 ** retries++);
+    };
   }
-
-  $("as-form").addEventListener("submit", e => {
-    e.preventDefault();
-    name = $("as-name-input").value.trim();
-    try { localStorage.setItem(NAME_KEY, JSON.stringify(name)); } catch (_) { /* storage unavailable */ }
-    start();
+  function disconnect() {
+    clearInterval(pingTimer);
+    if (ws) { const s = ws; ws = null; try { s.close(1000, "bye"); } catch (_) { /* closed */ } }
+  }
+  // вернулся на вкладку, а соединение пропало — переподключиться и перечитать один раз
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && profile && !ws) { retries = 0; connect(); refresh(); }
   });
-  start();
+
+  if (profile) renderProfile(false); else renderAuth(raw(LAST_KEY, "") ? "login" : "register");
 })();

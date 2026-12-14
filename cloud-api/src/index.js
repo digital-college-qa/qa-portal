@@ -59,6 +59,7 @@ export default {
     if (!student || !STUDENT.test(student)) {
       return fail(400, 'INVALID_STUDENT', 'After the version write v<variant 1-20>-<name in small latin letters>, e.g. /1.5/v7-aruzhan/products/3');
     }
+    if (rest[0] === 'live' && rest.length === 1) return live(req, env, url, student, pair, version);
     const denied = await checkOwner(req, env, student);
     if (denied) return denied;
     if (!rest.length) return json(200, { ...(pair ? { pair } : {}), version, student, endpoints: pair >= 12 ? [...ENDPOINTS, ...AUTH] : ENDPOINTS });
@@ -78,6 +79,16 @@ export default {
     return bug ? withBug(bug, res, rest, url, stub) : res;
   },
 };
+
+// Живое обновление: страница «Мои данные в API» держит WebSocket к хранилищу студента и узнаёт об изменениях сразу.
+// Браузер не умеет ставить заголовки WebSocket, поэтому ключ — в адресе (?key=); без ключа соединения нет.
+async function live(req, env, url, student, pair, version) {
+  if (req.headers.get('Upgrade') !== 'websocket') return fail(426, 'WEBSOCKET_ONLY', 'Open this address as a WebSocket');
+  const owner = await checkKey(env, url.searchParams.get('key'));
+  if (!owner) return fail(401, 'API_KEY_INVALID', 'The key is wrong. Copy it again from your profile page');
+  if (`v${owner.variant}-${owner.name}` !== student) return fail(403, 'NOT_YOUR_DATA', 'Your key opens only your own data');
+  return env.STUDENT.get(env.STUDENT.idFromName(`${pair ? 'p' + pair + '/' : ''}${version}/${student}`)).fetch(req);
+}
 
 // Личный ключ: X-Api-Key открывает только данные своего профиля (v<вариант>-<имя>).
 // Пока REQUIRE_KEY не '1', запрос без ключа проходит, как раньше (переходный режим); неверный или чужой ключ — нет.
@@ -111,9 +122,20 @@ async function withBug(bug, res, rest, url, stub) {
 }
 
 // Хранилище одного студента: корзина, изменённые цены, заказы.
+const WATCHED = new Set(['qc_cart', 'qc_product_overrides', 'qc_orders']);
 export class Student {
-  constructor(state) { this.storage = state.storage; }
+  constructor(state) {
+    this.state = state;
+    this.storage = state.storage;
+    // «ping» от страницы отвечается без пробуждения хранилища (WebSocket Hibernation).
+    try { state.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); } catch { /* old runtime */ }
+  }
   async fetch(req) {
+    if (req.headers.get('Upgrade') === 'websocket') {
+      const [client, server] = Object.values(new WebSocketPair());
+      this.state.acceptWebSocket(server);
+      return new Response(null, { status: 101, webSocket: client });
+    }
     const version = req.headers.get('X-QA-Version');
     const pair = Number(req.headers.get('X-QA-Pair') || 0);
     const student = req.headers.get('X-QA-Student') || '';
@@ -144,7 +166,18 @@ export class Student {
     } else {
       result = store.handle({ method: req.method, path: url.pathname + url.search, body, requestId });
     }
-    if (dirty.size) await this.storage.put(Object.fromEntries([...dirty].map(k => [k, data[k]])));
+    if (dirty.size) {
+      await this.storage.put(Object.fromEntries([...dirty].map(k => [k, data[k]])));
+      const keys = [...dirty].filter(k => WATCHED.has(k));
+      if (keys.length) this.notify({ type: 'changed', keys, method: req.method, path: url.pathname, status: result.status });
+    }
     return json(result.status, result.status === 204 ? null : result.body, { 'X-Request-Id': requestId });
   }
+  notify(message) {
+    const text = JSON.stringify(message);
+    for (const ws of this.state.getWebSockets()) { try { ws.send(text); } catch { /* closed */ } }
+  }
+  webSocketMessage() { /* страница ничего не присылает, кроме ping (отвечается автоматически) */ }
+  webSocketClose(ws, code) { try { ws.close(code === 1005 ? 1000 : code, 'closed'); } catch { /* already closed */ } }
+  webSocketError(ws) { try { ws.close(1011, 'error'); } catch { /* already closed */ } }
 }
