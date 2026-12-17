@@ -8,3 +8,7 @@
 @media(prefers-reduced-motion:reduce){.hero-cup{animation:none}.coffee-release .card{transition:none}}
 @media(max-width:600px){.coffee-release .toolbar .search{flex-basis:100%;width:100%}.coffee-release .toolbar>select{width:100%}.coffee-release .toolbar .search input{width:0}.coffee-release .toolbar .search .btn{flex-shrink:0}}
 .requirement .rule-list{margin:4px 0;padding-left:1.2em}.requirement .rule-list li+li{margin-top:2px}
+/* qala coffe 2.0: club sandwiches, guest reviews, delivery at a time (js/qala-plus.js) */
+.guest-reviews .rv{border:1px solid var(--line);border-radius:16px;padding:10px 16px;margin:10px 0}.guest-reviews .rv p{margin:4px 0}.guest-reviews .toolbar{margin:12px 0}.guest-reviews .toolbar label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.guest-reviews .rating-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.club-box{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:14px 0;display:flex;flex-wrap:wrap;gap:8px 18px}.club-box legend{font-weight:700;padding:0 6px}.club-extra{display:flex;align-items:center;gap:8px;width:100%}.club-extra span{flex:1}.club-extra output{min-width:22px;text-align:center;font-weight:700}
+.when-box{border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:10px}.when-box legend{font-weight:700;padding:0 6px}.when-box label{display:flex;flex-direction:column;gap:6px}.when-box label.check{flex-direction:row;align-items:center}

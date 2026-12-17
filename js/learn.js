@@ -61,6 +61,7 @@
   // Задача из нескольких строк: обычные строки — абзацы, строки «1. …» подряд — нумерованные шаги.
   // Однострочная задача выводится как раньше.
   // «4.+ …» — шаг связан с шагом другой задачи (там берут или используют те же данные): номер зелёный, текст тот же.
+  // Блок ```copy … ``` внутри задачи — текст для копирования (например, промпт для ИИ) с кнопкой «Скопировать».
   function taskHtml(s, m) {
     const lines = String(s || "").split(/\n/).map(l => l.trim()).filter(Boolean);
     if (lines.length < 2) return inline(s, m);
@@ -70,7 +71,14 @@
       html += `<ol class="ln-task-steps"${start > 1 ? ` start="${start}"` : ""}>${steps.map(t => `<li${t.link ? ' class="ln-step-link"' : ""}>${inline(t.text, m)}${t.subs.length ? `<ul class="ln-task-sub">${t.subs.map(x => `<li>${inline(x, m)}</li>`).join("")}</ul>` : ""}</li>`).join("")}</ol>`;
       steps = [];
     };
+    let code = null;
     for (const line of lines) {
+      if (line.startsWith("```")) {
+        if (code) { html += `<div class="ln-code"><pre>${esc(code.lines.join("\n"))}</pre>${code.copy ? `<button type="button" class="btn btn-ghost ln-copy">${UI.copy}</button>` : ""}</div>`; code = null; }
+        else { flush(); code = { copy: /```copy/.test(line), lines: [] }; }
+        continue;
+      }
+      if (code) { code.lines.push(line); continue; }
       const step = line.match(/^(\d+)\.(\+?)\s+(.*)$/), sub = line.match(/^-\s+(.*)$/);
       // «- …» сразу после шага — подпункт этого шага
       if (sub && steps.length) { steps[steps.length - 1].subs.push(sub[1]); continue; }
@@ -339,7 +347,7 @@
       app.innerHTML = `<div class="wrap section ln ln-first ln-two-level">${head}${body}${nav}</div>`;
       wireBody(app);
       if (!full) window.LEARN_GALLERY?.bind(app, route, L);
-      if (full) window.LEARN_PRACTICE?.bind(app, work, L, location.hash.slice(1));
+      if (full) window.LEARN_PRACTICE?.bind(app, work, L, d.draftRoute || location.hash.slice(1));
       return;
     }
     app.innerHTML = `<div class="wrap section ln ln-first ln-two-level">
@@ -368,7 +376,7 @@
     </div>`;
     wireBody(app);
     window.LEARN_GALLERY?.bind(app, route, L);
-    window.LEARN_PRACTICE?.bind(app, work, L, location.hash.slice(1));
+    window.LEARN_PRACTICE?.bind(app, work, L, d.draftRoute || location.hash.slice(1));
   }
 
   function renderPair(k, n, keepScroll) {

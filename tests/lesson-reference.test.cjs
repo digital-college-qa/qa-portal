@@ -23,7 +23,9 @@ test('ID abbreviations are selected by occurrences, including the displayed trac
   assert.match(model(1).abbreviations.find(x=>x.code==='CRT').why,/C, R, T/);
   assert.ok(model(8).abbreviations.some(x=>x.code==='SRC'),'SRC is visible in the tracker picture');
   for(let n=1;n<=26;n++)assert.ok(!model(n).abbreviations.some(x=>['REG','BTN'].includes(x.code)),String(n));
-  assert.equal(api.render(w.LEARN_PAIRS['qa-15'],'qa-15','ru').right,'');
+  // пары 15–16 с 17.12.2026 пишут ID вида TC-CLB-01 — урок без кодов и ID панели сокращений не получает
+  assert.equal(api.render({ru:{learn:['Текст без кодов'],terms:[['Тест','Test','...']]}},'qa-99','ru').right,'');
+  assert.ok(model(15).abbreviations.some(x=>x.code==='CLB'),'CLB is explained in pairs 15–16');
   const pair={ru:{learn:['REG BTN CRTfoo SOME_CRT CATalog https://example.org'],terms:[['Тест','Test','...']]}};
   const extra=api.build(pair,'qa-99','ru').abbreviations.map(x=>x.code);
   assert.equal(JSON.stringify(extra),'["REG","BTN"]');
