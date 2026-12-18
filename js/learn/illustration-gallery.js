@@ -13,6 +13,29 @@
   };
   const slides = (route,lang) => window.LEARN_ILLUSTRATIONS?.[route]?.[lang] || [];
 
+  function taskExamples(route, lang, task) {
+    // These two pages share the same worksheet, including its evidence requirements.
+    const routes = ['qa-15','qa-16'].includes(route) ? ['qa-15','qa-16'] : [route];
+    const rows = routes.flatMap(id=>slides(id,lang)).filter(row=>row.task===task);
+    if(!rows.length)return '';
+    const kz=lang==='kz';
+    const label = route==='qa-3' ? (kz?'Нәтижені қалай жазу керек?':'Как записать результат')
+      : (kz?'Скриншотта не көрінуі керек?':'Что показать на скриншоте?');
+    const hint = /^qa-1[0-3]$/.test(route)
+      ? (kz?'Бұл — жергілікті сервердегі оқу мысалы. Мекенжай мен деректерді өз тапсырмаңнан ал.':'Это пример на локальном сервере. Адрес и данные возьми из своего задания.')
+      : (kz?'Бұл — оқу үлгісі. Өз нұсқаңның нәтижесін пайдалан.':'Это учебный пример. Для сдачи используй результат своего варианта.');
+    return `<details class="ln-shot-guide"><summary>${label}</summary>
+      <p class="ln-shot-hint">${hint}</p>
+      ${rows.map(row=>`<figure>
+        <figcaption><strong>${esc(row.title)}</strong><p>${esc(row.caption)}</p></figcaption>
+        <a href="${esc(row.src)}" target="_blank" rel="noopener">
+          <img src="${esc(row.src)}" alt="${esc(row.alt)}" loading="lazy" decoding="async">
+          <span>${labels(lang).enlarge} ↗</span>
+        </a>
+      </figure>`).join('')}
+    </details>`;
+  }
+
   function render(route,lang) {
     const rows=slides(route,lang);
     if(!rows.length)return '';
@@ -62,5 +85,5 @@
     dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
     image.addEventListener('error',()=>{q('[data-visual-error]').hidden=false;});
   }
-  window.LEARN_GALLERY={render,bind};
+  window.LEARN_GALLERY={render,bind,taskExamples};
 })();

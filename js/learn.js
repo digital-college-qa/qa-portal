@@ -351,7 +351,7 @@
         <p class="ln-sample-note">${kz ? "Қалай жасау түсініксіз бе?" : "Не понятно, как делать?"} ${jump("simple", kz ? "📖 Түсіндіруді аш" : "📖 Открой «Объяснение»")}</p>
         ${variantBar}
         ${apiState}
-        <ol class="ln-simple-list">${tasksList.map(s => `<li>${openLinks(taskHtml(s, "s"))}</li>`).join("")}</ol>
+        <ol class="ln-simple-list">${tasksList.map((s,i) => `<li>${openLinks(taskHtml(s, "s"))}${window.LEARN_GALLERY?.taskExamples?.(route,L,i+1) || ""}</li>`).join("")}</ol>
         ${linkRow(siteLinks)}
         ${ai}
         ${guide ? `<details class="ln-guided-sample"><summary>${kz ? "Толтырылған үлгіні көру" : "Посмотреть заполненный образец"}</summary>

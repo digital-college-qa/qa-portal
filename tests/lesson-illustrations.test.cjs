@@ -5,13 +5,20 @@ for(const name of ['illustration-data','illustration-gallery'])vm.runInNewContex
 const data=context.window.LEARN_ILLUSTRATIONS,api=context.window.LEARN_GALLERY;
 
 test('all sixteen lessons have complete bilingual slides with local safe images',()=>{
-  const counts=[2,2,2,4,3,2,4,2,7,3,1,1,1,3,1,1];
+  const counts=[2,3,2,4,2,3,3,4,7,4,6,4,5,3,3,3];
   assert.equal(Object.keys(data).length,counts.length);
   for(let n=1;n<=counts.length;n++){
     const pair=data[`qa-${n}`];// pair 9 walks through the DevTools panels one slide each
     assert.equal(pair.ru.length,counts[n-1]);assert.equal(pair.ru.length,pair.kz.length);
     for(const lang of ['ru','kz'])for(const row of pair[lang]){
       assert.ok(row.title&&row.alt&&row.caption);
+      if(row.task){
+        assert.match(row.src,/^img\/lessons\/screens\/[a-z-]+\.png$/);
+        const image=fs.readFileSync(path.join(root,row.src));
+        assert.equal(image.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+        assert.ok(image.readUInt32BE(16)>=400 && image.readUInt32BE(20)>=150);
+        continue;
+      }
       for(const src of [row.src,row.mobile].filter(Boolean)){
         assert.match(src,/^img\/[\w/-]+\.svg(?:\?v=\d+)?$/);const image=fs.readFileSync(path.join(root,src.split('?')[0]),'utf8');
         assert.match(image,/<svg\b/);assert.doesNotMatch(image,/<script|<foreignObject|https?:\/\/(?!www\.w3\.org)/i);
@@ -19,7 +26,30 @@ test('all sixteen lessons have complete bilingual slides with local safe images'
     }
   }
   assert.match(data['qa-4'].ru[3].caption,/Продукт.*обходной путь/);
-  assert.ok(data['qa-7'].ru[0].src.includes('mockup-cart'),'independent exercise stays unsolved');
+  assert.ok(data['qa-7'].ru[0].src.includes('compare-ru'),'the example compares a fictional cinema without solving the shop exercise');
+});
+
+test('each example opens under its own task, with step numbers valid for all 20 variants',()=>{
+  const lessons={window:{LEARN_PAIRS:{}}};
+  for(let n=1;n<=16;n++){
+    const route='qa-'+n;
+    vm.runInNewContext(fs.readFileSync(path.join(root,'js/learn/guided/'+route+'.js'),'utf8'),lessons);
+    const tasks=lang=>data[route][lang].filter(row=>row.task).map(row=>row.task);
+    assert.ok(tasks('ru').length);assert.deepEqual(tasks('ru'),tasks('kz'));
+    for(const lang of ['ru','kz'])for(const row of data[route][lang].filter(r=>r.task)){
+      const html=api.taskExamples(route,lang,row.task);
+      assert.ok(html.includes(row.src)&&html.includes('<details')&&!html.includes('data-variant'));
+      const step=row.title.match(/^(\d)\.(\d+)/);
+      if(!step)continue;
+      assert.equal(+step[1],row.task);
+      for(const v of lessons.window.LEARN_PAIRS[route][lang].variants){
+        assert.ok(v.tasks[row.task-1].includes(step[0]),route+' '+v.title+' '+step[0]);
+      }
+    }
+  }
+  assert.equal(api.taskExamples('qa-17','ru',1),'');
+  assert.match(api.taskExamples('qa-16','kz',1),/vip-kz\.png/);
+  assert.match(api.taskExamples('qa-15','ru',3),/test-steps\.png/);
 });
 
 test('API examples distinguish the rejected write from the successful state read',()=>{
@@ -53,8 +83,9 @@ function harness(route='qa-4',lang='ru'){
 
 test('arrows wrap in both directions and update the matching title, caption, alt and mobile source',()=>{
   const {nodes:n}=harness();n.next.handlers.click();const row=data['qa-4'].ru[1];
-  assert.equal(n.count.textContent,'2 / 4');assert.equal(n.img.alt,row.alt);assert.equal(n.img.src,row.src);assert.equal(n.mobile.srcset,row.mobile);assert.equal(n.caption.textContent,row.caption);
-  n.prev.handlers.click();n.prev.handlers.click();assert.equal(n.count.textContent,'4 / 4');assert.equal(n.title.textContent,data['qa-4'].ru[3].title);
+  assert.equal(n.count.textContent,'2 / 4');assert.equal(n.img.alt,row.alt);assert.equal(n.img.src,row.src);assert.equal(n.mobile.srcset,row.src);assert.equal(n.caption.textContent,row.caption);
+  n.prev.handlers.click();assert.equal(n.mobile.srcset,data['qa-4'].ru[0].mobile);
+  n.prev.handlers.click();assert.equal(n.count.textContent,'4 / 4');assert.equal(n.title.textContent,data['qa-4'].ru[3].title);
   n.next.handlers.click();assert.equal(n.count.textContent,'1 / 4');
 });
 
