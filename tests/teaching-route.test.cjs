@@ -6,6 +6,40 @@ for(const [,src] of html.matchAll(/<script src="([^"?]+)/g)) {
   if(src==='js/study-content.js'||src.startsWith('js/learn/'))vm.runInNewContext(fs.readFileSync(path.join(root,src),'utf8'),context,{filename:src});
 }
 const data=context.window.STUDY_CONTENT,pairs=context.window.LEARN_PAIRS,ids=new Set(data.topics.map(t=>t.id));
+test('bakery introductions have a shared scene and a filled example in each lesson language',()=>{
+  for(const id of ['qa-3','qa-4','qa-9']){
+    const prefix=path.join(root,'img','lessons',id+'-bakery');
+    assert.ok(fs.existsSync(prefix+'.webp'),id);
+    for(const lang of ['ru','kz']){
+      const story=pairs[id][lang].story;
+      for(const key of ['title','body','tip','alt','link'])assert.ok(story[key].trim(),id+' '+lang+' '+key);
+      assert.ok(fs.existsSync(prefix+'-'+lang+'.webp'),id+' '+lang);
+    }
+  }
+});
+
+test('lessons 1–16 link each bilingual worksheet to a worked example and a knowledge article',()=>{
+  for(let n=1;n<=16;n++)for(const lang of ['ru','kz']){
+    const lesson=pairs['qa-'+n][lang];
+    const guide=n===16 ? lesson.continuation : lesson.guide;
+    assert.ok(guide.start.trim() && guide.check.trim() && lesson.sample.text.trim());
+    const topic=data.topics.find(t=>t.id===guide.article);
+    assert.ok(topic?.[lang].more?.trim(),n+' '+lang+' '+guide.article);
+    assert.equal(lesson.variants.length,20);
+    for(const variant of lesson.variants){
+      assert.equal(variant.tasks.length,3);
+      assert.ok(variant.template.trim());
+    }
+  }
+  assert.equal(pairs['qa-16'].draftRoute,'qa-15');
+  assert.equal(pairs['qa-16'].draftVersion,pairs['qa-15'].draftVersion);
+  for(const lang of ['ru','kz']){
+    assert.equal(pairs['qa-15'][lang].variants,pairs['qa-16'][lang].variants);
+    assert.match(pairs['qa-15'][lang].guide.start,/15/);
+    assert.match(pairs['qa-16'][lang].continuation.start,/16/);
+  }
+});
+
 test('unified course pairs are guided, bilingual and carry a filled sample under the template',()=>{
   const course=context.window.LEARN_COURSES.qa,ready=Object.keys(pairs).filter(id=>id.startsWith('qa-'));
   assert.equal(Object.keys(course.titles).length,26);

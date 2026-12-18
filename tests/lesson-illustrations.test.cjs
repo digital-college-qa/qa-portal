@@ -4,11 +4,12 @@ const root=path.join(__dirname,'..'),context={window:{}};
 for(const name of ['illustration-data','illustration-gallery'])vm.runInNewContext(fs.readFileSync(path.join(root,`js/learn/${name}.js`),'utf8'),context);
 const data=context.window.LEARN_ILLUSTRATIONS,api=context.window.LEARN_GALLERY;
 
-test('all fourteen lessons have complete bilingual slides with local safe images',()=>{
-  assert.equal(Object.keys(data).length,14);
-  for(let n=1;n<=14;n++){
+test('all sixteen lessons have complete bilingual slides with local safe images',()=>{
+  const counts=[2,2,2,4,3,2,4,2,7,3,1,1,1,3,1,1];
+  assert.equal(Object.keys(data).length,counts.length);
+  for(let n=1;n<=counts.length;n++){
     const pair=data[`qa-${n}`];// pair 9 walks through the DevTools panels one slide each
-    assert.ok(pair.ru.length>=(n<=8?2:1)&&pair.ru.length<=(n<=8?3:n===9?6:2));assert.equal(pair.ru.length,pair.kz.length);
+    assert.equal(pair.ru.length,counts[n-1]);assert.equal(pair.ru.length,pair.kz.length);
     for(const lang of ['ru','kz'])for(const row of pair[lang]){
       assert.ok(row.title&&row.alt&&row.caption);
       for(const src of [row.src,row.mobile].filter(Boolean)){
@@ -17,14 +18,24 @@ test('all fourteen lessons have complete bilingual slides with local safe images
       }
     }
   }
-  assert.match(data['qa-4'].ru[2].caption,/Продукт.*обходной путь/);
+  assert.match(data['qa-4'].ru[3].caption,/Продукт.*обходной путь/);
   assert.ok(data['qa-7'].ru[0].src.includes('mockup-cart'),'independent exercise stays unsolved');
 });
 
 test('API examples distinguish the rejected write from the successful state read',()=>{
   const svg=name=>fs.readFileSync(path.join(root,'img/lessons/'+name+'-ru.svg'),'utf8');
   const quantity=svg('api-negative-quantity');
-  for(const value of ['POST /cart/items','HTTP 400','INVALID_QUANTITY','GET /cart','HTTP 200','items: []','Passed'])assert.ok(quantity.includes(value),value);
+  for(const value of ['DELETE /cart','POST /cart/items','HTTP 400','INVALID_QUANTITY','GET /cart','HTTP 200','quantity = 2','Passed'])assert.ok(quantity.includes(value),value);
+  assert.doesNotMatch(quantity,/items: \[\]|session\/reset/);
+  for(const lang of ['ru','kz'])for(const key of ['src','mobile']){
+    const image=n=>fs.readFileSync(path.join(root,data['qa-'+n][lang][0][key].split('?')[0]),'utf8');
+    assert.match(image(11),/PATCH \/cart\/items\//);
+    assert.match(image(11),/DELETE \/cart\/items\//);
+    assert.doesNotMatch(image(11),/PATCH \/products|DELETE \/cart</);
+    assert.match(image(12),/items\[1\]/);
+    assert.match(image(13),/quantity = 2/);
+    assert.match(image(16),/toHaveText/);
+  }
   const ids=svg('api-ids');assert.ok(ids.includes('4-S-0'));assert.ok(ids.includes('DELETE /cart/items/4-S-0'));assert.ok(ids.includes('{{lineId}}'));
   assert.ok(svg('api-methods').includes('PATCH'));assert.ok(svg('api-tester').includes('Network'));
 });
@@ -42,9 +53,9 @@ function harness(route='qa-4',lang='ru'){
 
 test('arrows wrap in both directions and update the matching title, caption, alt and mobile source',()=>{
   const {nodes:n}=harness();n.next.handlers.click();const row=data['qa-4'].ru[1];
-  assert.equal(n.count.textContent,'2 / 3');assert.equal(n.img.alt,row.alt);assert.equal(n.img.src,row.src);assert.equal(n.mobile.srcset,row.mobile);assert.equal(n.caption.textContent,row.caption);
-  n.prev.handlers.click();n.prev.handlers.click();assert.equal(n.count.textContent,'3 / 3');assert.equal(n.title.textContent,data['qa-4'].ru[2].title);
-  n.next.handlers.click();assert.equal(n.count.textContent,'1 / 3');
+  assert.equal(n.count.textContent,'2 / 4');assert.equal(n.img.alt,row.alt);assert.equal(n.img.src,row.src);assert.equal(n.mobile.srcset,row.mobile);assert.equal(n.caption.textContent,row.caption);
+  n.prev.handlers.click();n.prev.handlers.click();assert.equal(n.count.textContent,'4 / 4');assert.equal(n.title.textContent,data['qa-4'].ru[3].title);
+  n.next.handlers.click();assert.equal(n.count.textContent,'1 / 4');
 });
 
 test('keyboard navigation and the enlarged dialog stay on the same example without lesson rerendering',()=>{

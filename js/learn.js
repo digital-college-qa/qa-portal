@@ -45,7 +45,8 @@
   const app = document.getElementById("app");
   let mode = load("qc_learn_mode", "s") === "d" ? "d" : "s";
   // режим пары: full — «Задачи» (на оценку, открывается по умолчанию); simple — «Объяснение» (без баллов)
-  let level = load("qc_learn_level", "full") === "simple" ? "simple" : "full";
+  const startLevel = new URLSearchParams(location.search).get("level");
+  let level = startLevel === "simple" || load("qc_learn_level", "full") === "simple" ? "simple" : "full";
   const savedGlossLanguages = load("qc_learn_gloss_languages", "both");
   let glossLanguages = ["ru", "kz", "both"].includes(savedGlossLanguages) ? savedGlossLanguages : "both";
 
@@ -247,6 +248,23 @@
     </div><p class="ln-level-hint">${hint}</p></div>`;
   }
 
+  function lessonStory(story, route) {
+    if (!story) return "";
+    const src = `img/lessons/${route}-bakery`;
+    const card = `${src}-${L}.webp`;
+    return `<section class="ln-sec ln-story" aria-labelledby="story-title">
+      <a class="ln-story-picture" href="${card}" target="_blank" rel="noopener" tabindex="-1">
+        <img src="${src}.webp" width="1080" height="720" alt="${esc(story.alt)}">
+      </a>
+      <div>
+        <h2 id="story-title">${esc(story.title)}</h2>
+        <p>${esc(story.body)}</p>
+        <p><strong>${esc(story.tip)}</strong></p>
+        <a class="ln-story-link" href="${card}" target="_blank" rel="noopener">${esc(story.link)} ↗</a>
+      </div>
+    </section>`;
+  }
+
   // Пара в двух уровнях: несколько равноценных вариантов задачи на выбор; продвинутый уровень добавляет термины, «почему так» и 4 вопроса.
   function renderTwoLevel(d, head, nav, route) {
     const x = d[L], kz = L === "kz", full = level === "full";
@@ -287,7 +305,11 @@
     };
     // пары со скриншотами (8–13): данные — скриншотами в ветку по ходу задач, в шаблоне только выводы
     const shots = /^(Скриншоты в ветке|Тармақтағы скриншоттар): /m.test(tplText || "");
-    const submit = shots ? (kz
+    const guide = route === "qa-16" ? x.continuation : x.guide;
+    const submit = x.continuation ? (kz
+      ? "Екі сабақтың жұмысын бір үлгіде сақта. Үш тапсырма дайын болғанда **«Жұмысты көшіру»** түймесін басып, толық жұмысты [Discord](https://discord.com/channels/1559176798489673840) → work-chat → «Сдать работу» арқылы өз тармағыңа жібер. Кейсті бөлек тапсыр."
+      : "Сохрани работу обеих пар в одном шаблоне. Когда готовы все три задачи, нажми **«Скопировать работу»** и отправь весь текст в свою ветку через [Discord](https://discord.com/channels/1559176798489673840) → work-chat → «Сдать работу». Кейс сдай отдельно.")
+      : shots ? (kz
       ? `Дайын ба? Скриншоттар өз тармағыңда тұр. **«Жұмысты көшіру»** бас → [Discord](https://discord.com/channels/1559176798489673840) → өз тобың → **work-chat** → **«Сдать работу»** → қорытындыларды өз тармағыңа қойып, жібер. [Жіберу қадамдары](kb.html#start-here)`
       : `Готово? Скриншоты уже в твоей ветке. Нажми **«Скопировать работу»** → [Discord](https://discord.com/channels/1559176798489673840) → своя группа → **work-chat** → **«Сдать работу»** → вставь выводы в свою ветку и отправь. [Как отправить по шагам](kb.html#start-here)`)
       : kz
@@ -309,13 +331,17 @@
       const body = full ? `
       <section class="ln-sec ln-first-tasks" aria-labelledby="level-task-title">
         <h2 id="level-task-title">${kz ? "Сабақ тапсырмалары" : "Задачи пары"}: ${esc(x.topic)}</h2>
+        ${guide ? `<p class="ln-goal"><strong>${esc(guide.start)}</strong></p>` : ""}
         <p class="ln-sample-note">${kz ? "Қалай жасау түсініксіз бе?" : "Не понятно, как делать?"} ${jump("simple", kz ? "📖 Түсіндіруді аш" : "📖 Открой «Объяснение»")}</p>
         ${variantBar}
         ${apiState}
         <ol class="ln-simple-list">${tasksList.map(s => `<li>${openLinks(taskHtml(s, "s"))}</li>`).join("")}</ol>
         ${linkRow(siteLinks)}
         ${ai}
-        ${x.sampleInTasks ? `<h3>${shots ? (kz ? "Дайын жұмыс мысалы" : "Пример готовой работы") : (kz ? "Толтыру мысалы" : "Пример заполнения")}</h3>
+        ${guide ? `<details class="ln-guided-sample"><summary>${kz ? "Толтырылған үлгіні көру" : "Посмотреть заполненный образец"}</summary>
+        <p class="ln-sample-note">${esc(x.sample.note)}</p>
+        <div class="ln-code"><pre>${esc(x.sample.text)}</pre></div></details>
+        <p class="ln-check">${esc(guide.check)} <a href="kb.html#${esc(guide.article)}" target="_blank" rel="noopener">${kz ? "Білім базасында оқу" : "Разбор в базе знаний"} ↗</a></p>` : x.sampleInTasks ? `<h3>${shots ? (kz ? "Дайын жұмыс мысалы" : "Пример готовой работы") : (kz ? "Толтыру мысалы" : "Пример заполнения")}</h3>
         <p class="ln-sample-note">${esc(x.sample.note)}</p>
         <div class="ln-code"><pre>${esc(x.sample.text)}</pre></div>
         <h3>${shots ? (kz ? "Сенің жұмысың — әр тапсырмаға қорытынды" : "Твоя работа — вывод по каждой задаче") : (kz ? "Сенің жұмысың — бос үлгіні толтыр" : "Твоя работа — заполни пустой шаблон")}</h3>` : ""}
@@ -329,6 +355,8 @@
         <div class="ln-ai"><ul class="ln-simple-list">${caseRules.map(r => `<li>${inline(r, "s")}</li>`).join("")}</ul></div>
         <div class="ln-code"><pre>${esc(c.template)}</pre><button type="button" class="btn btn-ghost ln-copy">${kz ? "Кейс үлгісін көшіру" : "Скопировать шаблон кейса"}</button></div>
       </section>` : `
+        ${x.continuation ? `<p class="ln-goal"><strong>${esc(guide.start)}</strong></p>` : ""}
+        ${lessonStory(x.story, route)}
       <section class="ln-sec ln-first-learn" aria-labelledby="level-learn-title">
         <h2 id="level-learn-title">${kz ? "Бүгін үйренеміз" : "Сегодня изучаем"}: ${esc(x.topic)}</h2>
         ${x.learn.map(p => openLinks(md(p, "s"))).join("")}

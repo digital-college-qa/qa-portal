@@ -1,3 +1,24 @@
+.ln-guided-sample { margin: 16px 0; }
+.ln-guided-sample summary { cursor:pointer; color:var(--theme-link,#6241a5); font-weight:650; padding:10px 0; }
+.ln-check { padding:10px 14px; border-inline-start:3px solid var(--theme-accent,#6241a5); }
+.ln-case p code { overflow-wrap:anywhere; }
+
+/* Short everyday example above the theory. The full worksheet opens separately. */
+.ln-first .ln-sec.ln-story {
+  display:grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  align-items:center;
+  gap:clamp(18px, 2.3vw, 30px);
+  padding:clamp(14px, 2vw, 22px);
+}
+.ln-story-picture { display:block; cursor:zoom-in; }
+.ln-story-picture img { display:block; width:100%; height:auto; border-radius:10px; }
+.ln-story h2 { text-wrap:balance; }
+.ln-story-link { display:inline-block; font-weight:600; padding:6px 0; }
+@media (max-width: 800px) {
+  .ln-first .ln-sec.ln-story { grid-template-columns:1fr; }
+}
+
 /* The gallery follows every portal palette. The SVG itself is a stable, high-contrast teaching sheet. */
 .ln-visuals { margin:16px 0; padding:12px; border:1px solid var(--theme-line,#ded7eb); border-radius:16px; background:var(--theme-soft,#f6f3fc); color:var(--theme-text,#202637); }
 .ln-visual-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }

@@ -3,41 +3,41 @@ window.LEARN_ILLUSTRATIONS = {
   "qa-1": {
     "ru": [
       {
-        "src": "img/lessons/cart-menu-ru.svg?v=2",
-        "mobile": "img/lessons/cart-menu-ru-mobile.svg?v=2",
-        "title": "Проверка ссылки из пустой корзины",
-        "alt": "Проверка ссылки из пустой корзины. К образцу CRT-05: нажали «В меню» и записали, что открылось.",
-        "caption": "К образцу CRT-05: нажали «В меню» и записали, что открылось.",
+        "src": "img/lessons/cart-menu-ru.svg?v=6",
+        "mobile": "img/lessons/cart-menu-ru-mobile.svg?v=6",
+        "title": "До и после клика",
+        "alt": "До и после клика. Сначала записали ожидание. Затем нажали «В меню» и сравнили результат.",
+        "caption": "Сначала записали ожидание. Затем нажали «В меню» и сравнили результат.",
         "referenceCodes": [
           "CRT"
         ]
       },
       {
-        "src": "img/lessons/results-ru.svg?v=2",
-        "mobile": "img/lessons/results-ru-mobile.svg?v=2",
+        "src": "img/lessons/results-ru.svg?v=6",
+        "mobile": "img/lessons/results-ru-mobile.svg?v=6",
         "title": "Сравниваем ожидание и факт",
-        "alt": "Сравниваем ожидание и факт. Две учебные ситуации со ссылкой «В меню»: выполнено правило — Passed, открылась другая страница — Failed.",
-        "caption": "Две учебные ситуации со ссылкой «В меню»: выполнено правило — Passed, открылась другая страница — Failed.",
+        "alt": "Сравниваем ожидание и факт. Если открылась другая страница, запиши её название.",
+        "caption": "Если открылась другая страница, запиши её название.",
         "referenceCodes": []
       }
     ],
     "kz": [
       {
-        "src": "img/lessons/cart-menu-kz.svg?v=2",
-        "mobile": "img/lessons/cart-menu-kz-mobile.svg?v=2",
-        "title": "Бос себеттегі сілтемені тексеру",
-        "alt": "Бос себеттегі сілтемені тексеру. CRT-05 мысалы: «Мәзірге» басып, не ашылғанын жаздық.",
-        "caption": "CRT-05 мысалы: «Мәзірге» басып, не ашылғанын жаздық.",
+        "src": "img/lessons/cart-menu-kz.svg?v=6",
+        "mobile": "img/lessons/cart-menu-kz-mobile.svg?v=6",
+        "title": "Басқанға дейін және кейін",
+        "alt": "Басқанға дейін және кейін. Алдымен күтілетін нәтижені жаздық. Содан кейін «Мәзірге» басып, нәтижені салыстырдық.",
+        "caption": "Алдымен күтілетін нәтижені жаздық. Содан кейін «Мәзірге» басып, нәтижені салыстырдық.",
         "referenceCodes": [
           "CRT"
         ]
       },
       {
-        "src": "img/lessons/results-kz.svg?v=2",
-        "mobile": "img/lessons/results-kz-mobile.svg?v=2",
+        "src": "img/lessons/results-kz.svg?v=6",
+        "mobile": "img/lessons/results-kz-mobile.svg?v=6",
         "title": "Күту мен нақты нәтижені салыстырамыз",
-        "alt": "Күту мен нақты нәтижені салыстырамыз. «Мәзірге» сілтемесі бар екі оқу жағдайы: ереже орындалды — Passed, басқа бет ашылды — Failed.",
-        "caption": "«Мәзірге» сілтемесі бар екі оқу жағдайы: ереже орындалды — Passed, басқа бет ашылды — Failed.",
+        "alt": "Күту мен нақты нәтижені салыстырамыз. Басқа бет ашылса, оның атауын жаз.",
+        "caption": "Басқа бет ашылса, оның атауын жаз.",
         "referenceCodes": []
       }
     ]
@@ -45,37 +45,37 @@ window.LEARN_ILLUSTRATIONS = {
   "qa-2": {
     "ru": [
       {
-        "src": "img/lessons/checklist-ru.svg?v=2",
-        "mobile": "img/lessons/checklist-ru-mobile.svg?v=2",
-        "title": "Четыре пункта на одном экране",
-        "alt": "Четыре пункта на одном экране. Числа на странице латте соответствуют четырём пунктам заполненного чек-листа.",
-        "caption": "Числа на странице латте соответствуют четырём пунктам заполненного чек-листа.",
+        "src": "img/lessons/checklist-ru.svg?v=6",
+        "mobile": "img/lessons/checklist-ru-mobile.svg?v=6",
+        "title": "Шесть проверок латте",
+        "alt": "Шесть проверок латте. Пункты 1–3 даны, 4–6 добавлены. В учебном примере сумма не пересчиталась.",
+        "caption": "Пункты 1–3 даны, 4–6 добавлены. В учебном примере сумма не пересчиталась.",
         "referenceCodes": []
       },
       {
-        "src": "img/lessons/check-vs-case-ru.svg?v=2",
-        "mobile": "img/lessons/check-vs-case-ru-mobile.svg?v=2",
-        "title": "Чек-лист и тест-кейс: одна проверка",
-        "alt": "Чек-лист и тест-кейс: одна проверка. Слева — что проверить и итог; справа — ещё и действия для повторения.",
-        "caption": "Слева — что проверить и итог; справа — ещё и действия для повторения.",
+        "src": "img/lessons/check-vs-case-ru.svg?v=6",
+        "mobile": "img/lessons/check-vs-case-ru-mobile.svg?v=6",
+        "title": "Чек-лист и тест-кейс",
+        "alt": "Чек-лист и тест-кейс. В кейсе есть шаги для повторения.",
+        "caption": "В кейсе есть шаги для повторения.",
         "referenceCodes": []
       }
     ],
     "kz": [
       {
-        "src": "img/lessons/checklist-kz.svg?v=2",
-        "mobile": "img/lessons/checklist-kz-mobile.svg?v=2",
-        "title": "Бір экрандағы төрт тармақ",
-        "alt": "Бір экрандағы төрт тармақ. Латте бетіндегі сандар толтырылған чек-листтің төрт тармағына сәйкес.",
-        "caption": "Латте бетіндегі сандар толтырылған чек-листтің төрт тармағына сәйкес.",
+        "src": "img/lessons/checklist-kz.svg?v=6",
+        "mobile": "img/lessons/checklist-kz-mobile.svg?v=6",
+        "title": "Латтені алты рет тексеру",
+        "alt": "Латтені алты рет тексеру. 1–3 берілген, 4–6 қосылды. Оқу мысалында сома қайта есептелмеді.",
+        "caption": "1–3 берілген, 4–6 қосылды. Оқу мысалында сома қайта есептелмеді.",
         "referenceCodes": []
       },
       {
-        "src": "img/lessons/check-vs-case-kz.svg?v=2",
-        "mobile": "img/lessons/check-vs-case-kz-mobile.svg?v=2",
-        "title": "Чек-лист пен тест-кейс: бір тексеру",
-        "alt": "Чек-лист пен тест-кейс: бір тексеру. Сол жақта — не тексеру және нәтиже; оң жақта — қайталау әрекеттері де бар.",
-        "caption": "Сол жақта — не тексеру және нәтиже; оң жақта — қайталау әрекеттері де бар.",
+        "src": "img/lessons/check-vs-case-kz.svg?v=6",
+        "mobile": "img/lessons/check-vs-case-kz-mobile.svg?v=6",
+        "title": "Чек-лист пен тест-кейс",
+        "alt": "Чек-лист пен тест-кейс. Кейсте қайталау қадамдары бар.",
+        "caption": "Кейсте қайталау қадамдары бар.",
         "referenceCodes": []
       }
     ]
@@ -83,37 +83,43 @@ window.LEARN_ILLUSTRATIONS = {
   "qa-3": {
     "ru": [
       {
-        "src": "img/lessons/steps-data-ru.svg?v=2",
-        "mobile": "img/lessons/steps-data-ru-mobile.svg?v=2",
-        "title": "Предусловие, действие, данные",
-        "alt": "Предусловие, действие, данные. Корзина пуста до начала. Латте и 2 — данные; нажатие кнопки — шаг.",
-        "caption": "Корзина пуста до начала. Латте и 2 — данные; нажатие кнопки — шаг.",
-        "referenceCodes": []
+        "src": "img/lessons/steps-data-ru.svg?v=6",
+        "mobile": "img/lessons/steps-data-ru-mobile.svg?v=6",
+        "title": "Два кейса, одно изменение",
+        "alt": "Два кейса, одно изменение. Начало одинаковое. Количество меняется с 1 на 2, сумма с 500 на 1 000 ₸.",
+        "caption": "Начало одинаковое. Количество меняется с 1 на 2, сумма с 500 на 1 000 ₸.",
+        "referenceCodes": [
+          "CRT",
+          "TC"
+        ]
       },
       {
-        "src": "img/lessons/repeatable-ru.svg?v=2",
-        "mobile": "img/lessons/repeatable-ru-mobile.svg?v=2",
+        "src": "img/lessons/repeatable-ru.svg?v=6",
+        "mobile": "img/lessons/repeatable-ru-mobile.svg?v=6",
         "title": "Коллега сможет повторить?",
-        "alt": "Коллега сможет повторить?. Уточнение напитка, количества и кнопки делает действие воспроизводимым.",
-        "caption": "Уточнение напитка, количества и кнопки делает действие воспроизводимым.",
+        "alt": "Коллега сможет повторить?. Укажи товар, количество и кнопку.",
+        "caption": "Укажи товар, количество и кнопку.",
         "referenceCodes": []
       }
     ],
     "kz": [
       {
-        "src": "img/lessons/steps-data-kz.svg?v=2",
-        "mobile": "img/lessons/steps-data-kz-mobile.svg?v=2",
-        "title": "Алғышарт, әрекет, деректер",
-        "alt": "Алғышарт, әрекет, деректер. Басталар алдында себет бос. Латте мен 2 — деректер; батырманы басу — қадам.",
-        "caption": "Басталар алдында себет бос. Латте мен 2 — деректер; батырманы басу — қадам.",
-        "referenceCodes": []
+        "src": "img/lessons/steps-data-kz.svg?v=6",
+        "mobile": "img/lessons/steps-data-kz-mobile.svg?v=6",
+        "title": "Екі кейс, бір өзгеріс",
+        "alt": "Екі кейс, бір өзгеріс. Бастапқы күй бірдей. Саны 1-ден 2-ге, сома 500-ден 1 000 ₸-ге өзгереді.",
+        "caption": "Бастапқы күй бірдей. Саны 1-ден 2-ге, сома 500-ден 1 000 ₸-ге өзгереді.",
+        "referenceCodes": [
+          "CRT",
+          "TC"
+        ]
       },
       {
-        "src": "img/lessons/repeatable-kz.svg?v=2",
-        "mobile": "img/lessons/repeatable-kz-mobile.svg?v=2",
+        "src": "img/lessons/repeatable-kz.svg?v=6",
+        "mobile": "img/lessons/repeatable-kz-mobile.svg?v=6",
         "title": "Әріптес қайталай ала ма?",
-        "alt": "Әріптес қайталай ала ма?. Сусын, саны және батырманы нақтылау әрекетті қайталауға көмектеседі.",
-        "caption": "Сусын, саны және батырманы нақтылау әрекетті қайталауға көмектеседі.",
+        "alt": "Әріптес қайталай ала ма?. Тауарды, санын және түймені көрсет.",
+        "caption": "Тауарды, санын және түймені көрсет.",
         "referenceCodes": []
       }
     ]
@@ -121,24 +127,32 @@ window.LEARN_ILLUSTRATIONS = {
   "qa-4": {
     "ru": [
       {
-        "src": "img/lessons/cinema-ru.svg?v=2",
-        "mobile": "img/lessons/cinema-ru-mobile.svg?v=2",
+        "src": "img/lessons/bakery-count-ru.svg?v=6",
+        "mobile": "img/lessons/bakery-count-ru-mobile.svg?v=6",
+        "title": "Бытовой пример · Одно нажатие «+»",
+        "alt": "Бытовой пример · Одно нажатие «+». Была одна булочка. После одного нажатия ожидали две, получили три.",
+        "caption": "Была одна булочка. После одного нажатия ожидали две, получили три.",
+        "referenceCodes": []
+      },
+      {
+        "src": "img/lessons/cinema-ru.svg?v=6",
+        "mobile": "img/lessons/cinema-ru-mobile.svg?v=6",
         "title": "Баг из образца: поиск «Дюна»",
         "alt": "Баг из образца: поиск «Дюна». Вымышленный кинотеатр из баг-репорта: одинаковый поиск даёт разные результаты из-за регистра.",
         "caption": "Вымышленный кинотеатр из баг-репорта: одинаковый поиск даёт разные результаты из-за регистра.",
         "referenceCodes": []
       },
       {
-        "src": "img/lessons/severity-ru.svg?v=2",
-        "mobile": "img/lessons/severity-ru-mobile.svg?v=2",
+        "src": "img/lessons/severity-ru.svg?v=6",
+        "mobile": "img/lessons/severity-ru-mobile.svg?v=6",
         "title": "Влияние и срочность — разные вещи",
         "alt": "Влияние и срочность — разные вещи. Опечатка перед рекламой: небольшое влияние может сочетаться с высокой срочностью. Оценки примерные.",
         "caption": "Опечатка перед рекламой: небольшое влияние может сочетаться с высокой срочностью. Оценки примерные.",
         "referenceCodes": []
       },
       {
-        "src": "img/lessons/context-ru.svg?v=2",
-        "mobile": "img/lessons/context-ru-mobile.svg?v=2",
+        "src": "img/lessons/context-ru.svg?v=6",
+        "mobile": "img/lessons/context-ru-mobile.svg?v=6",
         "title": "Одинаковая ошибка — разное влияние",
         "alt": "Одинаковая ошибка — разное влияние. Продукт, обходной путь, число затронутых людей и сроки меняют оценку. Шкалу и ответственных уточняем в команде.",
         "caption": "Продукт, обходной путь, число затронутых людей и сроки меняют оценку. Шкалу и ответственных уточняем в команде.",
@@ -147,24 +161,32 @@ window.LEARN_ILLUSTRATIONS = {
     ],
     "kz": [
       {
-        "src": "img/lessons/cinema-kz.svg?v=2",
-        "mobile": "img/lessons/cinema-kz-mobile.svg?v=2",
+        "src": "img/lessons/bakery-count-kz.svg?v=6",
+        "mobile": "img/lessons/bakery-count-kz-mobile.svg?v=6",
+        "title": "Күнделікті мысал · «+» түймесін бір рет басу",
+        "alt": "Күнделікті мысал · «+» түймесін бір рет басу. Бір тоқаш болды. Бір рет басқанда екі тоқаш күтіп едік, үшеу болды.",
+        "caption": "Бір тоқаш болды. Бір рет басқанда екі тоқаш күтіп едік, үшеу болды.",
+        "referenceCodes": []
+      },
+      {
+        "src": "img/lessons/cinema-kz.svg?v=6",
+        "mobile": "img/lessons/cinema-kz-mobile.svg?v=6",
         "title": "Мысалдағы баг: «Дюна» іздеуі",
         "alt": "Мысалдағы баг: «Дюна» іздеуі. Баг-репорттағы ойдан шығарылған кинотеатр: бір іздеу регистрге байланысты әртүрлі нәтиже береді.",
         "caption": "Баг-репорттағы ойдан шығарылған кинотеатр: бір іздеу регистрге байланысты әртүрлі нәтиже береді.",
         "referenceCodes": []
       },
       {
-        "src": "img/lessons/severity-kz.svg?v=2",
-        "mobile": "img/lessons/severity-kz-mobile.svg?v=2",
+        "src": "img/lessons/severity-kz.svg?v=6",
+        "mobile": "img/lessons/severity-kz-mobile.svg?v=6",
         "title": "Әсері мен шұғылдығы — бөлек ұғымдар",
         "alt": "Әсері мен шұғылдығы — бөлек ұғымдар. Жарнама алдындағы әріп қатесі: аз әсер мен жоғары шұғылдық бірге болуы мүмкін. Бағалар шартты.",
         "caption": "Жарнама алдындағы әріп қатесі: аз әсер мен жоғары шұғылдық бірге болуы мүмкін. Бағалар шартты.",
         "referenceCodes": []
       },
       {
-        "src": "img/lessons/context-kz.svg?v=2",
-        "mobile": "img/lessons/context-kz-mobile.svg?v=2",
+        "src": "img/lessons/context-kz.svg?v=6",
+        "mobile": "img/lessons/context-kz-mobile.svg?v=6",
         "title": "Бір қате — әртүрлі әсер",
         "alt": "Бір қате — әртүрлі әсер. Өнім, айналып өту жолы, зардап шеккендер саны мен мерзім бағаға әсер етеді. Шкала мен жауаптыларды командадан нақтылаймыз.",
         "caption": "Өнім, айналып өту жолы, зардап шеккендер саны мен мерзім бағаға әсер етеді. Шкала мен жауаптыларды командадан нақтылаймыз.",
@@ -175,37 +197,53 @@ window.LEARN_ILLUSTRATIONS = {
   "qa-5": {
     "ru": [
       {
-        "src": "img/lessons/form-ru.svg?v=2",
-        "mobile": "img/lessons/form-ru-mobile.svg?v=2",
+        "src": "img/lessons/form-ru.svg?v=6",
+        "mobile": "img/lessons/form-ru-mobile.svg?v=6",
         "title": "Пустое обязательное поле",
         "alt": "Пустое обязательное поле. Учебные формы: в негативной проверке пустое только имя, остальные обязательные поля заполнены.",
         "caption": "Учебные формы: в негативной проверке пустое только имя, остальные обязательные поля заполнены.",
         "referenceCodes": []
       },
       {
-        "src": "img/lessons/negative-ru.svg?v=2",
-        "mobile": "img/lessons/negative-ru-mobile.svg?v=2",
+        "src": "img/lessons/negative-ru.svg?v=6",
+        "mobile": "img/lessons/negative-ru-mobile.svg?v=6",
         "title": "Почему правильный отказ — Passed",
         "alt": "Почему правильный отказ — Passed. Это ожидаемое поведение по ORD-01, а не найденный баг кофейни. Сравниваем оба результата.",
         "caption": "Это ожидаемое поведение по ORD-01, а не найденный баг кофейни. Сравниваем оба результата.",
+        "referenceCodes": []
+      },
+      {
+        "src": "img/lessons/input-types-ru.svg?v=6",
+        "mobile": "img/lessons/input-types-ru-mobile.svg?v=6",
+        "title": "Когда отказ означает успех",
+        "alt": "Когда отказ означает успех. Пустое имя отклонено по правилу. Внешние пробелы разрешены.",
+        "caption": "Пустое имя отклонено по правилу. Внешние пробелы разрешены.",
         "referenceCodes": []
       }
     ],
     "kz": [
       {
-        "src": "img/lessons/form-kz.svg?v=2",
-        "mobile": "img/lessons/form-kz-mobile.svg?v=2",
+        "src": "img/lessons/form-kz.svg?v=6",
+        "mobile": "img/lessons/form-kz-mobile.svg?v=6",
         "title": "Бос міндетті өріс",
         "alt": "Бос міндетті өріс. Оқу формалары: негативтік тексеруде тек аты бос, қалған міндетті өрістер толтырылған.",
         "caption": "Оқу формалары: негативтік тексеруде тек аты бос, қалған міндетті өрістер толтырылған.",
         "referenceCodes": []
       },
       {
-        "src": "img/lessons/negative-kz.svg?v=2",
-        "mobile": "img/lessons/negative-kz-mobile.svg?v=2",
+        "src": "img/lessons/negative-kz.svg?v=6",
+        "mobile": "img/lessons/negative-kz-mobile.svg?v=6",
         "title": "Дұрыс бас тарту неге Passed",
         "alt": "Дұрыс бас тарту неге Passed. Бұл — кофеханада табылған баг емес, ORD-01 бойынша күтілетін әрекет. Екі нәтижені салыстырамыз.",
         "caption": "Бұл — кофеханада табылған баг емес, ORD-01 бойынша күтілетін әрекет. Екі нәтижені салыстырамыз.",
+        "referenceCodes": []
+      },
+      {
+        "src": "img/lessons/input-types-kz.svg?v=6",
+        "mobile": "img/lessons/input-types-kz-mobile.svg?v=6",
+        "title": "Бас тарту қашан дұрыс?",
+        "alt": "Бас тарту қашан дұрыс?. Бос есім ережеге сай қабылданбады. Шеткі бос орынға рұқсат бар.",
+        "caption": "Бос есім ережеге сай қабылданбады. Шеткі бос орынға рұқсат бар.",
         "referenceCodes": []
       }
     ]
@@ -213,37 +251,37 @@ window.LEARN_ILLUSTRATIONS = {
   "qa-6": {
     "ru": [
       {
-        "src": "img/lessons/quantity-ru.svg?v=5",
-        "mobile": "img/lessons/quantity-ru-mobile.svg?v=5",
-        "title": "Билеты: 0, 1, 6, 7",
-        "alt": "Билеты: 0, 1, 6, 7. Учебное правило кинотеатра «от 1 до 6 билетов включительно»: граничные значения — края 1 и 6 и соседи снаружи 0 и 7.",
-        "caption": "Учебное правило кинотеатра «от 1 до 6 билетов включительно». Граничные значения: края 1 и 6 и соседи снаружи 0 и 7. Для своего поля бери границы из «Требований».",
+        "src": "img/lessons/quantity-ru.svg?v=6",
+        "mobile": "img/lessons/quantity-ru-mobile.svg?v=6",
+        "title": "Билеты от 1 до 10 включительно",
+        "alt": "Билеты от 1 до 10 включительно. На каждом краю три значения. Проверяем 0, 1, 2 и 9, 10, 11.",
+        "caption": "На каждом краю три значения. Проверяем 0, 1, 2 и 9, 10, 11.",
         "referenceCodes": []
       },
       {
-        "src": "img/lessons/height-ru.svg?v=2",
-        "mobile": "img/lessons/height-ru-mobile.svg?v=2",
-        "title": "Тот же принцип на аттракционе",
-        "alt": "Тот же принцип на аттракционе. Рост 120–190 см включительно: граничные значения 119, 120, 190 и 191.",
-        "caption": "Рост 120–190 см включительно: граничные значения 119, 120, 190 и 191.",
+        "src": "img/lessons/pairwise-ru.svg?v=6",
+        "mobile": "img/lessons/pairwise-ru-mobile.svg?v=6",
+        "title": "Три параметра, четыре проверки",
+        "alt": "Три параметра, четыре проверки. В учебном кинотеатре добавили способ оплаты. Покрыты все пары, но не все тройки.",
+        "caption": "В учебном кинотеатре добавили способ оплаты. Покрыты все пары, но не все тройки.",
         "referenceCodes": []
       }
     ],
     "kz": [
       {
-        "src": "img/lessons/quantity-kz.svg?v=5",
-        "mobile": "img/lessons/quantity-kz-mobile.svg?v=5",
-        "title": "Билеттер: 0, 1, 6, 7",
-        "alt": "Билеттер: 0, 1, 6, 7. Кинотеатрдың «1-ден 6-ға дейін билет, қоса алғанда» оқу ережесі: шекаралық мәндер — 1 мен 6 шеттері және сыртындағы 0 мен 7.",
-        "caption": "Кинотеатрдың «1-ден 6-ға дейін билет, қоса алғанда» оқу ережесі. Шекаралық мәндер: 1 мен 6 шеттері және сыртындағы 0 мен 7. Өз өрісіңнің шекараларын «Талаптардан» ал.",
+        "src": "img/lessons/quantity-kz.svg?v=6",
+        "mobile": "img/lessons/quantity-kz-mobile.svg?v=6",
+        "title": "1-ден 10-ға дейін билет",
+        "alt": "1-ден 10-ға дейін билет. Әр шекте үш мән. 0, 1, 2 және 9, 10, 11 мәндерін тексереміз.",
+        "caption": "Әр шекте үш мән. 0, 1, 2 және 9, 10, 11 мәндерін тексереміз.",
         "referenceCodes": []
       },
       {
-        "src": "img/lessons/height-kz.svg?v=2",
-        "mobile": "img/lessons/height-kz-mobile.svg?v=2",
-        "title": "Аттракциондағы сол қағида",
-        "alt": "Аттракциондағы сол қағида. Бойы 120–190 см, шеттері кіреді: шекаралық мәндер 119, 120, 190 және 191.",
-        "caption": "Бойы 120–190 см, шеттері кіреді: шекаралық мәндер 119, 120, 190 және 191.",
+        "src": "img/lessons/pairwise-kz.svg?v=6",
+        "mobile": "img/lessons/pairwise-kz-mobile.svg?v=6",
+        "title": "Үш параметр, төрт тексеру",
+        "alt": "Үш параметр, төрт тексеру. Оқу кинотеатрында төлем тәсілін қостық. Барлық жұп қамтылды, бірақ барлық үштік қамтылмады.",
+        "caption": "Оқу кинотеатрында төлем тәсілін қостық. Барлық жұп қамтылды, бірақ барлық үштік қамтылмады.",
         "referenceCodes": []
       }
     ]
@@ -252,26 +290,34 @@ window.LEARN_ILLUSTRATIONS = {
     "ru": [
       {
         "src": "img/lesson-mockup-cart-ru.svg",
-        "title": "Макет для самостоятельной проверки",
-        "alt": "Макет для самостоятельной проверки. Сравни с CRT-05. Расхождение здесь специально не отмечено: это твоя задача.",
-        "caption": "Сравни с CRT-05. Расхождение здесь специально не отмечено: это твоя задача."
+        "title": "Тренировочный макет",
+        "alt": "Тренировочный макет. Сравни с CRT-05 для тренировки. Для сдачи открой макет своего варианта в задаче 2.",
+        "caption": "Сравни с CRT-05 для тренировки. Для сдачи открой макет своего варианта в задаче 2."
       },
       {
-        "src": "img/lessons/ambiguous-ru.svg?v=2",
-        "mobile": "img/lessons/ambiguous-ru-mobile.svg?v=2",
+        "src": "img/lessons/ambiguous-ru.svg?v=6",
+        "mobile": "img/lessons/ambiguous-ru-mobile.svg?v=6",
         "title": "Как уточнить слово «быстро»",
-        "alt": "Как уточнить слово «быстро». Берём REV-2 из заполненного образца. Вместо догадки задаём автору проверяемый вопрос.",
-        "caption": "Берём REV-2 из заполненного образца. Вместо догадки задаём автору проверяемый вопрос.",
+        "alt": "Как уточнить слово «быстро». В кинотеатре спросили, сколько секунд ждать. Ментор уточнил — до двух секунд.",
+        "caption": "В кинотеатре спросили, сколько секунд ждать. Ментор уточнил — до двух секунд.",
+        "referenceCodes": []
+      },
+      {
+        "src": "img/lessons/search-pair-ru.svg?v=6",
+        "mobile": "img/lessons/search-pair-ru-mobile.svg?v=6",
+        "title": "Один запрос на двух экранах",
+        "alt": "Один запрос на двух экранах. По запросу «дюна» на макете есть фильм, на сайте список пуст. Надписи на кнопках тоже различаются.",
+        "caption": "По запросу «дюна» на макете есть фильм, на сайте список пуст. Надписи на кнопках тоже различаются.",
         "referenceCodes": [
-          "REV"
+          "AF"
         ]
       },
       {
-        "src": "img/lessons/uiux-ru.svg?v=2",
-        "mobile": "img/lessons/uiux-ru-mobile.svg?v=2",
-        "title": "UI и UX на одной корзине",
-        "alt": "UI и UX на одной корзине. UI описывает видимые элементы. UX — насколько понятен следующий шаг гостю.",
-        "caption": "UI описывает видимые элементы. UX — насколько понятен следующий шаг гостю.",
+        "src": "img/lessons/uiux-ru.svg?v=6",
+        "mobile": "img/lessons/uiux-ru-mobile.svg?v=6",
+        "title": "UI и UX одной корзины",
+        "alt": "UI и UX одной корзины. UI — что видно. UX — понятно ли, куда нажать дальше.",
+        "caption": "UI — что видно. UX — понятно ли, куда нажать дальше.",
         "referenceCodes": [
           "UI",
           "UX"
@@ -281,26 +327,34 @@ window.LEARN_ILLUSTRATIONS = {
     "kz": [
       {
         "src": "img/lesson-mockup-cart-kz.svg",
-        "title": "Өз бетінше тексеруге арналған макет",
-        "alt": "Өз бетінше тексеруге арналған макет. CRT-05-пен салыстыр. Айырмашылық белгіленбеген: оны табу — сенің тапсырмаң.",
-        "caption": "CRT-05-пен салыстыр. Айырмашылық белгіленбеген: оны табу — сенің тапсырмаң."
+        "title": "Жаттығу макеті",
+        "alt": "Жаттығу макеті. Жаттығу үшін CRT-05 ережесімен салыстыр. Тапсыру үшін 2-тапсырмадағы өз нұсқаңның макетін аш.",
+        "caption": "Жаттығу үшін CRT-05 ережесімен салыстыр. Тапсыру үшін 2-тапсырмадағы өз нұсқаңның макетін аш."
       },
       {
-        "src": "img/lessons/ambiguous-kz.svg?v=2",
-        "mobile": "img/lessons/ambiguous-kz-mobile.svg?v=2",
-        "title": "«Жылдам» сөзін қалай нақтылау керек",
-        "alt": "«Жылдам» сөзін қалай нақтылау керек. Толтырылған мысалдағы REV-2 аламыз. Жорамалдаудың орнына авторға тексерілетін сұрақ қоямыз.",
-        "caption": "Толтырылған мысалдағы REV-2 аламыз. Жорамалдаудың орнына авторға тексерілетін сұрақ қоямыз.",
+        "src": "img/lessons/ambiguous-kz.svg?v=6",
+        "mobile": "img/lessons/ambiguous-kz-mobile.svg?v=6",
+        "title": "«Жылдам» сөзін қалай нақтылаймыз?",
+        "alt": "«Жылдам» сөзін қалай нақтылаймыз?. Кинотеатрда қанша секунд күту керегін сұрадық. Ментор екі секундқа дейін деп нақтылады.",
+        "caption": "Кинотеатрда қанша секунд күту керегін сұрадық. Ментор екі секундқа дейін деп нақтылады.",
+        "referenceCodes": []
+      },
+      {
+        "src": "img/lessons/search-pair-kz.svg?v=6",
+        "mobile": "img/lessons/search-pair-kz-mobile.svg?v=6",
+        "title": "Екі экрандағы бір сұрау",
+        "alt": "Екі экрандағы бір сұрау. «дюна» деп іздегенде макетте фильм бар, сайтта тізім бос. Түймелердегі жазулар да әртүрлі.",
+        "caption": "«дюна» деп іздегенде макетте фильм бар, сайтта тізім бос. Түймелердегі жазулар да әртүрлі.",
         "referenceCodes": [
-          "REV"
+          "AF"
         ]
       },
       {
-        "src": "img/lessons/uiux-kz.svg?v=2",
-        "mobile": "img/lessons/uiux-kz-mobile.svg?v=2",
-        "title": "Бір себеттегі UI және UX",
-        "alt": "Бір себеттегі UI және UX. UI көрінетін элементтерді сипаттайды. UX — қонаққа келесі қадамның түсініктілігі.",
-        "caption": "UI көрінетін элементтерді сипаттайды. UX — қонаққа келесі қадамның түсініктілігі.",
+        "src": "img/lessons/uiux-kz.svg?v=6",
+        "mobile": "img/lessons/uiux-kz-mobile.svg?v=6",
+        "title": "Бір себеттің UI және UX жақтары",
+        "alt": "Бір себеттің UI және UX жақтары. UI — не көрінеді. UX — әрі қарай не басу керегі түсінікті ме?",
+        "caption": "UI — не көрінеді. UX — әрі қарай не басу керегі түсінікті ме?",
         "referenceCodes": [
           "UI",
           "UX"
@@ -311,11 +365,11 @@ window.LEARN_ILLUSTRATIONS = {
   "qa-8": {
     "ru": [
       {
-        "src": "img/lessons/board-ru.svg?v=2",
-        "mobile": "img/lessons/board-ru-mobile.svg?v=2",
-        "title": "Как выглядит доска трекера",
-        "alt": "Как выглядит доска трекера. Карточка учебного бага из пары 4. Названия колонок и распределение статусов команда выбирает сама.",
-        "caption": "Карточка учебного бага из пары 4. Названия колонок и распределение статусов команда выбирает сама.",
+        "src": "img/lessons/board-ru.svg?v=6",
+        "mobile": "img/lessons/board-ru-mobile.svg?v=6",
+        "title": "История карточки Trello",
+        "alt": "История карточки Trello. В кинотеатре уточнили регистр запроса в комментарии. После исправления повторили поиск.",
+        "caption": "В кинотеатре уточнили регистр запроса в комментарии. После исправления повторили поиск.",
         "referenceCodes": [
           "BUG",
           "SRC"
@@ -330,11 +384,11 @@ window.LEARN_ILLUSTRATIONS = {
     ],
     "kz": [
       {
-        "src": "img/lessons/board-kz.svg?v=2",
-        "mobile": "img/lessons/board-kz-mobile.svg?v=2",
-        "title": "Трекер тақтасы қалай көрінеді",
-        "alt": "Трекер тақтасы қалай көрінеді. 4-сабақтағы оқу багының карточкасы. Баған атаулары мен мәртебелердің орналасуын команда өзі таңдайды.",
-        "caption": "4-сабақтағы оқу багының карточкасы. Баған атаулары мен мәртебелердің орналасуын команда өзі таңдайды.",
+        "src": "img/lessons/board-kz.svg?v=6",
+        "mobile": "img/lessons/board-kz-mobile.svg?v=6",
+        "title": "Trello карточкасының тарихы",
+        "alt": "Trello карточкасының тарихы. Кинотеатр мысалында сұрау регистрін пікірде нақтыладық. Түзетуден кейін іздеуді қайталадық.",
+        "caption": "Кинотеатр мысалында сұрау регистрін пікірде нақтыладық. Түзетуден кейін іздеуді қайталадық.",
         "referenceCodes": [
           "BUG",
           "SRC"
@@ -351,8 +405,8 @@ window.LEARN_ILLUSTRATIONS = {
   "qa-9": {
     "ru": [
       {
-        "src": "img/lessons/devtools-open-ru.svg?v=2",
-        "mobile": "img/lessons/devtools-open-ru-mobile.svg?v=2",
+        "src": "img/lessons/devtools-open-ru.svg?v=6",
+        "mobile": "img/lessons/devtools-open-ru-mobile.svg?v=6",
         "title": "Как открыть DevTools и что где",
         "alt": "Как открыть DevTools и что где. F12 открывает DevTools. Слева — выбор элемента и режим телефона, дальше — вкладки, справа — ошибки и настройки. Иконки — как в Chrome.",
         "caption": "F12 открывает DevTools. Слева — выбор элемента и режим телефона, дальше — вкладки, справа — ошибки и настройки. Иконки — как в Chrome.",
@@ -361,8 +415,8 @@ window.LEARN_ILLUSTRATIONS = {
         ]
       },
       {
-        "src": "img/lessons/devtools-elements-ru.svg?v=2",
-        "mobile": "img/lessons/devtools-elements-ru-mobile.svg?v=2",
+        "src": "img/lessons/devtools-elements-ru.svg?v=6",
+        "mobile": "img/lessons/devtools-elements-ru-mobile.svg?v=6",
         "title": "Elements: код страницы",
         "alt": "Elements: код страницы. Учебный кинотеатр: стрелкой выбираем название, правим текст и убираем disabled. После F5 всё вернётся.",
         "caption": "Учебный кинотеатр: стрелкой выбираем название, правим текст и убираем disabled. После F5 всё вернётся.",
@@ -371,16 +425,16 @@ window.LEARN_ILLUSTRATIONS = {
         ]
       },
       {
-        "src": "img/lessons/devtools-console-ru.svg?v=2",
-        "mobile": "img/lessons/devtools-console-ru-mobile.svg?v=2",
+        "src": "img/lessons/devtools-console-ru.svg?v=6",
+        "mobile": "img/lessons/devtools-console-ru-mobile.svg?v=6",
         "title": "Console: ошибки и команды",
         "alt": "Console: ошибки и команды. Красная строка — ошибка с файлом и номером строки. Внизу печатаем команду, Enter — ответ ниже.",
         "caption": "Красная строка — ошибка с файлом и номером строки. Внизу печатаем команду, Enter — ответ ниже.",
         "referenceCodes": []
       },
       {
-        "src": "img/lessons/devtools-network-ru.svg?v=2",
-        "mobile": "img/lessons/devtools-network-ru-mobile.svg?v=2",
+        "src": "img/lessons/devtools-network-ru.svg?v=6",
+        "mobile": "img/lessons/devtools-network-ru-mobile.svg?v=6",
         "title": "Network: запрос и ответ сервера",
         "alt": "Network: запрос и ответ сервера. Фильтр по адресу, F5, клик по запросу: Headers — метод, адрес и код; Preview — что прислал сервер.",
         "caption": "Фильтр по адресу, F5, клик по запросу: Headers — метод, адрес и код; Preview — что прислал сервер.",
@@ -395,8 +449,8 @@ window.LEARN_ILLUSTRATIONS = {
         ]
       },
       {
-        "src": "img/lessons/devtools-more-ru.svg?v=2",
-        "mobile": "img/lessons/devtools-more-ru-mobile.svg?v=2",
+        "src": "img/lessons/devtools-more-ru.svg?v=6",
+        "mobile": "img/lessons/devtools-more-ru-mobile.svg?v=6",
         "title": "Другие вкладки: Sources, Application, Security",
         "alt": "Другие вкладки: Sources, Application, Security. Sources — файлы кода, Application — что сайт хранит в браузере, Security — защищено ли соединение, Lighthouse — отчёт о качестве.",
         "caption": "Sources — файлы кода, Application — что сайт хранит в браузере, Security — защищено ли соединение, Lighthouse — отчёт о качестве.",
@@ -409,8 +463,8 @@ window.LEARN_ILLUSTRATIONS = {
         ]
       },
       {
-        "src": "img/lessons/api-flow-ru.svg?v=2",
-        "mobile": "img/lessons/api-flow-ru-mobile.svg?v=2",
+        "src": "img/lessons/api-flow-ru.svg?v=6",
+        "mobile": "img/lessons/api-flow-ru-mobile.svg?v=6",
         "title": "Как браузер получает меню через API",
         "alt": "Как браузер получает меню через API. Браузер просит каталог, сервер возвращает ответ. API — интерфейс и правила такого обмена; схема упрощена.",
         "caption": "Браузер просит каталог, сервер возвращает ответ. API — интерфейс и правила такого обмена; схема упрощена.",
@@ -418,12 +472,20 @@ window.LEARN_ILLUSTRATIONS = {
           "API",
           "GET"
         ]
+      },
+      {
+        "src": "img/lessons/network-compare-ru.svg?v=6",
+        "mobile": "img/lessons/network-compare-ru-mobile.svg?v=6",
+        "title": "Одно поле, три источника",
+        "alt": "Одно поле, три источника. В учебном примере сервер вернул 90 ккал, а на экране 60. Проверяем отображение.",
+        "caption": "В учебном примере сервер вернул 90 ккал, а на экране 60. Проверяем отображение.",
+        "referenceCodes": []
       }
     ],
     "kz": [
       {
-        "src": "img/lessons/devtools-open-kz.svg?v=2",
-        "mobile": "img/lessons/devtools-open-kz-mobile.svg?v=2",
+        "src": "img/lessons/devtools-open-kz.svg?v=6",
+        "mobile": "img/lessons/devtools-open-kz-mobile.svg?v=6",
         "title": "DevTools-ты қалай ашу және не қайда",
         "alt": "DevTools-ты қалай ашу және не қайда. F12 DevTools-ты ашады. Сол жақта — элементті таңдау мен телефон режимі, әрі қарай — қойындылар, оң жақта — қателер мен баптаулар. Белгішелер — Chrome-дағыдай.",
         "caption": "F12 DevTools-ты ашады. Сол жақта — элементті таңдау мен телефон режимі, әрі қарай — қойындылар, оң жақта — қателер мен баптаулар. Белгішелер — Chrome-дағыдай.",
@@ -432,8 +494,8 @@ window.LEARN_ILLUSTRATIONS = {
         ]
       },
       {
-        "src": "img/lessons/devtools-elements-kz.svg?v=2",
-        "mobile": "img/lessons/devtools-elements-kz-mobile.svg?v=2",
+        "src": "img/lessons/devtools-elements-kz.svg?v=6",
+        "mobile": "img/lessons/devtools-elements-kz-mobile.svg?v=6",
         "title": "Elements: беттің коды",
         "alt": "Elements: беттің коды. Оқу кинотеатры: көрсеткімен атауды таңдаймыз, мәтінді түзетіп, disabled-ті алып тастаймыз. F5-тен кейін бәрі қайтады.",
         "caption": "Оқу кинотеатры: көрсеткімен атауды таңдаймыз, мәтінді түзетіп, disabled-ті алып тастаймыз. F5-тен кейін бәрі қайтады.",
@@ -442,16 +504,16 @@ window.LEARN_ILLUSTRATIONS = {
         ]
       },
       {
-        "src": "img/lessons/devtools-console-kz.svg?v=2",
-        "mobile": "img/lessons/devtools-console-kz-mobile.svg?v=2",
+        "src": "img/lessons/devtools-console-kz.svg?v=6",
+        "mobile": "img/lessons/devtools-console-kz-mobile.svg?v=6",
         "title": "Console: қателер мен командалар",
         "alt": "Console: қателер мен командалар. Қызыл жол — файл мен жол нөмірі бар қате. Төменде команда жазамыз, Enter — жауап астында.",
         "caption": "Қызыл жол — файл мен жол нөмірі бар қате. Төменде команда жазамыз, Enter — жауап астында.",
         "referenceCodes": []
       },
       {
-        "src": "img/lessons/devtools-network-kz.svg?v=2",
-        "mobile": "img/lessons/devtools-network-kz-mobile.svg?v=2",
+        "src": "img/lessons/devtools-network-kz.svg?v=6",
+        "mobile": "img/lessons/devtools-network-kz-mobile.svg?v=6",
         "title": "Network: сұрау және сервер жауабы",
         "alt": "Network: сұрау және сервер жауабы. Мекенжай бойынша сүзгі, F5, сұрауды бас: Headers — әдіс, мекенжай және код; Preview — сервер не жіберді.",
         "caption": "Мекенжай бойынша сүзгі, F5, сұрауды бас: Headers — әдіс, мекенжай және код; Preview — сервер не жіберді.",
@@ -466,8 +528,8 @@ window.LEARN_ILLUSTRATIONS = {
         ]
       },
       {
-        "src": "img/lessons/devtools-more-kz.svg?v=2",
-        "mobile": "img/lessons/devtools-more-kz-mobile.svg?v=2",
+        "src": "img/lessons/devtools-more-kz.svg?v=6",
+        "mobile": "img/lessons/devtools-more-kz-mobile.svg?v=6",
         "title": "Басқа қойындылар: Sources, Application, Security",
         "alt": "Басқа қойындылар: Sources, Application, Security. Sources — код файлдары, Application — сайт браузерде не сақтайды, Security — байланыс қорғалған ба, Lighthouse — сапа есебі.",
         "caption": "Sources — код файлдары, Application — сайт браузерде не сақтайды, Security — байланыс қорғалған ба, Lighthouse — сапа есебі.",
@@ -480,8 +542,8 @@ window.LEARN_ILLUSTRATIONS = {
         ]
       },
       {
-        "src": "img/lessons/api-flow-kz.svg?v=2",
-        "mobile": "img/lessons/api-flow-kz-mobile.svg?v=2",
+        "src": "img/lessons/api-flow-kz.svg?v=6",
+        "mobile": "img/lessons/api-flow-kz-mobile.svg?v=6",
         "title": "Браузер API арқылы мәзірді қалай алады",
         "alt": "Браузер API арқылы мәзірді қалай алады. Браузер каталогты сұрайды, сервер жауап береді. API — осы алмасудың интерфейсі мен ережелері; сызба жеңілдетілген.",
         "caption": "Браузер каталогты сұрайды, сервер жауап береді. API — осы алмасудың интерфейсі мен ережелері; сызба жеңілдетілген.",
@@ -489,17 +551,47 @@ window.LEARN_ILLUSTRATIONS = {
           "API",
           "GET"
         ]
+      },
+      {
+        "src": "img/lessons/network-compare-kz.svg?v=6",
+        "mobile": "img/lessons/network-compare-kz-mobile.svg?v=6",
+        "title": "Бір өріс, үш дереккөз",
+        "alt": "Бір өріс, үш дереккөз. Мысалда сервер 90 ккал қайтарды, экранда 60. Көрсетілуін тексереміз.",
+        "caption": "Мысалда сервер 90 ккал қайтарды, экранда 60. Көрсетілуін тексереміз.",
+        "referenceCodes": []
       }
     ]
   },
   "qa-10": {
     "ru": [
       {
-        "src": "img/lessons/api-responses-ru.svg?v=2",
-        "mobile": "img/lessons/api-responses-ru-mobile.svg?v=2",
-        "title": "Ответ API: код и данные",
-        "alt": "Ответ API: код и данные. Читаем и код, и данные: латте id 4 найден с кодом 200, напитка 50 нет — код 404 и error.code. Красный код сам по себе ещё не доказывает баг.",
-        "caption": "Читаем и код, и данные: латте id 4 найден с кодом 200, напитка 50 нет — код 404 и error.code. Красный код сам по себе ещё не доказывает баг.",
+        "src": "img/lessons/bruno-ru.svg?v=6",
+        "mobile": "img/lessons/bruno-ru-mobile.svg?v=6",
+        "title": "Bruno · запрос и ответ",
+        "alt": "Bruno · запрос и ответ. Схема окна. Найди метод, параметры, код, время, тело и заголовки.",
+        "caption": "Схема окна. Найди метод, параметры, код, время, тело и заголовки.",
+        "referenceCodes": [
+          "GET",
+          "OK"
+        ]
+      },
+      {
+        "src": "img/lessons/connection-shot-ru.svg?v=6",
+        "mobile": "img/lessons/connection-shot-ru-mobile.svg?v=6",
+        "title": "Скриншот 1.6 · Что выделить",
+        "alt": "Скриншот 1.6 · Что выделить. Учебный снимок Bruno. В рамке поля version и student. Адрес сокращён, значения условные.",
+        "caption": "Учебный снимок Bruno. В рамке поля version и student. Адрес сокращён, значения условные.",
+        "referenceCodes": [
+          "GET",
+          "OK"
+        ]
+      },
+      {
+        "src": "img/lessons/api-responses-ru.svg?v=6",
+        "mobile": "img/lessons/api-responses-ru-mobile.svg?v=6",
+        "title": "Ответ API · фрагменты",
+        "alt": "Ответ API · фрагменты. Для отсутствующего товара ожидаем 404. В полной карточке сверь все 9 полей API-02.",
+        "caption": "Для отсутствующего товара ожидаем 404. В полной карточке сверь все 9 полей API-02.",
         "referenceCodes": [
           "API",
           "GET",
@@ -509,11 +601,33 @@ window.LEARN_ILLUSTRATIONS = {
     ],
     "kz": [
       {
-        "src": "img/lessons/api-responses-kz.svg?v=2",
-        "mobile": "img/lessons/api-responses-kz-mobile.svg?v=2",
-        "title": "API жауабы: код және деректер",
-        "alt": "API жауабы: код және деректер. Кодты да, деректерді де оқимыз: id 4 латте 200 кодымен табылды, 50-сусын жоқ — 404 коды және error.code. Қызыл кодтың өзі багты дәлелдемейді.",
-        "caption": "Кодты да, деректерді де оқимыз: id 4 латте 200 кодымен табылды, 50-сусын жоқ — 404 коды және error.code. Қызыл кодтың өзі багты дәлелдемейді.",
+        "src": "img/lessons/bruno-kz.svg?v=6",
+        "mobile": "img/lessons/bruno-kz-mobile.svg?v=6",
+        "title": "Bruno · сұрау және жауап",
+        "alt": "Bruno · сұрау және жауап. Терезе сызбасы. Әдіс, параметр, код, уақыт, дене және тақырыптарды тап.",
+        "caption": "Терезе сызбасы. Әдіс, параметр, код, уақыт, дене және тақырыптарды тап.",
+        "referenceCodes": [
+          "GET",
+          "OK"
+        ]
+      },
+      {
+        "src": "img/lessons/connection-shot-kz.svg?v=6",
+        "mobile": "img/lessons/connection-shot-kz-mobile.svg?v=6",
+        "title": "1.6 скриншоты · Нені белгілеу керек?",
+        "alt": "1.6 скриншоты · Нені белгілеу керек?. Bruno терезесінің оқу үлгісі. Жақтауда version және student өрістері бар. Мекенжай қысқартылған, мәндер шартты.",
+        "caption": "Bruno терезесінің оқу үлгісі. Жақтауда version және student өрістері бар. Мекенжай қысқартылған, мәндер шартты.",
+        "referenceCodes": [
+          "GET",
+          "OK"
+        ]
+      },
+      {
+        "src": "img/lessons/api-responses-kz.svg?v=6",
+        "mobile": "img/lessons/api-responses-kz-mobile.svg?v=6",
+        "title": "API жауабының үзінділері",
+        "alt": "API жауабының үзінділері. Жоқ тауар үшін 404 күтеміз. Толық карточкадағы 9 өрісті API-02 бойынша салыстыр.",
+        "caption": "Жоқ тауар үшін 404 күтеміз. Толық карточкадағы 9 өрісті API-02 бойынша салыстыр.",
         "referenceCodes": [
           "API",
           "GET",
@@ -525,11 +639,11 @@ window.LEARN_ILLUSTRATIONS = {
   "qa-11": {
     "ru": [
       {
-        "src": "img/lessons/api-methods-ru.svg?v=2",
-        "mobile": "img/lessons/api-methods-ru-mobile.svg?v=2",
-        "title": "Метод говорит, что сделать",
-        "alt": "Метод говорит, что сделать. GET читает, POST добавляет, PATCH меняет часть, DELETE удаляет. На этой паре — все четыре: корзина, своя строка, новое количество, удаление.",
-        "caption": "GET читает, POST добавляет, PATCH меняет часть, DELETE удаляет. На этой паре — все четыре: корзина, своя строка, новое количество, удаление.",
+        "src": "img/lessons/api-methods-ru.svg?v=6",
+        "mobile": "img/lessons/api-methods-ru-mobile.svg?v=6",
+        "title": "Как меняется корзина",
+        "alt": "Как меняется корзина. PATCH меняет количество A. После DELETE одной строки B остаётся. Подтверди через GET.",
+        "caption": "PATCH меняет количество A. После DELETE одной строки B остаётся. Подтверди через GET.",
         "referenceCodes": [
           "DELETE",
           "GET",
@@ -540,11 +654,11 @@ window.LEARN_ILLUSTRATIONS = {
     ],
     "kz": [
       {
-        "src": "img/lessons/api-methods-kz.svg?v=2",
-        "mobile": "img/lessons/api-methods-kz-mobile.svg?v=2",
-        "title": "Әдіс не істеу керегін айтады",
-        "alt": "Әдіс не істеу керегін айтады. GET оқиды, POST қосады, PATCH бөлігін өзгертеді, DELETE жояды. Осы сабақта — төртеуі де: себет, өз жолың, жаңа сан, жою.",
-        "caption": "GET оқиды, POST қосады, PATCH бөлігін өзгертеді, DELETE жояды. Осы сабақта — төртеуі де: себет, өз жолың, жаңа сан, жою.",
+        "src": "img/lessons/api-methods-kz.svg?v=6",
+        "mobile": "img/lessons/api-methods-kz-mobile.svg?v=6",
+        "title": "Себет қалай өзгереді?",
+        "alt": "Себет қалай өзгереді?. PATCH арқылы A санын өзгертеміз. A жолын жойғанда B қалады. GET арқылы тексер.",
+        "caption": "PATCH арқылы A санын өзгертеміз. A жолын жойғанда B қалады. GET арқылы тексер.",
         "referenceCodes": [
           "DELETE",
           "GET",
@@ -557,11 +671,11 @@ window.LEARN_ILLUSTRATIONS = {
   "qa-12": {
     "ru": [
       {
-        "src": "img/lessons/api-ids-ru.svg?v=3",
-        "mobile": "img/lessons/api-ids-ru-mobile.svg?v=3",
-        "title": "Номер напитка и id строки — разные",
-        "alt": "Номер напитка и id строки — разные. productId 4 — напиток, id 4-S-0 — строка корзины. В Bruno id строки сохраняем из ответа POST в {{lineId}} и берём его в PATCH и DELETE.",
-        "caption": "productId 4 — напиток, id 4-S-0 — строка корзины. В Bruno id строки сохраняем из ответа POST в {{lineId}} и берём его в PATCH и DELETE.",
+        "src": "img/lessons/api-ids-ru.svg?v=6",
+        "mobile": "img/lessons/api-ids-ru-mobile.svg?v=6",
+        "title": "Как выбрать id строки",
+        "alt": "Как выбрать id строки. items[0] указывает на первую позицию. Убедись, что она твоя, прежде чем использовать lineId.",
+        "caption": "items[0] указывает на первую позицию. Убедись, что она твоя, прежде чем использовать lineId.",
         "referenceCodes": [
           "DELETE"
         ]
@@ -569,11 +683,11 @@ window.LEARN_ILLUSTRATIONS = {
     ],
     "kz": [
       {
-        "src": "img/lessons/api-ids-kz.svg?v=3",
-        "mobile": "img/lessons/api-ids-kz-mobile.svg?v=3",
-        "title": "Сусын нөмірі мен жол id-сі — бөлек",
-        "alt": "Сусын нөмірі мен жол id-сі — бөлек. productId 4 — сусын, id 4-S-0 — себет жолы. Bruno-да жол id-ін POST жауабынан {{lineId}} ішіне сақтап, PATCH пен DELETE-те қолданамыз.",
-        "caption": "productId 4 — сусын, id 4-S-0 — себет жолы. Bruno-да жол id-ін POST жауабынан {{lineId}} ішіне сақтап, PATCH пен DELETE-те қолданамыз.",
+        "src": "img/lessons/api-ids-kz.svg?v=6",
+        "mobile": "img/lessons/api-ids-kz-mobile.svg?v=6",
+        "title": "Жол id мәнін таңдау",
+        "alt": "Жол id мәнін таңдау. items[0] бірінші жолды көрсетеді. lineId қолданар алдында сол жол керекті тауарға тиесілі екенін тексер.",
+        "caption": "items[0] бірінші жолды көрсетеді. lineId қолданар алдында сол жол керекті тауарға тиесілі екенін тексер.",
         "referenceCodes": [
           "DELETE"
         ]
@@ -583,12 +697,13 @@ window.LEARN_ILLUSTRATIONS = {
   "qa-13": {
     "ru": [
       {
-        "src": "img/lessons/api-negative-quantity-ru.svg?v=5",
-        "mobile": "img/lessons/api-negative-quantity-ru-mobile.svg?v=5",
-        "title": "Неверное количество: отказ и пустая корзина",
-        "alt": "Неверное количество: отказ и пустая корзина. Негатив: POST с quantity 0 → 400 INVALID_QUANTITY, затем GET /cart → 200 и пустой items. Ожидание (400) пишем до отправки и ставим в Assert.",
-        "caption": "Негатив: POST с quantity 0 → 400 INVALID_QUANTITY, затем GET /cart → 200 и пустой items. Ожидание (400) пишем до отправки и ставим в Assert.",
+        "src": "img/lessons/api-negative-quantity-ru.svg?v=6",
+        "mobile": "img/lessons/api-negative-quantity-ru-mobile.svg?v=6",
+        "title": "После отказа остались 2 штуки",
+        "alt": "После отказа остались 2 штуки. Для примера берём quantity 0. Ожидаемый код для своего случая определи по API-03.",
+        "caption": "Для примера берём quantity 0. Ожидаемый код для своего случая определи по API-03.",
         "referenceCodes": [
+          "DELETE",
           "GET",
           "HTTP",
           "POST"
@@ -597,12 +712,13 @@ window.LEARN_ILLUSTRATIONS = {
     ],
     "kz": [
       {
-        "src": "img/lessons/api-negative-quantity-kz.svg?v=5",
-        "mobile": "img/lessons/api-negative-quantity-kz-mobile.svg?v=5",
-        "title": "Қате сан: бас тарту және бос себет",
-        "alt": "Қате сан: бас тарту және бос себет. Негатив: quantity 0 бар POST → 400 INVALID_QUANTITY, кейін GET /cart → 200 және бос items. Күтілетінді (400) жібермей тұрып жазып, Assert-ке қоямыз.",
-        "caption": "Негатив: quantity 0 бар POST → 400 INVALID_QUANTITY, кейін GET /cart → 200 және бос items. Күтілетінді (400) жібермей тұрып жазып, Assert-ке қоямыз.",
+        "src": "img/lessons/api-negative-quantity-kz.svg?v=6",
+        "mobile": "img/lessons/api-negative-quantity-kz-mobile.svg?v=6",
+        "title": "Бас тартқаннан кейін 2 дана қалды",
+        "alt": "Бас тартқаннан кейін 2 дана қалды. Мысал үшін quantity 0 аламыз. Өз жағдайыңның кодын API-03 арқылы анықта.",
+        "caption": "Мысал үшін quantity 0 аламыз. Өз жағдайыңның кодын API-03 арқылы анықта.",
         "referenceCodes": [
+          "DELETE",
           "GET",
           "HTTP",
           "POST"
@@ -613,8 +729,8 @@ window.LEARN_ILLUSTRATIONS = {
   "qa-14": {
     "ru": [
       {
-        "src": "img/lessons/playwright-run-ru.svg?v=1",
-        "mobile": "img/lessons/playwright-run-ru-mobile.svg?v=1",
+        "src": "img/lessons/playwright-run-ru.svg?v=6",
+        "mobile": "img/lessons/playwright-run-ru-mobile.svg?v=6",
         "title": "Автотест: действие и проверка",
         "alt": "Автотест: действие и проверка. Проверочный тест проекта: page.goto открывает меню, expect проверяет заголовок. Совпало — в терминале 1 passed.",
         "caption": "Проверочный тест проекта: page.goto открывает меню, expect проверяет заголовок. Совпало — в терминале 1 passed.",
@@ -623,8 +739,8 @@ window.LEARN_ILLUSTRATIONS = {
         ]
       },
       {
-        "src": "img/lessons/playwright-failed-ru.svg?v=1",
-        "mobile": "img/lessons/playwright-failed-ru-mobile.svg?v=1",
+        "src": "img/lessons/playwright-failed-ru.svg?v=6",
+        "mobile": "img/lessons/playwright-failed-ru-mobile.svg?v=6",
         "title": "Тест упал: что ждал и что получил",
         "alt": "Тест упал: что ждал и что получил. Учебный кинотеатр из образца: тест ждал 2 выбранных места, получил 1. Кто ошибся, решает правило CIN-04, а не сам тест.",
         "caption": "Учебный кинотеатр из образца: тест ждал 2 выбранных места, получил 1. Кто ошибся, решает правило CIN-04, а не сам тест.",
@@ -632,12 +748,20 @@ window.LEARN_ILLUSTRATIONS = {
           "CIN",
           "VS"
         ]
+      },
+      {
+        "src": "img/lessons/diagnose-ru.svg?v=6",
+        "mobile": "img/lessons/diagnose-ru-mobile.svg?v=6",
+        "title": "Разбери результат запуска",
+        "alt": "Разбери результат запуска. Начни с первого сообщения и сверь проверяемое правило.",
+        "caption": "Начни с первого сообщения и сверь проверяемое правило.",
+        "referenceCodes": []
       }
     ],
     "kz": [
       {
-        "src": "img/lessons/playwright-run-kz.svg?v=1",
-        "mobile": "img/lessons/playwright-run-kz-mobile.svg?v=1",
+        "src": "img/lessons/playwright-run-kz.svg?v=6",
+        "mobile": "img/lessons/playwright-run-kz-mobile.svg?v=6",
         "title": "Автотест: әрекет және тексеру",
         "alt": "Автотест: әрекет және тексеру. Жобаның тексеру тесті: page.goto мәзірді ашады, expect тақырыпты тексереді. Сәйкес келді — терминалда 1 passed.",
         "caption": "Жобаның тексеру тесті: page.goto мәзірді ашады, expect тақырыпты тексереді. Сәйкес келді — терминалда 1 passed.",
@@ -646,8 +770,8 @@ window.LEARN_ILLUSTRATIONS = {
         ]
       },
       {
-        "src": "img/lessons/playwright-failed-kz.svg?v=1",
-        "mobile": "img/lessons/playwright-failed-kz-mobile.svg?v=1",
+        "src": "img/lessons/playwright-failed-kz.svg?v=6",
+        "mobile": "img/lessons/playwright-failed-kz-mobile.svg?v=6",
         "title": "Тест құлады: не күтті және не алды",
         "alt": "Тест құлады: не күтті және не алды. Үлгідегі оқу кинотеатры: тест 2 таңдалған орын күтті, 1 алды. Кім қателескенін тест емес, CIN-04 ережесі шешеді.",
         "caption": "Үлгідегі оқу кинотеатры: тест 2 таңдалған орын күтті, 1 алды. Кім қателескенін тест емес, CIN-04 ережесі шешеді.",
@@ -655,6 +779,68 @@ window.LEARN_ILLUSTRATIONS = {
           "CIN",
           "VS"
         ]
+      },
+      {
+        "src": "img/lessons/diagnose-kz.svg?v=6",
+        "mobile": "img/lessons/diagnose-kz-mobile.svg?v=6",
+        "title": "Іске қосу нәтижесін талда",
+        "alt": "Іске қосу нәтижесін талда. Алғашқы хабарламадан баста, тексерілетін ережені салыстыр.",
+        "caption": "Алғашқы хабарламадан баста, тексерілетін ережені салыстыр.",
+        "referenceCodes": []
+      }
+    ]
+  },
+  "qa-15": {
+    "ru": [
+      {
+        "src": "img/lessons/case-to-report-ru.svg?v=6",
+        "mobile": "img/lessons/case-to-report-ru-mobile.svg?v=6",
+        "title": "Из тест-кейса в баг-репорт",
+        "alt": "Из тест-кейса в баг-репорт. В примере с билетами шаги, ожидание и факт переходят в отчёт.",
+        "caption": "В примере с билетами шаги, ожидание и факт переходят в отчёт.",
+        "referenceCodes": [
+          "BUG",
+          "CIN",
+          "TC",
+          "VIP"
+        ]
+      }
+    ],
+    "kz": [
+      {
+        "src": "img/lessons/case-to-report-kz.svg?v=6",
+        "mobile": "img/lessons/case-to-report-kz-mobile.svg?v=6",
+        "title": "Тест-кейстен баг-репортқа",
+        "alt": "Тест-кейстен баг-репортқа. Билет мысалында қадамдар, күтілетін және нақты нәтиже есепке көшеді.",
+        "caption": "Билет мысалында қадамдар, күтілетін және нақты нәтиже есепке көшеді.",
+        "referenceCodes": [
+          "BUG",
+          "CIN",
+          "TC",
+          "VIP"
+        ]
+      }
+    ]
+  },
+  "qa-16": {
+    "ru": [
+      {
+        "src": "img/lessons/check-value-ru.svg?v=6",
+        "mobile": "img/lessons/check-value-ru-mobile.svg?v=6",
+        "title": "Видимость или точная сумма?",
+        "alt": "Видимость или точная сумма?. Проверка видимости пройдёт и с неверной суммой. Сравни значение с правилом.",
+        "caption": "Проверка видимости пройдёт и с неверной суммой. Сравни значение с правилом.",
+        "referenceCodes": []
+      }
+    ],
+    "kz": [
+      {
+        "src": "img/lessons/check-value-kz.svg?v=6",
+        "mobile": "img/lessons/check-value-kz-mobile.svg?v=6",
+        "title": "Көрінуі ме, нақты сома ма?",
+        "alt": "Көрінуі ме, нақты сома ма?. Сома қате болса да, көріну тексеруі өтеді. Мәнді ережемен салыстыр.",
+        "caption": "Сома қате болса да, көріну тексеруі өтеді. Мәнді ережемен салыстыр.",
+        "referenceCodes": []
       }
     ]
   }
