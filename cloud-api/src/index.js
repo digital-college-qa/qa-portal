@@ -8,7 +8,8 @@ import QAStore from '../../js/labs/store.js';
 import seed from './seed.json';
 import { PAIR10 } from './lesson-bugs.js';
 import { handleLesson } from './lessons.js';
-import { handleAccount, checkKey } from './accounts.js';
+import { handleAccount, checkKey, checkMentorKey } from './accounts.js';
+import { ANSWERS } from './mentor/index.js';
 import { handleSite } from './site.js';
 export { Account } from './accounts.js';
 
@@ -20,7 +21,7 @@ const MAX_BODY = 10000;
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Api-Key, X-Admin-Key, X-Client-Id',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Api-Key, X-Admin-Key, X-Client-Id, X-Mentor-Key',
   'Access-Control-Max-Age': '86400',
   'Access-Control-Expose-Headers': 'X-Request-Id',
 };
@@ -39,6 +40,14 @@ const PROFILE = 'Every request needs header X-Api-Key: <your key>. Get the key o
 const ACCOUNT = ['POST /account/register {name, variant, password, group}', 'POST /account/login {name, password}', 'GET /account/me (X-Api-Key)'];
 const AUTH = ['POST /auth/login', 'PATCH /products/{id} — only with Authorization: Bearer <token> of an administrator'];
 
+// Ответы ментора по паре: только с ключом ментора (профиль с ролью admin). Данные — src/mentor/, не в git.
+async function mentor(req, env, segments) {
+  if (req.method !== 'GET' || segments[1] !== 'answers' || segments.length !== 3) return fail(404, 'NOT_FOUND', 'Use GET /mentor/answers/<pair>');
+  if (!(await checkMentorKey(env, req.headers.get('X-Mentor-Key')))) return fail(403, 'MENTOR_ONLY', 'Mentor only');
+  const data = ANSWERS[Number(segments[2])];
+  return data ? json(200, data) : fail(404, 'NO_ANSWERS', 'No answers for this pair yet');
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -46,6 +55,7 @@ export default {
     const segments = url.pathname.split('/').filter(Boolean);
     const pair = PAIRS.has(segments[0]) ? Number(segments.shift().slice(1)) : 0;
     if (!pair && segments[0] === 'account') return handleAccount(req, env, segments[1], { json, fail });
+    if (!pair && segments[0] === 'mentor') return mentor(req, env, segments);
     const [version, student, ...rest] = segments;
     if (!version) {
       return json(200, {

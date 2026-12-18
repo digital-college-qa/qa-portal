@@ -9,3 +9,4 @@ cloud-api/.wrangler/
 cloud-api/src/lesson-bugs.js
 cloud-api/src/lessons.js
 cloud-api/.dev.vars
+cloud-api/src/mentor/

@@ -43,7 +43,8 @@
     let me = null;
     try { me = JSON.parse(localStorage.getItem("qc_api_profile")); } catch (_) { me = null; }
     if (!me || !/^[a-z0-9]{2,24}$/.test(me.name || "")) me = null;
-    const profileLink = `<a class="p-profile ${me ? "in" : "out"}${active === "apistate" ? " active" : ""}" href="api-state.html" title="${tr("Ключ и профиль", "Кілт пен профиль")}" aria-label="${me ? tr(`Ключ и профиль: ${me.name}`, `Кілт пен профиль: ${me.name}`) : tr("Войти: ключ и профиль", "Кіру: кілт пен профиль")}">${icon("user")}<span>${me ? me.name : tr("Войти", "Кіру")}</span></a>`;
+    if (me) me.title = String(me.title || "").replace(/[<>&"']/g, "").slice(0, 40); // «Мантор», «мини Мантор» — у админов
+    const profileLink = `<a class="p-profile ${me ? "in" : "out"}${active === "apistate" ? " active" : ""}" href="api-state.html" title="${tr("Ключ и профиль", "Кілт пен профиль")}" aria-label="${me ? tr(`Ключ и профиль: ${me.title || me.name}`, `Кілт пен профиль: ${me.title || me.name}`) : tr("Войти: ключ и профиль", "Кіру: кілт пен профиль")}">${icon("user")}<span>${me ? (me.role === "admin" && me.title ? me.title : me.name) : tr("Войти", "Кіру")}</span></a>`;
     root.innerHTML = `
       <div class="wrap p-head">
         <a class="p-logo" href="index.html"><span class="logo-mark">Q</span> ${t("portal")}</a>

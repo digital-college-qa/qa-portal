@@ -2,8 +2,13 @@
 // Ключ подписан секретом KEY_SECRET (qk-<имя>-<вариант>-<подпись>): сервер проверяет его без обращения к базе,
 // поэтому запрос с ключом стоит столько же, сколько без него. Пароль хранится только как хеш PBKDF2 с солью
 // в хранилище профиля (Durable Object «acct/<имя>»). Секреты: KEY_SECRET, GROUP_CODES (через запятую), ADMIN_KEY.
+// Ментор и помощник (с 18.12.2026): регистрация с ADMIN_KEY вместо кода группы → роль admin. Такой профиль при входе
+// получает ещё ключ ментора qm-<имя>-<подпись> — он открывает GET /mentor/answers/<пара> (ответы по вариантам).
 const NAME = /^[a-z0-9]{2,24}$/;
 const KEY = /^qk-([a-z0-9]{2,24})-([1-9]|1\d|20)-([0-9a-f]{24})$/;
+const MENTOR_KEY = /^qm-([a-z0-9]{2,24})-([0-9a-f]{32})$/;
+// как показывать админов на сайте (логин — только латиница)
+const ADMIN_TITLES = { mantor: 'Мантор', minimantor: 'мини Мантор' };
 const ITERATIONS = 10000; // укладывается в 10 мс процессора на бесплатном тарифе
 const LOCK_AFTER = 10, LOCK_MS = 5 * 60 * 1000;
 const enc = new TextEncoder();
@@ -34,6 +39,20 @@ export async function checkKey(env, key) {
   return same(expected, m[0]) ? { name: m[1], variant: Number(m[2]) } : null;
 }
 
+export async function makeMentorKey(env, name) {
+  return `qm-${name}-${(await hmac(env.KEY_SECRET, `mentor/${name}`)).slice(0, 32)}`;
+}
+// Ключ ментора → имя или null. Роль проверяется по хранилищу профиля: снять роль — значит закрыть доступ.
+export async function checkMentorKey(env, key) {
+  const m = MENTOR_KEY.exec(String(key || '').trim());
+  if (!m || !env.KEY_SECRET || !same(await makeMentorKey(env, m[1]), m[0])) return null;
+  const res = await env.ACCOUNT.get(env.ACCOUNT.idFromName(`acct/${m[1]}`)).fetch(new Request('https://account/', { method: 'POST', body: JSON.stringify({ action: 'role' }) }));
+  return res.status === 200 && (await res.json()).role === 'admin' ? m[1] : null;
+}
+async function withRole(env, out, role) {
+  return role === 'admin' ? { ...out, role, title: ADMIN_TITLES[out.name] || out.name, mentorKey: await makeMentorKey(env, out.name) } : out;
+}
+
 // /account/… — вызывается из index.js; json и fail — его же помощники ответа.
 export async function handleAccount(req, env, sub, { json, fail }) {
   const account = name => env.ACCOUNT.get(env.ACCOUNT.idFromName(`acct/${name}`));
@@ -57,16 +76,19 @@ export async function handleAccount(req, env, sub, { json, fail }) {
     if (!Number.isInteger(variant) || variant < 1 || variant > 20) return fail(400, 'INVALID_VARIANT', 'Variant: a number from 1 to 20');
     if (password.length < 6 || password.length > 64) return fail(400, 'WEAK_PASSWORD', 'Password: 6–64 characters');
     const codes = String(env.GROUP_CODES || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
-    const group = String(body.group || '').trim().toUpperCase();
-    if (!group || !codes.includes(group)) return fail(403, 'WRONG_GROUP_CODE', 'Ask the mentor for the group code');
-    const r = await call(name, { action: 'register', name, variant, password, group });
+    const typed = String(body.group || '').trim();
+    const admin = Boolean(env.ADMIN_KEY && typed && same(typed, env.ADMIN_KEY)); // ключ ментора в поле «Код группы»
+    const group = admin ? 'MENTOR' : typed.toUpperCase();
+    if (!admin && (!group || !codes.includes(group))) return fail(403, 'WRONG_GROUP_CODE', 'Ask the mentor for the group code');
+    const role = admin ? 'admin' : 'student';
+    const r = await call(name, { action: 'register', name, variant, password, group, role });
     if (r.status !== 201) return json(r.status, r.body);
-    return json(201, { name, variant, key: await makeKey(env, name, variant) });
+    return json(201, await withRole(env, { name, variant, key: await makeKey(env, name, variant) }, role));
   }
   if (sub === 'login') {
     const r = await call(name, { action: 'login', password });
     if (r.status !== 200) return json(r.status, r.body);
-    return json(200, { name, variant: r.body.variant, key: await makeKey(env, name, r.body.variant) });
+    return json(200, await withRole(env, { name, variant: r.body.variant, key: await makeKey(env, name, r.body.variant) }, r.body.role));
   }
   if (sub === 'reset') { // ментор: новый пароль студенту
     if (!env.ADMIN_KEY || !same(String(req.headers.get('X-Admin-Key') || ''), env.ADMIN_KEY)) return fail(403, 'ADMIN_ONLY', 'Mentor only');
@@ -83,15 +105,16 @@ export class Account {
   async fetch(req) {
     const out = (status, body) => new Response(JSON.stringify(body), { status });
     const err = (status, code, message) => out(status, { error: { code, message } });
-    const { action, name, variant, password, group } = await req.json();
+    const { action, name, variant, password, group, role } = await req.json();
     const acc = await this.storage.get('account');
     const now = Date.now();
     if (action === 'register') {
       if (acc) return err(409, 'NAME_TAKEN', 'This name is taken: add a digit or the first letter of your surname, e.g. aruzhan2');
       const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
-      await this.storage.put('account', { name, variant, group, salt, hash: await hashPassword(password, salt), fails: 0, lockUntil: 0, created: new Date(now).toISOString() });
+      await this.storage.put('account', { name, variant, group, role: role === 'admin' ? 'admin' : 'student', salt, hash: await hashPassword(password, salt), fails: 0, lockUntil: 0, created: new Date(now).toISOString() });
       return out(201, { name, variant });
     }
+    if (action === 'role') return out(200, { role: acc?.role || 'student' });
     if (!acc) return action === 'reset' ? err(404, 'NO_SUCH_STUDENT', 'No profile with this name') : err(401, 'WRONG_LOGIN', 'Wrong name or password');
     if (action === 'login') {
       if (acc.lockUntil > now) return err(429, 'TOO_MANY_ATTEMPTS', 'Too many wrong passwords. Wait 5 minutes or ask the mentor');
@@ -102,7 +125,7 @@ export class Account {
         return err(401, 'WRONG_LOGIN', 'Wrong name or password');
       }
       if (acc.fails) { acc.fails = 0; await this.storage.put('account', acc); }
-      return out(200, { name: acc.name, variant: acc.variant });
+      return out(200, { name: acc.name, variant: acc.variant, role: acc.role || 'student' });
     }
     if (action === 'reset') {
       acc.salt = hex(crypto.getRandomValues(new Uint8Array(16)));

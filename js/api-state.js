@@ -97,6 +97,8 @@
         const r = await call("POST", `/account/${tab}`, body);
         if (r.status === 200 || r.status === 201) {
           profile = { name: r.body.name, variant: r.body.variant, key: r.body.key };
+          // ментор и помощник: роль admin и ключ ментора — открывает «Ответы для ментора» на страницах пар
+          if (r.body.role === "admin") Object.assign(profile, { role: "admin", title: r.body.title, mentorKey: r.body.mentorKey });
           save(PROFILE_KEY, profile);
           save(OLD_NAME_KEY, profile.name);
           save(LAST_KEY, profile.name);
@@ -117,8 +119,9 @@
     <section class="as-wrap">
       <h1>${tr("Мои данные в API", "API-дағы деректерім")}</h1>
       <div class="as-name as-me">
-        <p class="as-me-row"><span>${tr("Профиль", "Профиль")}: <b>${esc(profile.name)}</b> · ${tr("вариант", "нұсқа")} <b>${profile.variant}</b></span>
+        <p class="as-me-row"><span>${tr("Профиль", "Профиль")}: <b>${esc(profile.title || profile.name)}</b>${profile.role === "admin" ? ` (${esc(profile.name)}) · <b>${tr("админ", "админ")}</b>` : ` · ${tr("вариант", "нұсқа")} <b>${profile.variant}</b>`}</span>
           <button class="btn btn-ghost" type="button" id="as-logout">${tr("Выйти", "Шығу")}</button></p>
+        ${profile.role === "admin" ? `<p class="as-note as-good">Ответы для ментора — вверху страницы каждой пары: открой пару и выбери вариант. Студенты их не видят.</p>` : ""}
         ${fresh ? `<p class="as-note as-good">${tr("Профиль создан. Запомни имя и пароль — по ним ты будешь входить.", "Профиль жасалды. Атың мен құпиясөзіңді есте сақта — солар арқылы кіресің.")}</p>` : ""}
         <p class="as-key-label">${tr("Твой ключ — пропуск к твоим данным на сервере. В Bruno его вставляют в заголовок", "Сенің кілтің — сервердегі деректеріңе рұқсат. Bruno-да оны тақырыпқа қояды:")} <code>X-Api-Key</code>${tr(". Никому не отправляй.", ". Ешкімге жіберме.")}</p>
         <div class="as-key"><code id="as-key">${esc(profile.key)}</code><button class="btn" type="button" id="as-copy">${tr("Копировать", "Көшіру")}</button></div>

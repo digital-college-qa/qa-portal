@@ -345,6 +345,7 @@
         <p class="ln-sample-note">${kz ? "Түсіндіру бағаланбайды. Түсінгенде тапсырмаларға өт:" : "За «Объяснение» оценки нет. Разобрался — переходи к задачам:"} ${jump("full", kz ? "✅ Тапсырмаларға" : "✅ К задачам")}</p>
       </section>`;
       app.innerHTML = `<div class="wrap section ln ln-first ln-two-level">${head}${body}${nav}</div>`;
+      window.LEARN_MENTOR?.mount(app, route, variants ? vIdx + 1 : 0);
       wireBody(app);
       if (!full) window.LEARN_GALLERY?.bind(app, route, L);
       if (full) window.LEARN_PRACTICE?.bind(app, work, L, d.draftRoute || location.hash.slice(1));
@@ -374,6 +375,7 @@
       </section>
       ${nav}
     </div>`;
+    window.LEARN_MENTOR?.mount(app, route, variants ? vIdx + 1 : 0);
     wireBody(app);
     window.LEARN_GALLERY?.bind(app, route, L);
     window.LEARN_PRACTICE?.bind(app, work, L, d.draftRoute || location.hash.slice(1));
@@ -397,7 +399,8 @@
       return;
     }
     if (d.format === "two-level") {
-      renderTwoLevel(d, head + levelBar(), nav, `${k}-${n}`);
+      // слот «Ответы для ментора» — в самом верху пары, под заголовком; заполняет mentor-answers.js только для админа
+      renderTwoLevel(d, head + `<div data-mentor-slot></div>` + levelBar(), nav, `${k}-${n}`);
       app.querySelectorAll("[data-level]").forEach(b => b.addEventListener("click", () => {
         if (b.dataset.level === level) return;
         level = b.dataset.level;
