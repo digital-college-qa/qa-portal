@@ -249,6 +249,22 @@
   }
 
   function lessonStory(story, route) {
+    const scenes = window.LEARN_STORIES;
+    const intro = scenes?.stories[route]?.[L];
+    if (intro) {
+      return `<section class="ln-sec ln-story" aria-labelledby="story-title">
+        <div class="ln-story-art">${scenes.draw(route,L)}</div>
+        <div>
+          <h2 id="story-title">${esc(intro.title)}</h2>
+          <p>${esc(intro.body)}</p>
+          <p><strong>${esc(intro.tip)}</strong></p>
+          <details class="ln-guided-sample">
+            <summary>${L === "kz" ? "Жазба үлгісін көру" : "Как записать результат"}</summary>
+            <p class="ln-story-record">${esc(intro.example)}</p>
+          </details>
+        </div>
+      </section>`;
+    }
     if (!story) return "";
     const src = `img/lessons/${route}-bakery`;
     const card = `${src}-${L}.webp`;

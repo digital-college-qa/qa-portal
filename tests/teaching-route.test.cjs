@@ -18,6 +18,40 @@ test('bakery introductions have a shared scene and a filled example in each less
   }
 });
 
+test('each lesson from 1 to 16 starts with its own everyday example in both languages',()=>{
+  const {stories,draw}=context.window.LEARN_STORIES;
+  for(const lang of ['ru','kz']){
+    const titles=new Set();
+    for(let n=1;n<=16;n++){
+      const route='qa-'+n;
+      const intro=stories[route]?.[lang] || pairs[route][lang].story;
+      assert.ok(intro.title && intro.body && intro.tip,route);
+      titles.add(intro.title);
+      if(stories[route]){
+        assert.ok(intro.example.includes('\n'),route);
+        const art=draw(route,lang);
+        assert.match(art,/^<svg /);
+        assert.doesNotMatch(art,/undefined|<script|<foreignObject|https?:/i);
+        assert.notEqual(art,draw(route,lang==='ru'?'kz':'ru'));
+      }
+    }
+    assert.equal(titles.size,16);
+  }
+  assert.equal(draw('qa-17','ru'),'');
+});
+
+test('pair 8 keeps the assigned shop version in each retest and its worksheet',()=>{
+  for(const lang of ['ru','kz']){
+    const x=pairs['qa-8'][lang];
+    assert.doesNotMatch(x.guide.start,/1\.[05]/);
+    x.variants.forEach((v,i)=>{
+      const version=[2,19].includes(i+1)?'1.0':'1.5';
+      assert.ok(v.tasks[2].includes('menu.html?version='+version));
+      assert.ok(v.template.split('\n').find(line=>/^(Задача 3|3-тапсырма)/.test(line)).includes(version));
+    });
+  }
+});
+
 test('lessons 1–16 link each bilingual worksheet to a worked example and a knowledge article',()=>{
   for(let n=1;n<=16;n++)for(const lang of ['ru','kz']){
     const lesson=pairs['qa-'+n][lang];

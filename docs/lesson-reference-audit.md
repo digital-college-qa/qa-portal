@@ -11,16 +11,16 @@
 | 4 | 17 / 17 | BUG, MNU, CAT, SRC, ID, 3W |
 | 5 | 9 / 9 | TC, SRC, ID |
 | 6 | 5 / 5 | SRC |
-| 7 | 7 / 7 | CAT, REV, UI, UX |
+| 7 | 7 / 7 | CAT, UI, UX |
 | 8 | 20 / 20 | BUG, CAT, SRC, QA |
-| 9 | 10 / 10 | API, HTML, JS, URL, HTTPS, CSS |
+| 9 | 11 / 11 | API, HTML, JS, URL, HTTPS, CSS |
 | 10 | 8 / 8 | API, HTTP, JSON, URL |
 | 11 | 8 / 8 | ID, API, HTTP, JSON |
 | 12 | 8 / 8 | API |
 | 13 | 10 / 10 | API, HTTP |
-| 14 | 15 / 15 | CAT |
-| 15 | 8 / 8 | — |
-| 16 | 8 / 8 | API |
+| 14 | 19 / 19 | CAT, HTML, JS, CSS |
+| 15 | 21 / 21 | TC, BUG, CLB, ID |
+| 16 | 21 / 21 | TC, BUG, CLB, ID |
 | 17 | 7 / 7 | — |
 | 18 | 10 / 10 | CRT, NAV, UI |
 | 19 | 9 / 9 | CRT, NAV, UI |
