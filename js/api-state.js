@@ -80,12 +80,20 @@
         <label>${tr("Имя латиницей — оно будет в адресе твоих запросов", "Латынша атың — ол сұраныстарыңның мекенжайында болады")}<input id="as-n" autocomplete="username" spellcheck="false" placeholder="${tr("например, aruzhan", "мысалы, aruzhan")}" value="${esc(oldName)}"></label>
         <label>${tr("Номер варианта (по списку группы)", "Нұсқа нөмірі (топ тізімі бойынша)")}<input id="as-v" type="number" min="1" max="20" value="${urlV}"></label>
         <label>${tr("Пароль — от 6 символов. Не ставь пароль от почты или соцсетей", "Құпиясөз — 6 таңбадан. Пошта не әлеуметтік желі құпиясөзін қойма")}<input id="as-p" type="password" autocomplete="new-password"></label>
-        <label>${tr("Код группы — даёт ментор", "Топ коды — ментор береді")}<input id="as-g" autocomplete="off" spellcheck="false"></label>
+        <label>${tr("Код группы — даёт ментор", "Топ коды — ментор береді")}<input id="as-g" autocomplete="one-time-code" spellcheck="false" readonly data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other"></label>
         <button class="btn" type="submit">${tr("Зарегистрироваться", "Тіркелу")}</button>
       </form>`}
       <div id="as-status" aria-live="polite"></div>
     </section>`;
     app.querySelectorAll("[data-tab]").forEach(b => (b.onclick = () => renderAuth(b.dataset.tab)));
+    // Код группы (у ментора — ключ ментора) браузер не должен запоминать и подставлять сам:
+    // поле только для чтения, пока его не коснулись (автозаполнение такие поля пропускает), и всегда пустое при показе
+    const g = $("as-g");
+    if (g) {
+      g.value = "";
+      const unlock = () => g.removeAttribute("readonly");
+      ["pointerdown", "focus", "keydown"].forEach(ev => g.addEventListener(ev, unlock, { once: true }));
+    }
     $("as-auth").onsubmit = async e => {
       e.preventDefault();
       const btn = e.target.querySelector("button[type=submit]");
@@ -96,6 +104,8 @@
       try {
         const r = await call("POST", `/account/${tab}`, body);
         if (r.status === 200 || r.status === 201) {
+          e.target.reset();   // пароль и код группы не остаются в форме (кнопка «Назад» вернула бы их из кэша страницы)
+          ["as-p", "as-g"].forEach(id => { const el = $(id); if (el) el.value = ""; });
           profile = { name: r.body.name, variant: r.body.variant, key: r.body.key };
           // ментор и помощник: роль admin и ключ ментора — открывает «Ответы для ментора» на страницах пар
           if (r.body.role === "admin") Object.assign(profile, { role: "admin", title: r.body.title, mentorKey: r.body.mentorKey });
@@ -137,7 +147,11 @@
       <p class="as-updated" id="as-updated"></p>
       <section class="ab" id="as-builder"></section>
     </section>`;
-    $("as-logout").onclick = () => { save(PROFILE_KEY, null); profile = null; renderAuth("login"); };
+    $("as-logout").onclick = () => {
+      // у ментора и помощника после выхода не оставлять на компьютере даже имя
+      if (profile && profile.role === "admin") { save(OLD_NAME_KEY, null); save(LAST_KEY, null); }
+      save(PROFILE_KEY, null); profile = null; renderAuth("login");
+    };
     $("as-copy").onclick = async e => {
       const b = e.currentTarget;
       try { await navigator.clipboard.writeText(profile.key); } catch (_) {
@@ -236,4 +250,11 @@
   });
 
   if (profile) renderProfile(false); else renderAuth(raw(LAST_KEY, "") ? "login" : "register");
+  // страница вернулась из кэша браузера («Назад», восстановленная вкладка) — показать заново, с пустыми полями:
+  // профиль мог смениться (выход в другой вкладке), а в старой форме могли остаться пароль и код группы
+  window.addEventListener("pageshow", e => {
+    if (!e.persisted) return;
+    profile = okProfile(raw(PROFILE_KEY, null)) ? raw(PROFILE_KEY, null) : null;
+    if (profile) renderProfile(false); else renderAuth(raw(LAST_KEY, "") ? "login" : "register");
+  });
 })();
