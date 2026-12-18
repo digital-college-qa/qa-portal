@@ -77,7 +77,7 @@ test('lessons 1–16 link each bilingual worksheet to a worked example and a kno
 test('unified course pairs are guided, bilingual and carry a filled sample under the template',()=>{
   const course=context.window.LEARN_COURSES.qa,ready=Object.keys(pairs).filter(id=>id.startsWith('qa-'));
   assert.equal(Object.keys(course.titles).length,26);
-  assert.equal(JSON.stringify(course.stages.map(s=>s.pairs)),'[[1,8],[9,13],[14,17],[18,26]]');
+  assert.equal(JSON.stringify(course.stages.map(s=>s.pairs)),'[[1,8],[9,13],[14,16],[17,20],[21,26]]');
   assert.equal(ready.length,26);
   for(const id of ready){
     const pair=pairs[id];

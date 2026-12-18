@@ -4,8 +4,8 @@ const root=path.join(__dirname,'..'),context={window:{}};
 for(const name of ['illustration-data','illustration-gallery'])vm.runInNewContext(fs.readFileSync(path.join(root,`js/learn/${name}.js`),'utf8'),context);
 const data=context.window.LEARN_ILLUSTRATIONS,api=context.window.LEARN_GALLERY;
 
-test('all sixteen lessons have complete bilingual slides with local safe images',()=>{
-  const counts=[2,3,2,4,2,3,3,4,7,4,6,4,5,3,3,3];
+test('all 26 lessons have complete bilingual slides with local safe images',()=>{
+  const counts=[2,3,2,4,2,3,3,4,7,4,6,4,5,3,3,3,2,1,1,1,2,2,1,1,2,3];
   assert.equal(Object.keys(data).length,counts.length);
   for(let n=1;n<=counts.length;n++){
     const pair=data[`qa-${n}`];// pair 9 walks through the DevTools panels one slide each
@@ -31,7 +31,7 @@ test('all sixteen lessons have complete bilingual slides with local safe images'
 
 test('each example opens under its own task, with step numbers valid for all 20 variants',()=>{
   const lessons={window:{LEARN_PAIRS:{}}};
-  for(let n=1;n<=16;n++){
+  for(let n=1;n<=26;n++){
     const route='qa-'+n;
     vm.runInNewContext(fs.readFileSync(path.join(root,'js/learn/guided/'+route+'.js'),'utf8'),lessons);
     const tasks=lang=>data[route][lang].filter(row=>row.task).map(row=>row.task);
@@ -40,6 +40,7 @@ test('each example opens under its own task, with step numbers valid for all 20 
       const html=api.taskExamples(route,lang,row.task);
       assert.ok(html.includes(row.src)&&html.includes('<details')&&!html.includes('data-variant'));
       const step=row.title.match(/^(\d)\.(\d+)/);
+      for(const v of lessons.window.LEARN_PAIRS[route][lang].variants)assert.ok((v.tasks||v.steps)[row.task-1]);
       if(!step)continue;
       assert.equal(+step[1],row.task);
       for(const v of lessons.window.LEARN_PAIRS[route][lang].variants){
@@ -47,7 +48,7 @@ test('each example opens under its own task, with step numbers valid for all 20 
       }
     }
   }
-  assert.equal(api.taskExamples('qa-17','ru',1),'');
+  assert.equal(api.taskExamples('qa-27','ru',1),'');
   assert.match(api.taskExamples('qa-16','kz',1),/vip-kz\.png/);
   assert.match(api.taskExamples('qa-15','ru',3),/test-steps\.png/);
 });
@@ -99,5 +100,5 @@ test('keyboard navigation and the enlarged dialog stay on the same example witho
 
 test('rendering has accessible native buttons and no automatic slide timer',()=>{
   const html=api.render('qa-1','ru');assert.match(html,/aria-live="polite"/);assert.match(html,/Предыдущая иллюстрация/);assert.match(html,/<picture>/);assert.match(html,/<dialog/);
-  assert.equal(api.render('qa-26','ru'),'');assert.doesNotMatch(fs.readFileSync(path.join(root,'js/learn/illustration-gallery.js'),'utf8'),/setInterval|setTimeout/);
+  assert.equal(api.render('qa-27','ru'),'');assert.doesNotMatch(fs.readFileSync(path.join(root,'js/learn/illustration-gallery.js'),'utf8'),/setInterval|setTimeout/);
 });

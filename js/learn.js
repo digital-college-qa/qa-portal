@@ -239,7 +239,7 @@
   // Переключатель «Задачи / Объяснение» над парой. Баллы на странице пары не пишем — правила оценки на главной.
   function levelBar() {
     const kz = L === "kz";
-    const hint = level === "simple"
+    const hint = location.hash === "#qa-26" ? (kz ? "Әр студентке 3 минут көрсетілім және 2 минут сұрақ беріледі." : "На каждого студента — 3 минуты показа и 2 минуты вопросов.") : level === "simple"
       ? (kz ? "Тақырыпты түсін: не үйренеміз, терминдер, тапсырманы қалай орындау және үлгі. Содан кейін «Тапсырмаларға» өт." : "Разберись: что изучаем, термины, как делать задачу и образец. Потом переходи к «Задачам».")
       : (kz ? "Сабақ тапсырмалары: сабақ соңына дейін орында және тапсыр, содан кейін ментордың алдында бір минутта өзің түсіндір." : "Задачи пары: сделай и сдай до конца пары, потом объясни ментору за минуту своими словами.");
     return `<div class="ln-level-bar"><div class="ln-mode ln-level" role="group" aria-label="${kz ? "Сабақ режимі" : "Режим пары"}">
@@ -301,9 +301,9 @@
     const openLinks = html => html.replace(/<a href="/g, '<a target="_blank" rel="noopener" href="');
     const linkRow = links => `<div class="ln-first-links">${links.map(([label, href]) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)} ↗</a>`).join("")}</div>`;
     const kbLinks = x.links.filter(([, href]) => href.startsWith("kb.html#")), siteLinks = x.links.filter(([, href]) => !href.startsWith("kb.html#"));
-    const list = stepsList ? `<ol class="ln-simple-list">${stepsList.map(s => `<li>${openLinks(inline(s, "s"))}</li>`).join("")}</ol>`
+    const list = stepsList ? `<ol class="ln-simple-list">${stepsList.map((s,i) => `<li>${openLinks(inline(s, "s"))}${window.LEARN_GALLERY?.taskExamples?.(route,L,i+1) || ""}</li>`).join("")}</ol>`
       : optionsList ? `<ul class="ln-simple-list">${optionsList.map(s => `<li>${openLinks(inline(s, "s"))}</li>`).join("")}</ul>` : "";
-    const more = full ? `<div class="ln-level-more"><p class="ln-level-more-title">✅ ${kz ? "Тапсырмаға қажет" : "Нужно для задач"}</p>
+    const more = !x.case || full ? `<div class="ln-level-more"><p class="ln-level-more-title">✅ ${kz ? "Тапсырмаға қажет" : "Нужно для задач"}</p>
         <h3>${kz ? "Терминдер" : "Термины"}</h3><ul>${x.terms.map(([term, en, meaning]) => `<li><b>${esc(term)}</b> (${esc(en)}) — ${openLinks(inline(meaning, "s"))}</li>`).join("")}</ul>
         <h3>${kz ? "Неге солай" : "Почему так"}</h3><ul>${x.why.map(w => `<li>${openLinks(inline(w, "s"))}</li>`).join("")}</ul>
         ${kbLinks.length ? linkRow(kbLinks) : ""}</div>` : "";
@@ -397,6 +397,8 @@
     }
     app.innerHTML = `<div class="wrap section ln ln-first ln-two-level">
       ${head}
+      ${Number(route.slice(3)) >= 21 ? `<p class="ln-goal">${kz ? "21–24 сабақта жобаны аяқтасаң, 25–26 сабақта жаттық. Алты сабақ та қажет болса, курстан кейін жаттық." : "Можно завершить проект за пары 21–24 и репетировать на 25–26. Если нужны все шесть пар, репетируй после курса."} <a href="defense.html" target="_blank" rel="noopener">${kz ? "Қорғау" : "Защита"} ↗</a></p>` : ""}
+      ${!full ? `
       <section class="ln-sec ln-first-learn" aria-labelledby="level-learn-title">
         <h2 id="level-learn-title">${kz ? "Бүгін үйренеміз" : "Сегодня изучаем"}: ${esc(x.topic)}</h2>
         ${x.learn.map(p => openLinks(md(p, "s"))).join("")}
@@ -405,24 +407,33 @@
         <h3>${kz ? "Былай жасалады" : "Делается вот так"}</h3>
         <p class="ln-sample-note">${esc(x.sample.note)}</p>
         <div class="ln-code"><pre>${esc(x.sample.text)}</pre></div>
-      </section>
+        <button type="button" class="btn btn-ghost ln-level-jump" data-level="full">${kz ? "Тапсырмаларға" : "К задачам"}</button>
+      </section>` : `
       <section class="ln-sec ln-first-tasks" aria-labelledby="level-task-title">
         <h2 id="level-task-title">${kz ? "Тапсырма" : "Задача"}</h2>
+        <p class="ln-goal"><strong>${esc(guide.start)}</strong></p>
         ${variantBar}
         <p>${openLinks(inline(taskText, "s"))}</p>
         ${list}
         ${linkRow(siteLinks)}
         ${ai}
+        <details class="ln-guided-sample"><summary>${kz ? "Толтырылған үлгіні көру" : "Посмотреть заполненный образец"}</summary>
+        <p class="ln-sample-note">${esc(x.sample.note)}</p>
+        <div class="ln-code"><pre>${esc(x.sample.text)}</pre></div></details>
+        <p class="ln-check">${esc(guide.check)} <a href="kb.html#${esc(guide.article)}" target="_blank" rel="noopener">${kz ? "Білім базасында оқу" : "Разбор в базе знаний"} ↗</a></p>
+        <details class="ln-guided-sample"><summary>${kz ? "Таза үлгі · нобай өзгермейді" : "Чистый шаблон · черновик сохранится"}</summary>
+          <div class="ln-code"><pre>${esc(tplText)}</pre><button type="button" class="btn btn-ghost ln-copy">${kz ? "Үлгіні көшіру" : "Скопировать шаблон"}</button></div>
+        </details>
         ${window.LEARN_PRACTICE ? window.LEARN_PRACTICE.render(work, L) : `<div class="ln-code"><pre>${esc(tplText)}</pre></div>`}
         <p class="ln-simple-submit">${openLinks(inline(submit, "s"))}</p>
 
-      </section>
+      </section>`}
       ${nav}
     </div>`;
     window.LEARN_MENTOR?.mount(app, route, variants ? vIdx + 1 : 0);
     wireBody(app);
     window.LEARN_GALLERY?.bind(app, route, L);
-    window.LEARN_PRACTICE?.bind(app, work, L, d.draftRoute || location.hash.slice(1));
+    if (full) window.LEARN_PRACTICE?.bind(app, work, L, d.draftRoute || location.hash.slice(1));
   }
 
   function renderPair(k, n, keepScroll) {

@@ -7,7 +7,7 @@
   };
   const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage unavailable */ } };
   const L = load("qc_lang", "ru") === "kz" ? "kz" : "ru";
-  const D = window.DEFENSE_CONTENT, head = D[L], C = D.ru;
+  const D = window.DEFENSE_CONTENT, head = D[L], C = head;
   const app = document.getElementById("app");
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const md = s => esc(s)
@@ -33,7 +33,8 @@
   function variantData(s) {
     const saved = Number(load("qc_defense_variant", 0));
     const idx = Number.isInteger(saved) && saved >= 0 && saved < s.variants.length ? saved : 0;
-    const v = s.variants[idx];
+    const source = s.variants[idx];
+    const v = s.names ? { ...source, title: s.names[idx], scenarios: s.scenarios[idx] } : source;
     const vars = {
       num: idx + 1, title: v.title, n: v.steps.length, k: v.scenarios.length,
       list: v.scenarios.map((x, i) => `${i + 1}. ${x}`).join("\n"),
@@ -46,12 +47,12 @@
   }
 
   function renderSimple() {
-    const s = C.simple, { idx, v, vars, prompt, ready } = variantData(s);
-    const bar = `<div class="ln-variant-bar"><span class="ln-variant-label">${esc(s.variantLabel)}</span><div class="ln-variants" role="group" aria-label="Вариант автотеста">${s.variants.map((x, i) =>
-      `<button type="button" data-variant="${i}" class="ln-variant-btn${i === idx ? " on" : ""}" aria-pressed="${i === idx}">${i + 1}. ${esc(x.title)}</button>`).join("")}</div></div>`;
+    const s = { ...C.simple, variants: D.ru.simple.variants }, { idx, v, vars, prompt, ready } = variantData(s);
+    const bar = `<div class="ln-variant-bar"><span class="ln-variant-label">${esc(s.variantLabel)}</span><div class="ln-variants" role="group" aria-label="${esc(s.variantLabel)}">${s.variants.map((x, i) =>
+      `<button type="button" data-variant="${i}" class="ln-variant-btn${i === idx ? " on" : ""}" aria-pressed="${i === idx}">${i + 1}. ${esc(s.names?.[i] || x.title)}</button>`).join("")}</div></div>`;
     const qa = `<p class="ln-sample-note">${md(s.qaNote)}</p><ol class="ln-simple-list df-qa">${s.qa.map(([q, a]) => `<li><p><strong>${md(q)}</strong></p><p>${md(a)}</p></li>`).join("")}</ol>`;
     return [
-      section("about", tr("Что такое простой режим", "Қарапайым режим деген не"), paras(s.about) + links(s.links)),
+      section("about", tr("Что такое простой режим", "Қарапайым режим деген не"), paras(s.about) + paras([C.setup]) + links(s.links)),
       section("prep", esc(s.prepTitle), items(s.prep, "ol")),
       section("variant", tr("Твой автотест", "Сенің автотестің"), bar +
         `<h3>${esc(s.scenariosTitle)} (${v.steps.length} ${tr("шагов", "қадам")})</h3>` + items(v.scenarios, "ol") +
@@ -67,22 +68,9 @@
 
   function renderFull() {
     const f = C.full;
-    const blocks = f.blocks.map(b => `<h3>${esc(b.title)}</h3>${items(b.need)}${links(b.links)}`).join("");
-    const templates = f.templates.map(([name, text]) => `<h3>${esc(name)}</h3>${code(text, tr("Скопировать шаблон", "Үлгіні көшіру"))}`).join("");
-    const example = `<details class="df-ready"><summary>${esc(f.exampleSummary)}</summary>${f.example.map(b => `<h3>${esc(b.title)}</h3>${items(b.lines)}${b.code ? code(b.code, tr("Скопировать код", "Кодты көшіру")) : ""}`).join("")}</details>`;
-    return [
-      section("task", tr("Задание", "Тапсырма"), paras(f.about)),
-      section("download", esc(f.downloadTitle), `<p class="ln-sample-note">${md(f.downloadNote)}</p><div class="df-downloads">${f.downloads.map(([label, href, name], i) => `<a class="btn${i ? " btn-ghost" : ""}" href="${esc(href)}" download="${esc(name)}">${esc(label)} ↓</a>`).join("")}</div>`),
-      section("ask", esc(f.askTitle), `<p class="ln-sample-note">${md(f.askNote)}</p>` + items(f.ask)),
-      section("priority", esc(f.priorityTitle), `<p class="ln-sample-note">${md(f.priorityNote)}</p>` + items(f.priority, "ol") + code(f.priorityTemplate, tr("Скопировать шаблон", "Үлгіні көшіру"))),
-      section("complex", esc(f.complexTitle), `<p class="ln-sample-note">${md(f.complexNote)}</p>` + items(f.complex) + `<h3>${tr("Пример сложного тест-кейса", "Күрделі тест-кейс мысалы")}</h3>` + code(f.complexExample, tr("Скопировать пример", "Мысалды көшіру"))),
-      section("blocks", esc(f.blocksTitle), `<p class="ln-sample-note">${md(f.blocksNote)}</p>` + blocks),
-      section("final", esc(f.finalTitle), items(f.final, "ol")),
-      section("example", esc(f.exampleTitle), `<p class="ln-sample-note">${md(f.exampleNote)}</p>` + example),
-      section("templates", esc(f.templatesTitle), `<p class="ln-sample-note">${md(f.templatesNote)}</p>` + templates),
-      section("accept", esc(f.acceptTitle), items(f.accept)),
-      section("submit", esc(f.submitTitle), items(f.submit) + links(f.links))
-    ].join("");
+    return section("task", tr("Что оставить в папке проекта","Жоба бумасына не кіреді"), paras(f.about) + items(f.accept) + links(f.links))
+      + section("example",tr("Пример сложного кейса","Күрделі кейс мысалы"),paras([f.example]))
+      + section("templates",tr("Шаблоны для отчёта","Есеп үлгілері"),f.templates.map(([name, text]) => '<h3>' + esc(name) + '</h3>' + code(text)).join(""));
   }
 
   function render(keepScroll) {
@@ -93,6 +81,7 @@
       <div class="ln-crumbs"><a href="learn.html#qa">${tr("Уроки", "Сабақтар")}</a> › ${tr("Итоговая защита", "Қорытынды қорғау")}</div>
       <h1>${esc(head.title)}</h1>
       <p class="df-lead">${md(head.lead)}</p>
+      ${items(C.timeline)}<a class="btn" href="rehearse.html" target="_blank" rel="noopener">${tr("Мой проект · макет и таймер", "Менің жобам · үлгі мен таймер")} ↗</a>
       ${head.note ? `<p class="p-callout">${md(head.note)}</p>` : ""}
       <div class="ln-level-bar"><div class="ln-mode ln-level" role="group" aria-label="${tr("Режим защиты", "Қорғау режимі")}">
         <button type="button" data-mode="simple" class="${mode === "simple" ? "on" : ""}" aria-pressed="${mode === "simple"}">${esc(sl)}</button>
