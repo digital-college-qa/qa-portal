@@ -28,7 +28,10 @@ for (const lang of ['ru','kz']) {
       assert.equal(x.variants.length,4);
       const version = n<=21 ? '1.5' : '2.0';
       assert.ok(x.links.some(([,href])=>href.includes('version='+version)),n);
-      if (n>=21) assert.ok(x.links.some(([,href])=>href==='rehearse.html'));
+      if (n>=21) {
+        assert.ok(x.links.some(([,href])=>href==='defense.html'));
+        assert.doesNotMatch(JSON.stringify(x), /rehearse\.html/);
+      }
     }
   });
   test(lang+' · AI cases carry over into execution and regression', () => {
@@ -41,6 +44,24 @@ for (const lang of ['ru','kz']) {
       assert.ok(plan.prompt.includes(['cart.html?version=2.0','menu.html?version=2.0','product.html?id=3&version=2.0','checkout.html?version=2.0'][i]));
       assert.ok(plan.steps.join(' ').includes('npx playwright test project22'));
     });
+  });
+  test(lang+' · students prepare a standalone file and can see acceptance criteria', () => {
+    const guide = window.DEFENSE_CONTENT[lang];
+    for(const text of [guide.lead, ...[25,26].flatMap(n=>lesson(n).variants.map(v=>v.steps.join(' ')))]) {
+      assert.match(text,/PowerPoint/);
+      assert.match(text,/PDF/);
+    }
+    for(const mode of ['simple','full']) {
+      assert.equal(guide[mode].talk.length,4);
+      for(const [name,requirement] of guide[mode].accept) assert.ok(name && requirement);
+    }
+    const checks = guide.full.accept.flat().join(' ');
+    for(const word of ['10','5','UI','API','Network','3','Failed','Passed','Blocked']) assert.ok(checks.includes(word), word);
+    assert.ok(guide.ai.includes('PowerPoint'));
+    assert.doesNotMatch(JSON.stringify(guide),/rehearse\.html/);
+    const article = window.STUDY_CONTENT.topics.find(t=>t.id==='defense')[lang].more;
+    assert.match(article,/defense\.html/);
+    assert.doesNotMatch(article,/rehearse\.html/);
   });
   test(lang+' · each presentation ends at three minutes with two minutes left for questions', () => {
     const defense=window.DEFENSE_CONTENT[lang];

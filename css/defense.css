@@ -1,14 +1,41 @@
-/* Защита практики (defense.html): только то, чего нет в css/learn.css. */
-.df-lead { font-size: var(--text-lead, 1.1rem); margin: 0 0 18px; }
+/* Keep project criteria and the three-minute talk readable on the portal themes. */
+.df h1 { margin-bottom: 10px; }
+.df-lead { font-size: var(--text-lead, 1.1rem); margin: 0 0 20px; }
 .df .ln-level-bar { margin-top: 0; }
 .df .ln-sec h3 { margin: 22px 0 8px; }
-.df-ready { margin: 10px 0 4px; }
-.df-ready summary { cursor: pointer; font-weight: 600; color: var(--theme-link, #1A56C4); min-height: 44px; display: flex; align-items: center; }
+.df .ln-code pre { overflow-x: auto; }
+.df :not(pre) > code { overflow-wrap: anywhere; }
 .df-qa > li { margin-bottom: 14px; }
 .df-qa p { margin: 0 0 4px; }
-.df .ln-code pre { overflow-x: auto; }
-.df-downloads { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
-.df-downloads .btn { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
-
-/* Long inline code (expect(...) lines) wraps on phones instead of widening the page. */
-.df :not(pre) > code { overflow-wrap: anywhere; }
+.df-ready summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--theme-link, #1a56c4);
+  padding-block: 10px;
+  min-height: 44px;
+}
+.df-rubric, .df .df-timeline { margin: 0; padding: 0; list-style: none; }
+.df-rubric div, .df .df-timeline li {
+  display: grid;
+  grid-template-columns: minmax(155px, 21%) 1fr;
+  gap: 4px 22px;
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--theme-line, #d8dee4);
+  overflow-wrap: anywhere;
+}
+.df-rubric dt { font-weight: 700; }
+.df-rubric dd { margin: 0; }
+.df-rubric div:last-child { padding-bottom: 0; }
+.df-time { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--theme-link, #1a56c4); }
+.df-timeline strong { display: block; }
+.df .ln-sec .df-check { padding: 14px 16px; margin: 12px 0 0; background: var(--theme-soft, #f3f4f6); border-radius: 10px; }
+.df-examples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 14px; }
+.df-examples img { display: block; width: 100%; border: 1px solid var(--theme-line, #d8dee4); border-radius: 8px; }
+@media (max-width: 680px) {
+  .df-rubric div, .df .df-timeline li, .df-examples { grid-template-columns: 1fr; }
+  .df .ln-level-bar { flex-direction: column; align-items: stretch; }
+  .df .ln-mode { width: 100%; }
+  .df .ln-level-bar .ln-level-hint { min-width: 0; }
+  .df .ln-mode button { flex: 1 1 auto; padding: 8px; overflow-wrap: normal; }
+}

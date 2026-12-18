@@ -1,4 +1,4 @@
-/* Защита практики (defense.html): переключатель «Простой / Продвинутый» и вывод js/defense/content.js.
+/* Защита проекта (defense.html): переключатель «Простой / Продвинутый» и вывод js/defense/content.js.
    Оформление берётся из классов страниц пар (css/learn.css): ln-sec, ln-level-bar, ln-variants, ln-code. */
 (function () {
   "use strict";
@@ -7,7 +7,9 @@
   };
   const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage unavailable */ } };
   const L = load("qc_lang", "ru") === "kz" ? "kz" : "ru";
-  const D = window.DEFENSE_CONTENT, head = D[L], C = head;
+  const D = window.DEFENSE_CONTENT, C = D[L];
+  document.title = C.title + " · QA Portal";
+  document.documentElement.lang = L === "kz" ? "kk" : "ru";
   const app = document.getElementById("app");
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const md = s => esc(s)
@@ -18,7 +20,7 @@
   const tr = (ru, kz) => (L === "kz" ? kz : ru);
 
   const fromHash = location.hash.slice(1);
-  let mode = ["simple", "full"].includes(fromHash) ? fromHash : (load("qc_defense_mode", "simple") === "full" ? "full" : "simple");
+  let mode = ["simple", "full"].includes(fromHash) ? fromHash : (load("qc_defense_mode", "full") === "simple" ? "simple" : "full");
   let copies = [];
 
   const paras = list => list.map(p => `<p>${md(p)}</p>`).join("");
@@ -52,8 +54,7 @@
       `<button type="button" data-variant="${i}" class="ln-variant-btn${i === idx ? " on" : ""}" aria-pressed="${i === idx}">${i + 1}. ${esc(s.names?.[i] || x.title)}</button>`).join("")}</div></div>`;
     const qa = `<p class="ln-sample-note">${md(s.qaNote)}</p><ol class="ln-simple-list df-qa">${s.qa.map(([q, a]) => `<li><p><strong>${md(q)}</strong></p><p>${md(a)}</p></li>`).join("")}</ol>`;
     return [
-      section("about", tr("Что такое простой режим", "Қарапайым режим деген не"), paras(s.about) + paras([C.setup]) + links(s.links)),
-      section("prep", esc(s.prepTitle), items(s.prep, "ol")),
+      section("prep", esc(s.prepTitle), paras([C.setup]) + items(s.prep, "ol") + links(s.links)),
       section("variant", tr("Твой автотест", "Сенің автотестің"), bar +
         `<h3>${esc(s.scenariosTitle)} (${v.steps.length} ${tr("шагов", "қадам")})</h3>` + items(v.scenarios, "ol") +
         `<h3>${esc(s.promptTitle)}</h3><p>${md(fill(s.promptNote, vars))}</p>` + code(prompt, tr("Скопировать промпт", "Промптты көшіру")) +
@@ -61,32 +62,67 @@
         `<h3>${esc(s.runTitle)}</h3>` + items(s.run, "ol") +
         `<h3>${esc(s.readTitle)}</h3>` + items(s.read)),
       section("result", esc(s.resultTitle), `<p class="ln-sample-note">${md(s.resultNote)}</p>` + code(fill(s.result, vars), tr("Скопировать шаблон", "Үлгіні көшіру"))),
-      section("qa", esc(s.qaTitle), qa),
-      section("accept", esc(s.acceptTitle), items(s.accept))
+      section("qa", esc(s.qaTitle), qa)
     ].join("");
+  }
+
+  function criteria(s) {
+    const rows = s.accept.map(([name, requirement]) =>
+      `<div><dt>${esc(name)}</dt><dd>${md(requirement)}</dd></div>`).join("");
+    return section("accept", tr("Критерии приёмки проекта", "Жобаны қабылдау талаптары"),
+      paras(s.about) + `<dl class="df-rubric">${rows}</dl>`);
+  }
+
+  function talk(s) {
+    const rows = C.timeline.map((entry,i) => {
+      const [time, label] = entry.split(" · ");
+      return `<li><span class="df-time">${esc(time)}</span><div><strong>${esc(label)}</strong> ${md(s.talk[i])}</div></li>`;
+    }).join("");
+    const example = mode === "full" ? `<details class="df-ready">
+      <summary>${tr("Пример трёх слайдов о проверке кинотеатра", "Кинотеатрды тексеру туралы үш слайдтың мысалы")}</summary>
+      <div class="df-examples">${["map","proof","release"].map((name,i) => {
+        const url = `img/lessons/screens/project-${name}-${L}.png`;
+        return `<a href="${url}" target="_blank" rel="noopener"><img loading="lazy" src="${url}" alt="${esc(C.timeline[i])}"></a>`;
+      }).join("")}</div>
+      <p>${tr("«По правилу два места стоят 6 000 ₸. На экране 5 000 ₸. Ручная проверка и автотест показали одну ошибку. Предлагаю отложить выпуск и повторить расчёт после исправления».",
+      "«Ереже бойынша екі орын 6 000 ₸ тұрады. Экранда 5 000 ₸. Қолмен тексеру мен автотест бір қатені көрсетті. Нұсқаны шығаруды кейінге қалдырып, түзетуден кейін соманы қайта тексеруді ұсынамын».")}</p>
+    </details>` : "";
+    return section("talk", tr("Что показать за три минуты", "Үш минутта нені көрсету керек"),
+      `<p>${md(C.note)}</p><ol class="df-timeline">${rows}</ol>${example}
+      <p class="df-check">${esc(C.check)}</p>
+      <details class="df-ready">
+        <summary>${tr("Как попросить ИИ сократить отчёт для слайдов", "ЖИ-ден есепті слайдтарға арнап қысқартуды қалай сұрауға болады?")}</summary>
+        <p>${tr("Можешь использовать ИИ для оформления. Вставь обезличенный отчёт, добавь свои скриншоты и сверь каждое число с результатами прогонов.",
+        "Безендіруге ЖИ қолдануға болады. Жеке деректерді алып тастап, есепті енгіз. Өз скриншоттарыңды қосып, әр санды тексеру нәтижесімен салыстыр.")}</p>
+        ${code(C.ai, tr("Скопировать промпт","Промптты көшіру"))}
+      </details>`);
   }
 
   function renderFull() {
     const f = C.full;
-    return section("task", tr("Что оставить в папке проекта","Жоба бумасына не кіреді"), paras(f.about) + items(f.accept) + links(f.links))
-      + section("example",tr("Пример сложного кейса","Күрделі кейс мысалы"),paras([f.example]))
-      + section("templates",tr("Шаблоны для отчёта","Есеп үлгілері"),f.templates.map(([name, text]) => '<h3>' + esc(name) + '</h3>' + code(text)).join(""));
+    const templates = f.templates.map(([name, text]) => '<h3>' + esc(name) + '</h3>' + code(text)).join("");
+    return `<details class="ln-sec df-ready">
+        <summary>${tr("Пример тест-кейса и шаблоны для папки проекта","Тест-кейс мысалы мен жоба бумасына арналған үлгілер")}</summary>
+        <p>${esc(f.example)}</p>${templates}
+      </details>${links(f.links)}`;
   }
 
   function render(keepScroll) {
     copies = [];
     const y = window.scrollY;
-    const [sl, sh] = head.modes.simple, [fl, fh] = head.modes.full;
+    const modes = Object.entries(C.modes).map(([key, [title]]) =>
+      `<button type="button" data-mode="${key}" class="${mode === key ? "on" : ""}" aria-pressed="${mode === key}">${esc(title)}</button>`
+    ).join("");
     app.innerHTML = `<div class="wrap section ln ln-first ln-two-level df">
-      <div class="ln-crumbs"><a href="learn.html#qa">${tr("Уроки", "Сабақтар")}</a> › ${tr("Итоговая защита", "Қорытынды қорғау")}</div>
-      <h1>${esc(head.title)}</h1>
-      <p class="df-lead">${md(head.lead)}</p>
-      ${items(C.timeline)}<a class="btn" href="rehearse.html" target="_blank" rel="noopener">${tr("Мой проект · макет и таймер", "Менің жобам · үлгі мен таймер")} ↗</a>
-      ${head.note ? `<p class="p-callout">${md(head.note)}</p>` : ""}
-      <div class="ln-level-bar"><div class="ln-mode ln-level" role="group" aria-label="${tr("Режим защиты", "Қорғау режимі")}">
-        <button type="button" data-mode="simple" class="${mode === "simple" ? "on" : ""}" aria-pressed="${mode === "simple"}">${esc(sl)}</button>
-        <button type="button" data-mode="full" class="${mode === "full" ? "on" : ""}" aria-pressed="${mode === "full"}">${esc(fl)}</button>
-      </div><p class="ln-level-hint">${esc(mode === "simple" ? sh : fh)}</p></div>
+      <div class="ln-crumbs"><a href="learn.html#qa">${tr("Уроки", "Сабақтар")}</a> › ${tr("Защита", "Қорғау")}</div>
+      <h1>${esc(C.title)}</h1>
+      <p class="df-lead">${md(C.lead)}</p>
+      <div class="ln-level-bar">
+        <div class="ln-mode ln-level" role="group" aria-label="${tr("Уровень проекта", "Жоба деңгейі")}">${modes}</div>
+        <p class="ln-level-hint">${esc(C.modes[mode][1])}</p>
+      </div>
+      ${criteria(C[mode])}
+      ${talk(C[mode])}
       ${mode === "simple" ? renderSimple() : renderFull()}
     </div>`;
     app.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
