@@ -25,7 +25,19 @@ for (const lang of ['ru','kz']) {
       assert.ok(topic?.[lang].more.trim(),x.guide.article);
       assert.ok(x.guide.start && x.guide.check && x.sample.text);
       if (n===17) continue;
-      assert.equal(x.variants.length,4);
+      assert.equal(x.variants.length,n===18?20:4);
+      if(n===18) {
+        assert.ok(x.case?.template && x.case.submit);
+        x.variants.forEach((v,i) => {
+          const next = i%4+1;
+          assert.ok(v.title.includes(['(CRT)','(CAT / SRC)','(PRD)','(ORD)'][next-1]));
+          assert.equal(v.tasks.length,3);
+          assert.ok(v.tasks[0].includes('menu.html?req=1&version=1.5'));
+          assert.ok(v.tasks[1].includes('120') && v.tasks[1].includes('60'));
+          assert.ok(v.tasks[2].includes(lang==='ru'?'вариант '+next+'**':next+'-нұсқасын**'));
+          for(const step of ['1.3','3.3']) assert.ok(v.template.includes(step));
+        });
+      }
       const version = n<=21 ? '1.5' : '2.0';
       assert.ok(x.links.some(([,href])=>href.includes('version='+version)),n);
       if (n>=21) {

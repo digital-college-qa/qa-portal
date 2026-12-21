@@ -334,6 +334,12 @@
     // Пара нового формата (есть кейс): «Задачи» — только 3 задачи, кейс и сдача; «Объяснение» — теория, термины, шаги и образец, без сдачи.
     if (x.case) {
       const c = x.case, tasksList = current.tasks || [];
+      // При смене формата оставляем старую работу доступной для чтения в её варианте.
+      const oldDraft = d.previousDraftVersion && load(`qaPortal.lessonDraft.k1-20261027.${route}.${L}.${d.previousDraftVersion}`, null);
+      const oldText = oldDraft?.variants?.[vIdx] ?? (!oldDraft?.variants && vIdx === 0 ? oldDraft?.text : null);
+      const previous = oldText ? `<details class="ln-guided-sample ln-previous-draft">
+        <summary>${kz ? "Бұрынғы үлгідегі жұмысымды көру" : "Открыть мой черновик по старому шаблону"}</summary>
+        <div class="ln-code"><pre>${esc([oldText, oldDraft.extra].filter(Boolean).join("\n\n"))}</pre></div></details>` : "";
       work.extraTemplate = undefined; // вопросов «почему» в новом формате нет: проверка — устная минута
       // пары 10–13 (Bruno): ссылка на страницу, где видно, что лежит на учебном сервере у студента
       const apiPair = (route.match(/^qa-(1[0-3])$/) || [])[1];
@@ -361,6 +367,7 @@
         <p class="ln-sample-note">${esc(x.sample.note)}</p>
         <div class="ln-code"><pre>${esc(x.sample.text)}</pre></div>
         <h3>${shots ? (kz ? "Сенің жұмысың — әр тапсырмаға қорытынды" : "Твоя работа — вывод по каждой задаче") : (kz ? "Сенің жұмысың — бос үлгіні толтыр" : "Твоя работа — заполни пустой шаблон")}</h3>` : ""}
+        ${previous}
         ${window.LEARN_PRACTICE ? window.LEARN_PRACTICE.render(work, L) : `<div class="ln-code"><pre>${esc(tplText)}</pre></div>`}
         <p class="ln-simple-submit">${openLinks(inline(submit, "s"))}</p>
       </section>

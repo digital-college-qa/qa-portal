@@ -22,7 +22,7 @@
 | 15 | 21 / 21 | TC, BUG, CLB, ID |
 | 16 | 21 / 21 | TC, BUG, CLB, ID |
 | 17 | 7 / 7 | — |
-| 18 | 10 / 10 | CRT, NAV, UI |
+| 18 | 16 / 16 | CRT, PRD, ORD, CAT, SRC |
 | 19 | 9 / 9 | CRT, NAV, UI |
 | 20 | 10 / 10 | TC, CRT, NAV, UI |
 | 21 | 10 / 10 | TC, CRT, NAV, UI, CSS |
