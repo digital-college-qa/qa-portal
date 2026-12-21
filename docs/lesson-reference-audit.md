@@ -13,7 +13,7 @@
 | 6 | 5 / 5 | SRC |
 | 7 | 7 / 7 | CAT, UI, UX |
 | 8 | 20 / 20 | BUG, CAT, SRC, QA |
-| 9 | 11 / 11 | API, HTML, JS, URL, HTTPS, CSS |
+| 9 | 11 / 11 | API, HTML, URL, HTTPS |
 | 10 | 8 / 8 | API, HTTP, JSON, URL |
 | 11 | 8 / 8 | ID, API, HTTP, JSON |
 | 12 | 8 / 8 | API |
@@ -21,16 +21,16 @@
 | 14 | 19 / 19 | CAT, HTML, JS, CSS |
 | 15 | 21 / 21 | TC, BUG, CLB, ID |
 | 16 | 21 / 21 | TC, BUG, CLB, ID |
-| 17 | 7 / 7 | — |
+| 17 | 13 / 13 | BUG, CLB |
 | 18 | 16 / 16 | CRT, PRD, ORD, CAT, SRC |
-| 19 | 9 / 9 | CRT, NAV, UI |
-| 20 | 10 / 10 | TC, CRT, NAV, UI |
-| 21 | 10 / 10 | TC, CRT, NAV, UI, CSS |
-| 22 | 9 / 9 | NAV, API, UI |
-| 23 | 11 / 11 | BUG, CRT, SRC, ID |
-| 24 | 13 / 13 | TC, CRT, NAV, CAT, UI |
-| 25 | 15 / 12 | TC, BUG, CRT, NAV, UI, QA |
-| 26 | 9 / 9 | CRT, NAV, API, UI, QA |
+| 19 | 9 / 9 | TC, CRT, ID, QA |
+| 20 | 10 / 10 | TC, BUG, CRT |
+| 21 | 10 / 10 | TC, CRT, CSS |
+| 22 | 8 / 8 | CRT, ID, API, UI, HTML, JS |
+| 23 | 11 / 11 | TC, BUG, CRT, ID |
+| 24 | 12 / 12 | TC, BUG, CRT, API |
+| 25 | 14 / 12 | TC, BUG, CRT, API, QA |
+| 26 | 11 / 11 | TC, BUG, CL, CRT, API |
 
 REG и BTN показываются только при появлении в тексте. Коды разделов — локальная договорённость проекта.
 Словарь слева следует языку портала и всегда сохраняет английский перевод.

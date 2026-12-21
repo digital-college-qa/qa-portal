@@ -61,35 +61,70 @@
       <a class="df-all" href="kb.html#defense" target="_blank" rel="noopener">${icon('book')}${tr("Как связать свой баг с одним из семи принципов","Өз багыңды жеті принциптің бірімен қалай байланыстыруға болады?")}${icon('arrow')}</a>`);
   }
 
-  function criteria(s) {
-    const rows = s.accept.map(([name, requirement]) =>
-      `<div><dt>${esc(name)}</dt><dd>${md(requirement)}</dd></div>`).join("");
-    return section("accept", tr("Критерии приёмки проекта", "Жобаны қабылдау талаптары"),
-      paras(s.about) + `<dl class="df-rubric">${rows}</dl>`);
+  const slides = C.slides.map((slide, i) => {
+    const [image, time] = window.DEFENSE_PLAN[i];
+    return { ...slide, id: 'df-slide-' + (i + 1), time, image: `img/lessons/screens/project-five-${image}-${L}.png` };
+  });
+  const questionTime = "3:00–5:00";
+  function criteria() {
+    const cards = slides.map(({ title, brief, panels, ready, time, image, id }, i) => {
+      const example = tr(`Слайд ${i + 1}. Пример про кинотеатр`, `${i + 1}-слайд. Кинотеатр мысалы`);
+      return `<details class="df-slide" id="${id}"${i === 0 ? ' open' : ''}>
+        <summary>
+          <span class="df-num">${i + 1}</span>
+          <span class="df-heading"><strong>${esc(title)}</strong><span>${esc(brief)}</span></span>
+          <span class="df-time">${time}</span>${icon("down")}
+        </summary>
+        <div class="df-slide-body">
+          <dl class="df-panels">${panels.map(([label, text]) =>
+            `<div><dt>${esc(label)}</dt><dd>${md(text)}</dd></div>`).join('')}</dl>
+          <div class="df-aside">
+            <a class="df-preview" href="${image}" target="_blank" rel="noopener">
+              <img src="${image}" loading="${i === 0 ? 'eager' : 'lazy'}" width="1440" height="810" alt="${esc(example + '. ' + title)}">
+              <span>${tr('Открыть пример слайда','Слайд мысалын ашу')}${icon('arrow')}</span>
+            </a>
+            <div class="df-verify"><strong>${tr('Как проверить готовность','Дайындықты тексеру')}</strong>
+              <p>${esc(ready)}</p></div>
+          </div>
+        </div>
+      </details>`;
+    }).join('');
+    return section("accept", tr("Критерии приёмки проекта", "Жобаны қабылдау талаптары"), `
+      ${paras(C.about)}
+      <div class="df-tools">
+        <h3>${tr('Структура пяти слайдов','Бес слайдтың құрылымы')}</h3>
+        <button type="button" class="df-toggle" aria-controls="${slides.map(s=>s.id).join(' ')}">${tr('Раскрыть все','Барлығын ашу')}</button>
+      </div>
+      <div class="df-slides">${cards}</div>`);
   }
 
-  function talk(s) {
-    const rows = C.timeline.map((entry,i) => {
-      const [time, label] = entry.split(" · ");
-      return `<li><span class="df-time">${esc(time)}</span><div><strong>${esc(label)}</strong> ${md(s.talk[i])}</div></li>`;
-    }).join("");
-    const example = `<details class="df-ready">
-      <summary>${tr("Пример трёх слайдов о проверке кинотеатра", "Кинотеатрды тексеру туралы үш слайдтың мысалы")}</summary>
-      <div class="df-examples">${["map","proof","release"].map((name,i) => {
-        const url = `img/lessons/screens/project-${name}-${L}.png`;
-        return `<a href="${url}" target="_blank" rel="noopener"><img loading="lazy" src="${url}" alt="${esc(C.timeline[i])}"></a>`;
-      }).join("")}</div>
-      <p>${tr("«По правилу два места стоят 6 000 ₸. На экране 5 000 ₸. Ручная проверка и автотест показали одну ошибку. Предлагаю отложить выпуск и повторить расчёт после исправления».",
-      "«Ереже бойынша екі орын 6 000 ₸ тұрады. Экранда 5 000 ₸. Қолмен тексеру мен автотест бір қатені көрсетті. Нұсқаны шығаруды кейінге қалдырып, түзетуден кейін соманы қайта тексеруді ұсынамын».")}</p>
-    </details>`;
-    return section("talk", tr("Что показать за три минуты", "Үш минутта нені көрсету керек"),
-      `<p>${md(C.note)}</p><ol class="df-timeline">${rows}</ol>${example}
+  function folder() {
+    const rows = C.accept.map(([name, requirement]) =>
+      `<div><dt>${esc(name)}</dt><dd>${md(requirement)}</dd></div>`).join("");
+    return section("folder", tr("Что приложить к презентации", "Презентацияға не қосу керек?"),
+      `<p>${tr("Сложи полные материалы в одну папку. По ID со слайда ментор должен найти исходную проверку и её результат.",
+        "Толық материалдарды бір бумаға жина. Слайдтағы ID арқылы ментор бастапқы тексеру мен нәтижені таба алуы керек.")}</p>
+      <dl class="df-rubric">${rows}</dl>`);
+  }
+
+  function talk() {
+    const rows = slides.map(({ id, title, say, time }, i) =>
+      `<li><span class="df-time">${time}</span><div><strong><a href="#${id}">${i + 1}. ${esc(title)}</a></strong>${esc(say)}</div></li>`
+    ).join("");
+    const outline = slides.map(({ title, panels, time }, i) =>
+      [`${i + 1}. ${time}  ${title}`, ...panels.map(([label, body]) =>
+        `• ${label}. ${body.replace(/\*\*|`/g, '')}`)].join("\n")).join("\n\n");
+    const prompt = [C.ai, C.about[0], outline, C.aiEnd].join("\n\n");
+    return section("talk", tr("Что показать за три минуты", "Үш минутта нені көрсету керек?"),
+      `<p>${esc(C.note)}</p><ol class="df-timeline">${rows}
+        <li><span class="df-time">${questionTime}</span><div><strong>${esc(C.questions[0])}</strong>${esc(C.questions[1])}</div></li>
+      </ol>
       <p class="df-check">${esc(C.check)}</p>
       <details class="df-ready">
-        <summary>${tr("Как попросить ИИ сократить отчёт для слайдов", "ЖИ-ден есепті слайдтарға арнап қысқартуды қалай сұрауға болады?")}</summary>
-        <p>${tr("Можешь использовать ИИ для оформления. Вставь обезличенный отчёт, добавь свои скриншоты и сверь каждое число с результатами прогонов.",
-        "Безендіруге ЖИ қолдануға болады. Жеке деректерді алып тастап, есепті енгіз. Өз скриншоттарыңды қосып, әр санды тексеру нәтижесімен салыстыр.")}</p>
-        ${code(C.ai, tr("Скопировать промпт","Промптты көшіру"))}
+        <summary>${tr("Промпт для ИИ по пяти слайдам", "Бес слайдқа арналған ЖИ промпты")}</summary>
+        <p>${tr("Перед отправкой удали из отчёта ключи и личные данные. Добавь свои скриншоты и сверь каждое число с результатами прогонов.",
+        "Жібермес бұрын есептен кілттер мен жеке деректерді алып таста. Өз скриншоттарыңды қосып, әр санды тексеру нәтижесімен салыстыр.")}</p>
+        ${code(prompt, tr("Скопировать промпт","Промптты көшіру"))}
       </details>`);
   }
 
@@ -107,14 +142,16 @@
       <h1>${esc(C.title)}</h1>
       <p class="df-lead">${md(C.lead)}</p>
       <nav class="df-nav" aria-label="${tr("Подготовка к защите","Қорғауға дайындық")}">
-        <a href="#df-accept">${tr("Требования","Талаптар")}</a>
-        <a class="df-highlight" href="#df-review">${icon("book")}${tr("Что повторить","Нені қайталау керек?")}</a>
+        <a class="df-highlight" href="#df-accept">${tr("5 слайдов","5 слайд")}</a>
+        <a href="#df-folder">${tr("Папка проекта","Жоба бумасы")}</a>
+        <a href="#df-review">${icon("book")}${tr("Что повторить","Нені қайталау керек?")}</a>
         <a href="#df-talk">${tr("План выступления","Сөйлеу жоспары")}</a>
         <a href="#df-templates">${tr("Шаблоны","Үлгілер")}</a>
       </nav>
-      ${criteria(C)}
+      ${criteria()}
+      ${folder()}
       ${review()}
-      ${talk(C)}
+      ${talk()}
       ${templatesFor(C)}
     </div>`;
     app.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
@@ -125,11 +162,27 @@
     }));
   }
   render();
-  const templates = document.getElementById('df-templates');
-  function followAnchor() {
-    if (location.hash === '#df-templates') templates.open = true;
+  const cards = Array.from(app.querySelectorAll('.df-slide'));
+  const toggle = app.querySelector('.df-toggle');
+  function syncToggle() {
+    toggle.textContent = cards.every(card => card.open)
+      ? tr('Свернуть все','Барлығын жабу') : tr('Раскрыть все','Барлығын ашу');
   }
-  app.querySelector('a[href="#df-templates"]').addEventListener('click', () => { templates.open = true; });
+  cards.forEach(card => card.addEventListener('toggle', syncToggle));
+  toggle.addEventListener('click', () => {
+    const open = cards.some(card => !card.open);
+    cards.forEach(card => { card.open = open; });
+    syncToggle();
+  });
+  function followAnchor() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target || !target.matches('.df-slide, #df-templates')) return;
+    target.open = true;
+    target.scrollIntoView({block:'start'});
+  }
+  app.querySelectorAll('a[href^="#df-"]').forEach(link => link.addEventListener('click', () => {
+    if (link.hash === location.hash) followAnchor();
+  }));
   window.addEventListener('hashchange', followAnchor);
   followAnchor();
 })();

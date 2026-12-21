@@ -63,7 +63,17 @@ for (const lang of ['ru','kz']) {
       assert.match(text,/PowerPoint/);
       assert.match(text,/PDF/);
     }
-    assert.equal(guide.talk.length,4);
+    assert.match(guide.lead,/5 слайд/);
+    assert.equal(guide.slides.length,5);
+    for (const slide of guide.slides) {
+      assert.ok(slide.title && slide.brief && slide.ready && slide.say);
+      assert.equal(slide.panels.length,4);
+      for (const [name,body] of slide.panels) assert.ok(name && body);
+    }
+    const required=[['ID','API'],['10','5'],['Severity','Priority'],['Network','Bruno','UI','API','3'],['Passed','Failed','Blocked']];
+    guide.slides.forEach((slide,i)=>{
+      for (const word of required[i]) assert.ok(slide.panels.flat().join(' ').includes(word),word);
+    });
     assert.ok(!('simple' in guide || 'modes' in guide));
     for(const [name,requirement] of guide.accept) assert.ok(name && requirement);
     const checks = guide.accept.flat().join(' ');
@@ -76,9 +86,18 @@ for (const lang of ['ru','kz']) {
   });
   test(lang+' · each presentation ends at three minutes with two minutes left for questions', () => {
     const defense=window.DEFENSE_CONTENT[lang];
-    assert.equal(defense.timeline.length,4);
-    assert.match(defense.timeline[3],/3:00–5:00/);
-    assert.match(lesson(26).sample.text,/2:15–3:00/);
+    const plan = JSON.parse(JSON.stringify(window.DEFENSE_PLAN));
+    assert.deepEqual(plan,[
+      ['map','0:00–0:25'],['checks','0:25–0:55'],['bug','0:55–1:35'],
+      ['api','1:35–2:15'],['release','2:15–3:00']
+    ]);
+    assert.equal(defense.slides.length,plan.length);
+    assert.ok(defense.questions[0] && defense.questions[1]);
+    for (const [file,time] of plan) {
+      assert.ok(lesson(26).sample.text.includes(time),time);
+      const example = 'project-five-'+file+'-'+lang+'.png';
+      assert.ok(fs.existsSync(path.join(__dirname,'..','img','lessons','screens',example)),example);
+    }
     assert.match(window.STUDY_CONTENT.topics.find(t=>t.id==='defense')[lang].more,/5:00/);
   });
 }

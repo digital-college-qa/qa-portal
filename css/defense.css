@@ -3,6 +3,7 @@
 .df-lead { font-size: var(--text-lead, 1.1rem); margin: 0 0 20px; }
 .df .ln-sec h3 { margin: 22px 0 8px; }
 .df .ln-code pre { overflow-x: auto; }
+.df section[aria-labelledby="df-talk"] .ln-code pre { max-height: min(44vh, 24rem); overflow-y: auto; }
 .df :not(pre) > code { overflow-wrap: anywhere; }
 .df-ready summary {
   cursor: pointer;
@@ -27,10 +28,8 @@
 .df-time { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--theme-link, #1a56c4); }
 .df-timeline strong { display: block; }
 .df .ln-sec .df-check { padding: 14px 16px; margin: 12px 0 0; background: var(--theme-soft, #f3f4f6); border-radius: 10px; }
-.df-examples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 14px; }
-.df-examples img { display: block; width: 100%; border: 1px solid var(--theme-line, #d8dee4); border-radius: 8px; }
 @media (max-width: 680px) {
-  .df-rubric div, .df .df-timeline li, .df-examples { grid-template-columns: 1fr; }
+  .df-rubric div, .df .df-timeline li { grid-template-columns: 1fr; }
 }
 
 /* Rehearsal links stay visible while the sample answers are folded. */
@@ -86,4 +85,76 @@
   .df .df-grid {margin-inline:-6px}
   .df .df-group h3 {font-size:1.04rem}
   .df .df-nav svg {display:none}
+}
+
+/* The five review cards mirror the order of the student's presentation. */
+.df .df-tools {display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:19px 0 12px}
+.df .df-tools h3 {font-size:1.1rem;margin:0}
+.df .df-toggle {
+  color:var(--theme-link);background:var(--theme-soft);font:inherit;font-weight:600;
+  border:1px solid var(--theme-line);border-radius:11px;min-height:44px;padding:6px 14px;cursor:pointer;
+}
+.df .df-slides {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.df .df-slide {
+  --tone:#9167f5;--shade:color-mix(in srgb,var(--tone) 13%,var(--theme-surface));
+  --ink:color-mix(in srgb,var(--tone) 43%,var(--theme-text));
+  scroll-margin-top:calc(var(--portal-header-height,80px) + 24px);
+  border:1px solid var(--theme-line);border-radius:16px;background:var(--theme-surface);
+  margin:0;padding:0;min-width:0;overflow-wrap:anywhere;
+}
+.df .df-slide:nth-child(2) {--tone:#19aa85}
+.df .df-slide:nth-child(3) {--tone:#e86654}
+.df .df-slide:nth-child(4) {--tone:#428bed}
+.df .df-slide:nth-child(5) {--tone:#df902c}
+.df .df-slide[open] {border-color:color-mix(in srgb,var(--tone) 55%,var(--theme-line))}
+.df .df-slide summary {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;cursor:pointer;
+  list-style:none;border-radius:15px;padding:16px 18px;color:var(--theme-text);line-height:1.4;
+}
+.df .df-slide summary::-webkit-details-marker {display:none}
+.df .df-slide[open] summary {border-radius:15px 15px 0 0;background:var(--shade)}
+.df .df-num {
+  display:grid;place-items:center;border-radius:13px;width:44px;height:44px;
+  font-weight:750;font-size:1.22rem;color:var(--ink);background:var(--shade)
+}
+.df .df-slide[open] .df-num {background:var(--theme-surface)}
+.df .df-heading {display:grid;gap:4px}
+.df .df-heading strong {font-size:1.11rem;line-height:1.3}
+.df .df-heading span {font-size:.94rem;color:var(--theme-muted);font-weight:400}
+.df .df-slide .df-time {color:var(--ink);font-size:.97rem;white-space:nowrap}
+.df .df-slide[open] summary svg {transform:rotate(180deg)}
+.df .df-slide-body {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px 24px;padding:20px}
+.df .df-panels {display:grid;gap:14px;margin:0;font-size:1rem;line-height:1.5}
+.df .df-panels dt {font-weight:700;color:var(--ink)}
+.df .df-panels dd {margin:3px 0 0}
+.df .df-aside {display:flex;flex-direction:column;gap:16px;min-width:0}
+#app .df .df-preview {display:block;text-decoration:none;border-radius:12px;border:1px solid var(--theme-line);overflow:hidden}
+.df .df-preview img {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+.df .df-preview span {display:flex;align-items:center;justify-content:space-between;padding:9px 12px;min-height:44px;font-size:.95rem;font-weight:600;gap:8px}
+.df .df-preview svg {width:16px;height:16px}
+.df .df-verify {border-radius:12px;background:var(--shade);padding:14px 16px;font-size:1rem;line-height:1.5}
+.df .df-verify strong {color:var(--ink)}
+.df .df-verify p {margin:5px 0 0}
+#app .df :is(.df-preview,.df-toggle,.df-slide):hover {border-color:var(--theme-link)}
+.df :is(.df-preview,.df-toggle,.df-slide summary):focus-visible {outline:3px solid var(--theme-focus);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+  .df :is(.df-preview,.df-toggle,.df-slide,.df-slide summary svg) {transition:transform .2s ease,border-color .2s}
+  .df .df-slide[open] .df-slide-body {animation:df-show .18s ease-out}
+}
+@media(max-width:850px){
+  .df .df-slide-body {grid-template-columns:minmax(0,1fr);gap:14px;padding:15px}
+  .df .df-aside {flex-direction:column-reverse}
+}
+@media(max-width:680px){
+  .df .df-slide summary {grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;padding:13px}
+  .df .df-heading {display:contents}
+  .df .df-slide .df-num {width:34px;height:34px;border-radius:10px;grid-row:1;grid-column:1;font-size:1rem}
+  .df .df-slide .df-time {grid-column:2;grid-row:1}
+  .df .df-slide summary svg {grid-row:1;grid-column:3}
+  .df .df-heading > * {grid-column:1/-1}
+  .df .df-heading strong {font-size:1.04rem}
+  .df .df-tools h3 {font-size:1.01rem}
+  .df .df-heading span {font-size:.91rem}
+  .df .df-slides {margin-inline:-5px}
+  .df .df-nav a:first-child {grid-column:1/-1}
 }
