@@ -28,28 +28,34 @@
   function variantHtml(d, n) {
     const v = d.variants && d.variants[n];
     if (!v) return `<p class="ln-mentor-msg">Для варианта ${n} ответов нет.</p>`;
-    const qs = v.questions && v.questions.length
-      ? `<dl class="ln-mentor-qa">${v.questions.map(([qq, a]) => `<dt>❓ ${md(qq)}</dt><dd>→ ${md(a)}</dd>`).join("")}</dl>`
+    const questions = pairs => pairs?.length
+      ? `<dl class="ln-mentor-qa">${pairs.map(([qq, a]) => `<dt>❓ ${md(qq)}</dt><dd>→ ${md(a)}</dd>`).join("")}</dl>`
       : `<p class="ln-mentor-none">Вопросов нет</p>`;
-    const row = (label, val) => `<tr><th scope="row">${label}</th><td>${md(val)}</td></tr>`;
+    const row = (label, val) => `<tr><th scope="row">${esc(label)}</th><td>${md(val)}</td></tr>`;
+    const review = v.rows
+      ? v.rows.map(([label, value]) => row(label, value)).join("")
+      : row("Баг", v.bug) + row("Как воспроизвести", v.steps) + row("Ожидаемо", v.expected) +
+        row("Фактически", v.actual) + row("Severity", v.severity) +
+        (v.difficulty ? row("Сложность найти", `${v.difficulty} из 10`) : "");
+    // В исходном ключе 15–16 пояснения к задачам берутся из карточки дефекта.
+    const notes = v.taskNotes ? v.taskNotes.map(md) : v.tc ? [
+      `У этого варианта: ID <code>${esc(v.tc)}</code>, ожидаемый результат — ${md(v.expected)}.`,
+      `Пример заголовка: <i>${esc(v.title)}</i>. Severity — <b>${esc(v.severity)}</b>.`
+    ] : [];
+    const test = v.test ? `<details class="ln-mentor-more"><summary>${esc(v.testLabel || "Эталонный автотест")} <code>${esc(v.testFile || `bug${String(n).padStart(2, "0")}.spec.js`)}</code></summary><pre>${esc(v.test)}</pre></details>` : "";
     const c = d.case;
     return `
       <p class="ln-mentor-var"><b>Вариант ${n}</b> · ${esc(v.area)} · <b>${esc(v.rule)}</b></p>
       <h3>Вопросы студента по правилу → что ответить</h3>
-      ${qs}
-      <h3>Баг варианта</h3>
-      <table class="ln-mentor-table"><tbody>
-        ${row("Баг", v.bug)}${row("Как воспроизвести", v.steps)}${row("Ожидаемо", v.expected)}${row("Фактически", v.actual)}
-        ${row("Severity", v.severity)}${v.difficulty ? row("Сложность найти", `${v.difficulty} из 10`) : ""}
-      </tbody></table>
+      ${questions(v.questions)}
+      <h3>${esc(v.reviewTitle || (v.rows ? "Разбор варианта" : "Баг варианта"))}</h3>
+      <table class="ln-mentor-table"><tbody>${review}</tbody></table>
       ${v.note ? `<p class="ln-mentor-note">⚠ ${md(v.note)}</p>` : ""}
       <h3>Задачи — что засчитывать</h3>
-      <ol class="ln-mentor-list">
-        <li>${md(d.tasks[0])}<br>У этого варианта: ID <code>${esc(v.tc)}</code>, ожидаемый результат — ${md(v.expected)}.</li>
-        <li>${md(d.tasks[1])}<br>Пример заголовка: <i>${esc(v.title)}</i>. Severity — <b>${esc(v.severity)}</b>.</li>
-        <li>${md(d.tasks[2])}
-          <details class="ln-mentor-more"><summary>Эталонный автотест <code>bug${String(n).padStart(2, "0")}.spec.js</code></summary><pre>${esc(v.test)}</pre></details></li>
-      </ol>
+      <ol class="ln-mentor-list">${d.tasks.map((task, i) =>
+        `<li>${md(task)}${notes[i] ? "<br>" + notes[i] : ""}${i === d.tasks.length - 1 ? test : ""}</li>`
+      ).join("")}</ol>
+      ${d.oral ? `<details class="ln-mentor-more"><summary>${esc(d.oralTitle || "Устная минута — вопросы и ответы")}</summary>${questions(d.oral)}</details>` : ""}
       ${d.problems ? `<details class="ln-mentor-more"><summary>Частые проблемы с автотестом</summary><ul class="ln-mentor-list">${d.problems.map(p => `<li>${md(p)}</li>`).join("")}</ul></details>` : ""}
       ${c ? `<h3>Кейс пары: ${esc(c.title)}</h3>
       <p><b>Дать по просьбе студента:</b></p><ul class="ln-mentor-list">${c.give.map(g => `<li>${md(g)}</li>`).join("")}</ul>
