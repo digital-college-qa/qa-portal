@@ -118,3 +118,19 @@ test('API examples state what the real teaching store answers',()=>{
   assert.equal(store.handle({method:'DELETE',path:'/cart'}).status,204);
   const empty=store.handle({method:'GET',path:'/cart'}).body;assert.equal(empty.items.length,0);assert.equal(empty.quantity,0);
 });
+
+test('catalog artwork has four self-contained illustrations with independent SVG ids',()=>{
+  const ctx={window:{}};
+  vm.runInNewContext(fs.readFileSync(path.join(root,'js/kb-art.js'),'utf8'),ctx);
+  const art=ctx.window.KB_ART,seen=new Set();
+  for(const key of ['theory','toolkit','practice','templates']){
+    const svg=art[key];
+    assert.match(svg,/aria-hidden="true"/);
+    assert.match(svg,/class="art-motion"/);
+    assert.doesNotMatch(svg,/<image|<script|https?:\/\/(?!www.w3.org)/i);
+    for(const [,id] of svg.matchAll(/ id="([^"]+)"/g)){
+      assert.ok(!seen.has(id),id);seen.add(id);
+    }
+    for(const [,id] of svg.matchAll(/url\(#([^)]*)\)/g)) assert.ok(svg.includes('id="'+id+'"'),id);
+  }
+});

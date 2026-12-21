@@ -17,30 +17,26 @@
 
   const UI = {
     ru: {
-      title: "База знаний", search: "Поиск: чек-лист, bug, қате…", found: "Найдено", ctrlf: "<b>Ctrl+F</b> — найти слово на открытой странице. Поиск выше — найти тему по всей базе.",
-      topics: "☰ Все темы", blocks: { toolkit: "Инструменты QA", tools: "Шпаргалки", k1: "Основы тестирования", k2: "Дополнительные темы", practice: "API и автотесты", extra: "Дополнительно" },
+      title: "База знаний", nothing: "По этим условиям ничего не найдено",
       steps: "Сделай пошагово", sources: "Официальные инструкции", visuals: "На схемах",
       short: "Объяснение", when: "Когда и зачем", analogy: "Пример из жизни", body: "Подробнее", template: "Шаблон",
       example: "Примеры", mistakes: "Частые ошибки", remember: "Запомни", check: "Проверь себя",
       check_hint: "Сначала ответь сам, потом нажми на вопрос.", terms: "Слова для поиска", open_shop: "Открыть в магазине →",
       copy: "Скопировать", copied: "Скопировано", read: "Я прочитал(а)", unread: "Прочитано ✓ (нажми, чтобы снять)",
-      prev: "← Назад", next: "Дальше →", pairs: { qa: "Курс QA, пары", one: "Пара" }, nothing: "Ничего не найдено. Попробуй другое слово или английский термин.",
+      prev: "← Назад", next: "Дальше →", pairs: { qa: "Курс QA, пары", one: "Пара" },
       gl_title: "Глоссарий", gl_note: "Термины по порядку пар: сверху то, что проходим раньше. Английский — русский — казахский. Нажми на тему, чтобы прочитать подробно.",
       gl_head: ["English", "Русский", "Қазақша", "Тема"], gl_other: "Другие темы курса", soon: "Тема появится позже.",
-      welcome_title: "База знаний по тестированию", welcome: "Слева — все темы курса по порядку пар: сверху то, что проходим раньше, снизу — позже. Нажми на тему, чтобы открыть. Не помнишь, где тема? Напиши слово в поиске — на русском, казахском или английском."
     },
     kz: {
-      title: "Білім қоры", search: "Іздеу: чек-лист, bug, қате…", found: "Табылды", ctrlf: "<b>Ctrl+F</b> — ашық беттен сөз табу. Жоғарыдағы іздеу — бүкіл қордан тақырып табу.",
-      topics: "☰ Барлық тақырып", blocks: { toolkit: "QA құралдары", tools: "Анықтамалар", k1: "Тестілеу негіздері", k2: "Қосымша тақырыптар", practice: "API және автотесттер", extra: "Қосымша" },
+      title: "Білім қоры", nothing: "Мұндай тақырып табылмады",
       steps: "Қадаммен орында", sources: "Ресми нұсқаулықтар", visuals: "Сызбалармен түсіндіру",
       short: "Түсіндіру", when: "Қашан және не үшін", analogy: "Өмірден мысал", body: "Толығырақ", template: "Үлгі",
       example: "Мысалдар", mistakes: "Жиі кездесетін қателер", remember: "Есте сақта", check: "Өзіңді тексер",
       check_hint: "Алдымен өзің жауап бер, содан кейін сұрақты бас.", terms: "Іздеуге арналған сөздер", open_shop: "Дүкеннен ашу →",
       copy: "Көшіру", copied: "Көшірілді", read: "Оқыдым", unread: "Оқылды ✓ (алып тастау үшін бас)",
-      prev: "← Артқа", next: "Әрі қарай →", pairs: { qa: "QA курсы, сабақтар", one: "сабақ" }, nothing: "Ештеңе табылмады. Басқа сөзді немесе ағылшын терминін жазып көр.",
+      prev: "← Артқа", next: "Әрі қарай →", pairs: { qa: "QA курсы, сабақтар", one: "сабақ" },
       gl_title: "Глоссарий", gl_note: "Терминдер сабақтар ретімен: жоғарыда ертерек өтетініміз. Ағылшынша — орысша — қазақша. Толық оқу үшін тақырыпты бас.",
       gl_head: ["English", "Орысша", "Қазақша", "Тақырып"], gl_other: "Курстың басқа тақырыптары", soon: "Тақырып кейін қосылады.",
-      welcome_title: "Тестілеу бойынша білім қоры", welcome: "Сол жақта — курстың барлық тақырыбы сабақтар ретімен: жоғарыда ертерек өтетініміз, төменде — кейінірек. Ашу үшін тақырыпты бас. Тақырып қайда екенін ұмыттың ба? Іздеуге сөз жаз — орысша, қазақша немесе ағылшынша."
     }
   };
   const u = k => UI[lang()][k];
@@ -52,9 +48,22 @@
   const topics = (window.KB || []).slice().sort((a, b) =>
     ORDER.indexOf(a.block) - ORDER.indexOf(b.block) || (a.n == null ? -1 : a.n) - (b.n == null ? -1 : b.n));
   const byId = id => topics.find(x => x.id === id);
-  const readSet = () => new Set(load("qc_kb_read", []));
+  const readSet = () => new Set(load("qc_kb_read", []) || []);
   const toolIds = ['tool-postman', 'tool-jira', 'tool-zephyr', 'tool-sheets', 'tool-figma', 'tool-swagger', 'tool-trello', 'tool-elements', 'tool-network', 'tool-console', 'tool-storage', 'tool-responsive', 'tool-evidence', 'api-client', 'playwright-basics', 'tool-logs'];
   const paths = {
+    bookmark:'<path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/>',
+    back:'<path d="M20 12H4l6-6m-6 6 6 6"/>',
+    down:'<path d="m6 9 6 6 6-6"/>',
+    close:'<path d="m6 6 12 12m0-12L6 18"/>',
+    check:'<path d="m5 12 4 4L19 6"/>',
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M7 15h3m4 0h3"/>',
+    dictionary:'<path d="M7 3h12v18H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm-3 15a3 3 0 0 1 3-3h12M9 11l2-5h1l2 5M10 10h3"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    compass:'<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/>',
+    history:'<path d="M3 10a9 9 0 1 1 2 8M3 5v5h5m4-3v5l4 2"/>',
+    checklist:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM8 11l1 1 2-2m2 1h3m-8 5 1 1 2-2m2 1h3"/>',
+    bug:'<rect x="7" y="7" width="10" height="14" rx="5"/><path d="M9 7V5a3 3 0 0 1 6 0v2M7 10 3 7m14 3 4-3M7 14H2m15 0h5M8 18l-4 3m12-3 4 3m-8-6v5"/>',
+
     inspect: '<path d="M4 4h16v16H4zM9 2v20M2 9h20m-7 4 6 3-4 1-1 4z"/>',
     network: '<circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="m8 11 8-5M8 13l8 5"/>',
     console: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 1h4"/>',
@@ -70,12 +79,13 @@
     arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>'
   };
   const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.book}</svg>`;
-  const topicIcon = tp => tp.icon || (tp.id === 'api-client' ? 'api' : tp.id === 'playwright-basics' ? 'tests' : tp.block === 'practice' ? 'api' : 'book');
+  const specificIcons = {'start-here':'compass','testing-qa':'search',checklist:'checklist','test-case':'tests','bug-report':'bug','work-templates':'report','pc-minimum':'console',mindmap:'network','qa-report':'report',defense:'report'};
+  const topicIcon = t => specificIcons[t.id] || (t.block === 'practice' ? (/auto|playwright|flaky/.test(t.id) ? 'tests' : 'api') : t.icon || 'book');
   const categories = [
-    { id: 'theory', icon: 'book', title: tr('Основы тестирования', 'Тестілеу негіздері'), note: tr('От первого бага до тест-дизайна', 'Алғашқы багтан тест-дизайнға дейін'), match: tp => ['k1', 'k2', 'extra'].includes(tp.block) },
-    { id: 'toolkit', icon: 'inspect', title: tr('Инструменты QA', 'QA құралдары'), note: tr('Открой инструмент и попробуй по шагам', 'Құралды ашып, қадаммен орында'), match: tp => toolIds.includes(tp.id) },
-    { id: 'practice', icon: 'api', title: tr('API и автотесты', 'API және автотесттер'), note: tr('Запросы, ответы и первый Playwright', 'Сұраныс, жауап және алғашқы Playwright'), match: tp => tp.block === 'practice' },
-    { id: 'templates', icon: 'report', title: tr('Шпаргалки и шаблоны', 'Анықтамалар мен үлгілер'), note: tr('Тест-кейсы, чек-листы и баг-репорты', 'Тест-кейс, чек-лист және баг-репорт'), match: tp => tp.block === 'tools' || tp.id === 'qa-report' }
+    { id: 'theory', icon: 'book', title: tr('Основы тестирования', 'Тестілеу негіздері'), match: tp => ['k1', 'k2', 'extra'].includes(tp.block) },
+    { id: 'toolkit', icon: 'inspect', title: tr('Инструменты QA', 'QA құралдары'), match: tp => tp.block === 'toolkit' || toolIds.includes(tp.id) },
+    { id: 'practice', icon: 'api', title: tr('API и автотесты', 'API және автотесттер'), match: tp => tp.block === 'practice' },
+    { id: 'templates', icon: 'report', title: tr('Шпаргалки и шаблоны', 'Анықтамалар мен үлгілер'), match: tp => tp.block === 'tools' || Boolean(tp.ru.template) }
   ];
 
   /* ---------- tiny markdown: paragraphs, lists, tables, ``` blocks, **b**, `code`, [link](url), ### h ---------- */
@@ -102,7 +112,7 @@
         while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
         const cells = r => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
         const body = rows.filter(r => !/^\s*\|[\s:|-]+\|\s*$/.test(r));
-        html += `<div class="kb-tablewrap"><table class="kb-table"><thead><tr>${cells(body[0]).map(c => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>` +
+        html += `<div class="kb-tablewrap" tabindex="0"><table class="kb-table"><thead><tr>${cells(body[0]).map(c => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>` +
           body.slice(1).map(r => `<tr>${cells(r).map(c => `<td>${inline(c)}</td>`).join("")}</tr>`).join("") + "</tbody></table></div>";
       } else if (/^\s*[-•]\s+/.test(line)) {
         const items = [];
@@ -129,97 +139,208 @@
   function label(tp) {
     return tp[lang()].title;
   }
-  function pairsText(tp) {
-    if (!tp.pairs) return "";
-    return tp.pairs.qa && tp.pairs.qa.length ? `${u("pairs").qa} ${tp.pairs.qa.join(", ")}` : "";
-  }
   function haystack(tp) {
     const parts = [JSON.stringify(tp.ru), JSON.stringify(tp.kz)];
     (tp.terms || []).forEach(t => parts.push(t.join(" ")));
     return parts.join(" ").toLowerCase();
   }
 
-  /* ---------- layout ---------- */
-  const app = document.getElementById("app");
-  app.innerHTML = `
-    <div class="kb-shell wrap">
-      <div class="kb-commandbar">
-        <a class="kb-brand" href="#home">${icon('book')}<span>${u('title')}</span></a>
-        <form class="kb-searchbox" role="search" id="kb-search-form"><label class="kb-sr-only" for="kb-q">${tr('Поиск по базе знаний', 'Білім қорынан іздеу')}</label>${icon('search')}<input id="kb-q" class="kb-search" type="search" autocomplete="off" placeholder="${tr('Что ищем? Баг, Network, API…', 'Не іздейміз? Баг, Network, API…')}"><kbd aria-hidden="true">/</kbd></form>
-        <a class="kb-practice-link" href="home.html">${tr('Открыть qala coffe', 'qala coffe ашу')}${icon('arrow')}</a>
-      </div>
-      <div class="kb kb-layout" id="kb-layout">
-        <button class="btn btn-small kb-toggle" type="button" id="kb-toggle" aria-expanded="false" aria-controls="kb-side">${u("topics")}</button>
-        <aside class="kb-side" id="kb-side"><a href="#home" class="kb-side-home">← ${tr('К каталогу', 'Каталогқа')}</a><nav id="kb-nav" aria-label="${tr('Темы базы знаний', 'Білім қорының тақырыптары')}"></nav><div class="kb-read-progress" id="kb-progress"></div></aside>
-        <div class="kb-main" id="kb-main"></div>
-      </div>
-    </div>`;
-
-  function drawNav(filter) {
-    const done = readSet();
-    const q = (filter || "").trim().toLowerCase();
-    const current = location.hash.slice(1);
-    const count = topics.filter(tp => done.has(tp.id)).length;
-    document.getElementById('kb-progress').innerHTML = `<span>${tr('Прочитано', 'Оқылды')} <b>${count} / ${topics.length}</b></span><progress value="${count}" max="${topics.length}" aria-label="${tr('Прочитанные темы', 'Оқылған тақырыптар')}"></progress>`;
-    const link = tp => `<a href="#${tp.id}" class="kb-link ${tp.id === current ? "on" : ""}">${esc(label(tp))}${done.has(tp.id) ? ' <span class="kb-done">✓</span>' : ""}</a>`;
-    if (q) {
-      // сначала темы, где слово в названии или терминах, потом — где оно встречается в тексте
-      const strong = tp => (tp.ru.title + " " + tp.kz.title + " " + (tp.terms || []).map(t => t.join(" ")).join(" ")).toLowerCase().includes(q);
-      const found = topics.filter(tp => haystack(tp).includes(q));
-      const list = found.filter(strong).concat(found.filter(tp => !strong(tp)));
-      document.getElementById("kb-nav").innerHTML = list.length
-        ? `<div class="kb-block">${u("found")}: ${list.length}</div>` + list.map(link).join("")
-        : `<p class="muted">${u("nothing")}</p>`;
-      return;
-    }
-    const shown = topics;
-    let html = "";
-    ORDER.forEach(block => {
-      const list = shown.filter(tp => tp.block === block);
-      if (block === "tools") list.push({ id: "glossary", block: "tools", ru: { title: "📖 " + UI.ru.gl_title }, kz: { title: "📖 " + UI.kz.gl_title } });
-      if (!list.length) return;
-      html += `<details class="kb-nav-group" ${byId(current)?.block === block || current === 'glossary' && block === 'tools' ? 'open' : ''}><summary>${u("blocks")[block]}<span>${list.length}</span></summary>${list.map(link).join("")}</details>`;
-    });
-    document.getElementById("kb-nav").innerHTML = html || `<p class="muted">${u("nothing")}</p>`;
-  }
-
-  function copyBtn(text) {
-    return `<button class="btn btn-small btn-ghost kb-copy" type="button" data-copy="${esc(text)}">${u("copy")}</button>`;
-  }
 
   const plain = text => String(text || '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*`#]/g, '').replace(/\s+/g, ' ').trim();
-  function card(tp) {
-    const done = readSet().has(tp.id), text = plain(tp[lang()].short);
-    return `<a class="kb-topic-card tone-${topicIcon(tp)}" href="#${tp.id}"><span class="kb-card-top"><span class="kb-card-icon">${icon(topicIcon(tp))}</span><small>${done ? tr('Прочитано ✓', 'Оқылды ✓') : tp.service ? tr('Первое знакомство', 'Алғашқы танысу') : tp[lang()].steps ? tr('Пошаговая инструкция', 'Қадамдық нұсқаулық') : tr('Тема и примеры', 'Тақырып пен мысалдар')}</small></span><h3>${esc(tp[lang()].title)}</h3><p>${esc(text.length > 130 ? text.slice(0, 127) + '…' : text)}</p><span class="kb-card-bottom">${tp.minutes ? '~' + tp.minutes + ' ' + tr('мин', 'мин') : tr('Открыть разбор', 'Талдауды ашу')} ${icon('arrow')}</span></a>`;
-  }
-  function pills(selected) {
-    return `<nav class="kb-filter-pills" aria-label="${tr('Разделы базы знаний', 'Білім қорының бөлімдері')}"><a href="#catalog-all" ${selected === 'all' ? 'aria-current="page"' : ''}>${tr('Все темы', 'Барлық тақырып')}</a>${categories.map(c => `<a href="#catalog-${c.id}" ${selected === c.id ? 'aria-current="page"' : ''}>${c.title}</a>`).join('')}<a href="#glossary">${tr('Словарь EN · RU · KZ', 'EN · RU · KZ сөздігі')}</a></nav>`;
-  }
-  function drawCatalog(category = 'all', query = '') {
-    const home = category === 'home' && !query;
-    document.getElementById('kb-layout').className = 'kb kb-layout is-catalog';
-    const main = document.getElementById('kb-main');
-    if (home) {
-      const last = byId(load('qc_kb_last', ''));
-      main.innerHTML = `<section class="kb-hero"><div class="kb-hero-copy"><span class="hub-eyebrow"><i></i>${tr('ТВОЯ ПОЛКА ЗНАНИЙ', 'СЕНІҢ БІЛІМ СӨРЕҢ')}</span><h1>${tr('Меньше путаницы.<br><em>Больше практики.</em>', 'Аз шатасу.<br><em>Көп тәжірибе.</em>')}</h1><p>${tr('Понятные объяснения, инструменты тестировщика и задания на qala coffe. Найди тему, попробуй по шагам и объясни результат.', 'Түсінікті түсіндірме, тестілеуші құралдары және qala coffe тапсырмалары. Тақырыпты тап, қадаммен орында және нәтижені түсіндір.')}</p><div class="kb-hero-actions"><a class="btn" href="#start-here">${tr('Начни с трёх действий', 'Үш әрекеттен баста')} ↗</a><a href="#catalog-toolkit">${tr('К инструментам →', 'Құралдарға →')}</a></div><div class="kb-hero-facts"><span><b>${topics.length}</b> ${tr(plural(topics.length, 'тема', 'темы', 'тем'), 'тақырып')}</span><span><b>${toolIds.length}</b> ${tr('инструментов и приёмов', 'құрал мен тәсіл')}</span><span>RU + KZ</span></div></div><div class="kb-kit-art" aria-hidden="true"><div class="kb-kit-orbit"></div><div class="kb-kit-window"><div class="kb-kit-window-top"><i></i><i></i><i></i><span>qa-toolkit</span></div><div class="kb-kit-code"><span>01</span> observe()<br><span>02</span> compare()<br><span>03</span> explain()</div><div class="kb-kit-success">✓ ${tr('Теперь понятно', 'Енді түсінікті')}</div></div><div class="kb-kit-chip chip-inspect">${icon('inspect')} DevTools</div><div class="kb-kit-chip chip-api">${icon('api')} API</div><div class="kb-kit-chip chip-tests">${icon('tests')} Playwright</div><span class="kb-kit-spark">✳</span></div></section>
-      ${last ? `<a class="kb-continue" href="#${last.id}"><span>${tr('Продолжить чтение', 'Оқуды жалғастыру')} <strong>${esc(last[lang()].title)}</strong></span>${icon('arrow')}</a>` : ''}
-      <section class="kb-catalog-section"><div class="kb-section-heading"><div><span class="hub-eyebrow">${tr('НАЙДИ СВОЁ НАПРАВЛЕНИЕ', 'ӨЗ БАҒЫТЫҢДЫ ТАП')}</span><h2>${tr('Что разберём сегодня?', 'Бүгін нені талдаймыз?')}</h2></div><a href="#catalog-all">${tr('Все темы', 'Барлық тақырып')} →</a></div><div class="kb-category-grid">${categories.map(c => `<a class="kb-category" href="#catalog-${c.id}"><span class="kb-card-icon">${icon(c.icon)}</span><strong>${c.title}</strong><span>${c.note}</span><small>${topics.filter(c.match).length} ${tr(plural(topics.filter(c.match).length, 'материал', 'материала', 'материалов'), 'материал')} ↗</small></a>`).join('')}</div></section>
-      <section class="kb-catalog-section"><div class="kb-section-heading"><div><span class="hub-eyebrow">${tr('ПОЛЕЗНО С ПЕРВОГО ДНЯ', 'АЛҒАШҚЫ КҮННЕН ПАЙДАЛЫ')}</span><h2>${tr('Инструменты тестировщика', 'Тестілеуші құралдары')}</h2></div><a href="#catalog-toolkit">${tr('Все инструменты', 'Барлық құрал')} →</a></div><p class="kb-section-note">${tr('Что открыть, куда нажать и как понять результат. Начни с любой карточки.', 'Нені ашу, қайда басу және нәтижені қалай түсіну керек. Кез келген карточкадан баста.')}</p><div class="kb-topic-grid">${toolIds.slice(0, 6).map(byId).filter(Boolean).map(card).join('')}</div></section>
-      <section class="kb-start-route"><span class="kb-route-icon">${icon('book')}</span><div><h2>${tr('Впервые здесь? Начни с трёх шагов', 'Алғаш рет пе? Үш қадамнан баста')}</h2><p>${tr('Открой урок → прочитай объяснение и пример → сдай работу в Discord.', 'Сабақты аш → түсіндіру мен мысалды оқы → жұмысты Discord-қа тапсыр.')}</p></div><a href="#start-here">${tr('Как начать', 'Қалай бастау')} →</a></section>`;
-      return;
+  const cleanTitle = tp => label(tp).replace(/^[⌨🧭📌📖📝]\s*/u,'');
+  const savedSet = () => new Set(load("qc_kb_saved", []) || []);
+  const numTopics = n => n + ' ' + tr(plural(n,'тема','темы','тем'), 'тақырып');
+  const pairName = n => tr('Пара ' + n, n + '-сабақ');
+  const arr = (set) => topics.filter(t => set.has(t.id));
+  const app = document.getElementById('app');
+  const display = ['all','saved','read'];
+  const isEditor = el => el.closest('input,textarea,select,[contenteditable="true"]');
+  const narrow = matchMedia('(max-width: 700px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const categoryOf = t => categories.find(c => ({toolkit:'toolkit',practice:'practice',tools:'templates'}[t.block] || 'theory') === c.id);
+  const categoryById = id => categories.find(c => c.id === id);
+  const bookmarkText = on => on ? tr('Убрать из закладок','Бетбелгіден өшіру') : tr('Добавить в закладки','Бетбелгіге қосу');
+  const groups = categories.map(c => ({...c, count: topics.filter(c.match).length}));
+  const clean = text => String(text).toLowerCase().replace(/ё/g,'е').replace(/[-–—_.,\s]+/g,' ').trim();
+  const searchIndex = new Map(topics.map(t => [t.id, {
+    title:clean(t.ru.title + ' ' + t.kz.title),
+    terms:clean((t.terms || []).flat().join(' ')),
+    body:clean(haystack(t) + ' ' + JSON.stringify(window.STUDY_CONTENT?.examples?.[t.id] || []))
+  }]));
+  const firstIds = ['start-here','testing-qa','checklist','test-case','bug-report','work-templates'];
+  function score(t, words) {
+    const index = searchIndex.get(t.id);
+    let sum = 0;
+    for (const w of words) {
+      if (index.title.includes(w)) sum += 8;
+      else if (index.terms.includes(w)) sum += 4;
+      else if (!index.body.includes(w)) return -1;
     }
-    const group = categories.find(c => c.id === category), q = query.trim().toLowerCase();
-    const strong = tp => (tp.ru.title + ' ' + tp.kz.title + ' ' + JSON.stringify(tp.terms || [])).toLowerCase().includes(q);
-    let list = topics.filter(tp => (!group || group.match(tp)) && (!q || haystack(tp).includes(q)));
-    if (category === 'toolkit') list.sort((a,b) => toolIds.indexOf(a.id) - toolIds.indexOf(b.id));
-    if (q) list = list.filter(strong).concat(list.filter(tp => !strong(tp)));
-    main.innerHTML = `<a href="#home" class="kb-back-link">← ${tr('На главную базы знаний', 'Білім қорының басты бетіне')}</a><header class="kb-catalog-title"><span class="hub-eyebrow">${q ? tr('ПОИСК ПО ВСЕЙ БАЗЕ', 'БҮКІЛ ҚОРДАН ІЗДЕУ') : tr('ВЫБЕРИ И ПОПРОБУЙ', 'ТАҢДА ЖӘНЕ ОРЫНДА')} </span><h1>${q ? tr('Нашлось по запросу', 'Сұраныс бойынша табылды') + ' «' + esc(query) + '»' : group ? group.title : tr('Все темы', 'Барлық тақырып')}</h1><p>${q ? list.length + ' ' + tr('материалов. Поиск понимает русский, казахский и английские термины.', 'материал. Іздеу орысша, қазақша және ағылшынша терминдерді түсінеді.') : group ? group.note : tr('Теория, инструменты и примеры для практики.', 'Теория, құралдар және тәжірибе мысалдары.')}</p></header>${pills(q ? '' : category)}${category === 'templates' ? `<a class="kb-glossary-card" href="#glossary">${icon('book')}<span><strong>${tr('Открыть словарь терминов', 'Терминдер сөздігін ашу')}</strong><small>English · Русский · Қазақша</small></span>${icon('arrow')}</a>` : ''}<div class="kb-topic-grid">${list.map(card).join('')}</div>${!list.length ? `<div class="kb-empty">${icon('search')}<h2>${tr('Пока ничего не нашли', 'Әзірге ештеңе табылмады')}</h2><p>${u('nothing')}</p><button type="button" class="btn btn-ghost" data-clear-search>${tr('Сбросить поиск', 'Іздеуді тазарту')}</button></div>` : ''}`;
+    return sum;
   }
 
-  function addToolChooser() {
-    if (location.hash !== '#catalog-toolkit') return;
-    const grid = document.querySelector('#kb-main .kb-topic-grid');
-    if (grid) grid.insertAdjacentHTML('beforebegin', `<a class="kb-glossary-card" href="#tool-software-map">${icon('book')}<span><strong>${tr('Какой инструмент для чего?', 'Қай құрал не үшін?')}</strong><small>${tr('Простая таблица: баги, тест-кейсы, API и макеты. Выбери один инструмент под задачу.', 'Қарапайым кесте: баг, тест-кейс, API және макет. Міндетке сай бір құрал таңда.')}</small></span>${icon('arrow')}</a>`);
+  // Keep catalog filters in the URL. Old #catalog-* and direct links from lessons still work.
+  function filters(hash) {
+    const [name,query] = hash.split('?');
+    const params = new URLSearchParams(query);
+    const group = name.startsWith('catalog-') ? name.slice(8) : 'all';
+    const pair = Number(params.get('pair'));
+    return {
+      group:categoryById(group) ? group : 'all', q:params.get('q') || '',
+      pair:Number.isInteger(pair) && pair>=1 && pair<=26 ? pair : 0,
+      tab:display.includes(params.get('view')) ? params.get('view') : 'all'
+    };
+  }
+  function filterHash(state) {
+    const p = new URLSearchParams();
+    if (state.q) p.set('q',state.q);
+    if (state.pair) p.set('pair',state.pair);
+    if (state.tab !== 'all') p.set('view',state.tab);
+    return '#catalog-' + state.group + (p.size ? '?' + p : '');
+  }
+  let state = filters(''), activeList = [], currentTopic = null, searchSession = false;
+  let activeJump = '', sectionNodes = [], catalogY = 0;
+  function matches() {
+    const category = categoryById(state.group);
+    const set = state.tab === 'saved' ? savedSet() : state.tab === 'read' ? readSet() : null;
+    const words = clean(state.q).split(' ').filter(Boolean);
+    const rows = [];
+    for (const [i,t] of topics.entries()) {
+      if (set && !set.has(t.id) || category && !category.match(t) || state.pair && !t.pairs?.qa?.includes(state.pair)) continue;
+      const rank = score(t,words);
+      if (rank < 0) continue;
+      const featured = firstIds.indexOf(t.id);
+      let order = i;
+      if (state.group === 'toolkit') order = t.id === 'tool-software-map' ? -1 : toolIds.indexOf(t.id);
+      else if (!category && !state.pair && featured >= 0) order = featured - firstIds.length;
+      rows.push({t,rank,order});
+    }
+    return rows.sort((a,b)=>b.rank-a.rank || a.order-b.order).map(row => row.t);
+  }
+
+  const searchLabel = tr('Поиск по базе знаний','Білім қорынан іздеу');
+  app.innerHTML = `<div id="library" class="library">
+    <div class="lib-head">
+      <h1>${u('title')}</h1>
+      <div id="lib-resume"></div>
+    </div>
+    <div class="lib-bar">
+      <a class="lib-return lib-control" id="lib-return" href="#home">${icon('back')}<span>${tr('К темам','Тақырыптар')}</span></a>
+      <form role="search" class="lib-search" id="kb-search-form">
+        <label class="sr-kb" for="kb-q">${searchLabel}</label>${icon('search')}
+        <input id="kb-q" type="search" autocomplete="off" placeholder="${tr('Найти тему или термин','Тақырыпты не терминді іздеу')}">
+        <kbd aria-hidden="true">/</kbd>
+        <button type="button" data-clear-search aria-label="${tr('Очистить поиск','Іздеуді тазалау')}" hidden>${icon('close')}</button>
+      </form>
+      <label class="lib-pair lib-control">${icon('calendar')}<span class="sr-kb">${tr('Выбрать пару','Сабақты таңдау')}</span>
+        <select id="lib-pair"><option value="0">${tr('Все пары','Барлық сабақ')}</option>${Array.from({length:26},(_,i)=>`<option value="${i+1}">${pairName(i+1)}</option>`).join('')}</select>${icon('down')}
+      </label>
+      <a class="lib-control lib-gloss" href="#glossary">${icon('dictionary')}${tr('Глоссарий','Сөздік')}</a>
+    </div>
+    <div id="kb-main"></div>
+  </div>`;
+  const library = document.getElementById('library'), main = document.getElementById('kb-main');
+  const input = document.getElementById('kb-q'), pairSelect = document.getElementById('lib-pair');
+  const back = document.getElementById('lib-return'), clear = app.querySelector('[data-clear-search]');
+  const showClear = () => {
+    library.classList.toggle('has-query',Boolean(input.value.trim()));
+    clear.hidden = !input.value;
+    clear.previousElementSibling.hidden = !clear.hidden;
+  };
+  const pageKind = kind => {
+    library.dataset.view = kind;
+    const dictionary = kind === 'glossary';
+    input.placeholder = dictionary ? tr('Найти слово в глоссарии','Сөздіктен сөз іздеу') : tr('Найти тему или термин','Тақырыпты не терминді іздеу');
+    input.labels[0].textContent = dictionary ? input.placeholder : searchLabel;
+    sectionNodes = [];
+    activeJump = '';
+    clear.hidden = true;
+    input.value = kind === 'catalog' ? state.q : '';
+    pairSelect.value = String(state.pair);
+    back.href = filterHash(state);
+    showClear();
+    document.title = u('title') + ' · QA Portal';
+  };
+  function bookmark(t,saved) {
+    return `<button type="button" class="lib-star" data-save="${t.id}" aria-label="${esc(bookmarkText(saved)+' · '+cleanTitle(t))}" aria-pressed="${saved}" title="${bookmarkText(saved)}">${icon('bookmark')}</button>`;
+  }
+  function drawCategories() {
+    const last = byId(load('qc_kb_last',''));
+    const done = arr(readSet()).length;
+    document.getElementById('lib-resume').innerHTML = last ?
+      `<a href="#${last.id}" class="lib-resume">${icon('history')}<span>${tr('Продолжить','Жалғастыру')} · ${esc(cleanTitle(last))}</span>${icon('arrow')}</a>` :
+      `<a href="#start-here" class="lib-resume">${icon('compass')}${tr('С чего начать','Неден бастау керек')}${icon('arrow')}</a>`;
+    main.innerHTML = `<nav class="lib-categories" aria-label="${tr('Разделы','Бөлімдер')}">
+      ${groups.map(c=>`<a href="${filterHash({...state,group:c.id})}" class="lib-category tone-${c.id}" data-group="${c.id}">
+        <span class="lib-amount">${numTopics(c.count)}</span>
+        <span class="lib-illustration">${window.KB_ART?.[c.id] || icon(c.icon)}</span>
+        <strong>${c.title}</strong>
+        <span class="lib-arrow">${icon('arrow')}</span>
+      </a>`).join('')}
+    </nav>
+    <section class="lib-results" aria-label="${tr('Каталог тем','Тақырыптар каталогы')}">
+      <div class="lib-tabs">
+        <nav aria-label="${tr('Мои темы','Менің тақырыптарым')}">
+          <a href="#catalog-all" data-tab="all">${tr('Все темы','Барлық тақырып')}</a>
+          <a href="#catalog-all?view=saved" data-tab="saved">${icon('bookmark')}${tr('Закладки','Бетбелгілер')}<small></small></a>
+          <a href="#catalog-all?view=read" data-tab="read">${icon('check')}${tr('Прочитано','Оқылды')}<small>${done || ''}</small></a>
+        </nav>
+        <span id="lib-total" role="status"></span>
+      </div>
+      <div id="lib-active"></div>
+      <div id="lib-cards"></div>
+    </section>`;
+  }
+  function card(t,i,saved,done) {
+    const text = plain(t[lang()].short);
+    const intro = text.match(/^.{32,145}?[.!?](?=\s|$)/u)?.[0] || '';
+    const summary = t.id === 'start-here' ? tr('Как открыть урок, найти свой вариант и отправить первую работу в Discord.', 'Сабақты ашу, өз нұсқаңды табу және алғашқы жұмысты Discord арқылы жіберу жолы.') : intro.length <= 150 && intro.length > 35 ? intro :
+      text.length > 136 ? text.slice(0,133).replace(/\s+\S*$/,'') + '…' : text;
+    const group = categoryOf(t);
+    const pair = state.pair || t.pairs?.qa?.[0];
+    return `<article class="lib-card tone-${group.id}" style="--order:${Math.min(i,8)}">
+      <div class="lib-card-top">
+        <span class="lib-icon">${icon(topicIcon(t))}</span>
+        <span>${pair ? pairName(pair) : group.title}</span>
+        ${done ? `<span class="lib-done" title="${tr('Прочитано','Оқылды')}">${icon('check')}<span class="sr-kb">${tr('Прочитано','Оқылды')}</span></span>` : ''}
+        ${bookmark(t,saved)}
+      </div>
+      <h2><a href="#${t.id}">${esc(cleanTitle(t))}</a></h2>
+      <p>${esc(summary)}</p>
+      <div class="lib-card-end"><span>${icon('clock')}${t.minutes || 3} ${tr('мин','мин')}</span>${icon('arrow')}</div>
+    </article>`;
+  }
+  function drawResults(animate = true) {
+    const saved = savedSet(), done = readSet(), group = categoryById(state.group);
+    activeList = matches();
+    for (const a of main.querySelectorAll('[data-group]')) {
+      const selected = a.dataset.group === state.group;
+      a.setAttribute('aria-current', selected ? 'true' : 'false');
+      a.href = filterHash({...state,group:selected ? 'all' : a.dataset.group});
+    }
+    for (const a of main.querySelectorAll('[data-tab]')) {
+      const tab = a.dataset.tab;
+      a.setAttribute('aria-current', tab === state.tab ? 'page' : 'false');
+      a.href = filterHash({...state,tab,group:tab === 'all' ? 'all' : state.group});
+      if (tab === 'saved') a.querySelector('small').textContent = arr(saved).length || '';
+    }
+    document.getElementById('lib-total').textContent = numTopics(activeList.length);
+    const clearOne = (key, label) => `<button type="button" data-clear="${key}">${esc(label)}${icon('close')}</button>`;
+    document.getElementById('lib-active').innerHTML = [
+      group ? clearOne('group',group.title) : '',
+      state.pair ? clearOne('pair',pairName(state.pair)) : '',
+      state.q.trim() ? clearOne('q','«'+state.q.trim()+'»') : ''
+    ].join('');
+    const grid = document.getElementById('lib-cards');
+    grid.classList.toggle('lib-animated',animate);
+    grid.innerHTML = activeList.length ? activeList.map((t,i)=>card(t,i,saved.has(t.id),done.has(t.id))).join('') :
+      `<div class="lib-empty">${icon(state.tab === 'saved' ? 'bookmark' : 'search')}
+        <h2>${state.tab === 'saved' && !arr(saved).length ? tr('Сохрани тему значком закладки на карточке','Карточкадағы бетбелгі белгісін басып тақырыпты сақта') :
+        state.tab === 'read' && !arr(done).length ? tr('Отметь прочитанную тему в конце статьи','Мақаланың соңында оқылған тақырыпты белгіле') : u('nothing')}</h2>
+        <a href="#home">${tr('Показать все темы','Барлық тақырыпты көрсету')}</a></div>`;
+  }
+  function copyBtn(text) {
+    return `<button class="btn btn-small btn-ghost kb-copy" type="button" data-copy="${esc(text)}">${u("copy")}</button>`;
   }
 
   /* Situations from study-content.js; the first two rows repeat «Правильно» / «Неправильно». */
@@ -246,9 +367,10 @@
   function drawTopic(tp) {
     const c = tp[lang()];
     const testsTopic = Boolean(c.code);
-    const practiceHref = c.exampleLink?.href || (testsTopic ? 'home.html?version=2.0' : tp.block === 'practice' || ['tool-postman','tool-network'].includes(tp.id) ? 'api-state.html' : 'menu.html?version=1.5');
-    const idx = topics.indexOf(tp);
-    const prev = topics[idx - 1], next = topics[idx + 1];
+    const practiceHref = tp.id === 'defense' ? 'defense.html' : c.exampleLink?.href || (testsTopic ? 'home.html?version=2.0' : tp.block === 'practice' || ['tool-postman','tool-network'].includes(tp.id) ? 'api-state.html' : 'menu.html?version=1.5');
+    const list = activeList.includes(tp) ? activeList : topics;
+    const idx = list.indexOf(tp);
+    const prev = list[idx - 1], next = list[idx + 1];
     const done = readSet().has(tp.id);
     const sections = [];
     const sec = (key, html, cls) => {
@@ -257,7 +379,7 @@
       return `<section class="kb-sec ${cls || ""}" id="kb-section-${key}"><h2>${u(key)}</h2>${html}</section>`;
     };
     const content = tp.format === 'simple-guide' ? `${sec('short', md(c.short)
-      + (c.more ? `<div class="kb-more">${md(c.more)}</div>` : '')
+      + (c.more ? `<div class="lib-more">${md(c.more)}</div>` : '')
       + (c.steps?.length ? `<ol class="kb-simple-steps">${c.steps.map(s=>`<li>${inline(s)}</li>`).join('')}</ol>` : '')
       + (c.links?.length ? `<div class="kb-template-links">${c.links.map(l=>`<a href="${esc(l.href)}">${esc(l.label)} →</a>`).join('')}</div>` : '')
       + (c.idHelp ? `<details class="kb-simple-more"><summary>${tr('Как составить ID','ID қалай құрылады')}</summary>${md(c.idHelp)}</details>` : '')
@@ -280,23 +402,45 @@
       ${c.remember ? `<div class="kb-remember"><b>${u("remember")}:</b> ${inline(c.remember)}</div>` : ""}
       ${sec("check", c.check?.length ? `<p class="muted">${u("check_hint")}</p>` + c.check.map(([q, a]) => `<details class="kb-q"><summary>${inline(q)}</summary><div>${md(a)}</div></details>`).join("") : "")}
       ${sec('sources', tp.sources?.length ? `<ul class="kb-sources">${tp.sources.map(([title, href]) => `<li><a href="${href}" target="_blank" rel="noopener">${esc(title)} ↗</a></li>`).join('')}</ul>` : '')}`;
-    document.getElementById('kb-layout').className = 'kb kb-layout is-reading' + (tp.format === 'simple-guide' ? ' is-simple-guide' : '');
-    document.getElementById("kb-main").innerHTML = `
-      <div class="kb-breadcrumb"><a href="#home">${u('title')}</a><span>/</span><a href="#catalog-${tp.block === 'toolkit' ? 'toolkit' : tp.block === 'practice' ? 'practice' : tp.block === 'tools' ? 'templates' : 'theory'}">${esc(u('blocks')[tp.block])}</a></div>
-      <header class="kb-topic-head"><span class="kb-topic-badge">${icon(topicIcon(tp))}${tp.block === 'toolkit' ? tr('Инструмент · инструкция', 'Құрал · нұсқаулық') : esc(pairsText(tp)) || u('blocks')[tp.block]}${tp.minutes ? ' · ~' + tp.minutes + ' ' + tr('мин', 'мин') : ''}</span><h1>${esc(c.title)}</h1><p>${tr('Объяснение, примеры и частые ошибки', 'Түсіндіру, мысалдар және жиі қателер')}</p></header>
-      <div class="kb-reading-grid"><div class="kb-reading-content">${content}
-      ${tp.terms && tp.terms.length ? `<p class="kb-terms"><b>${u("terms")}:</b> ${tp.terms.map(t => esc(t.filter(Boolean).join(" / "))).join(" · ")}</p>` : ""}
-      <div class="kb-foot">
-        <button class="btn ${done ? "btn-ghost" : ""}" id="kb-read" type="button">${done ? u("unread") : u("read")}</button>
-        <span>${prev ? `<a href="#${prev.id}">${u("prev")}</a>` : ""} ${next ? `<a href="#${next.id}">${u("next")}</a>` : ""}</span>
-      </div></div><aside class="kb-on-page" aria-label="${tr('Оглавление темы', 'Тақырып мазмұны')}"><strong>${tr('В этой теме', 'Осы тақырыпта')}</strong>${sections.map(([key, title]) => `<button type="button" data-jump="kb-section-${key}">${title}</button>`).join('')}<a class="kb-toc-practice" href="${esc(practiceHref)}">${tr('Попробовать на сайте', 'Сайтта орындау')} ↗</a></aside></div>`;
-    save('qc_kb_last', tp.id);
-    document.getElementById("kb-read").addEventListener("click", () => {
-      const s = readSet();
-      if (s.has(tp.id)) s.delete(tp.id); else s.add(tp.id);
-      save("qc_kb_read", [...s]);
-      drawTopic(tp);
-      drawNav(document.getElementById("kb-q").value);
+    const cat = categoryOf(tp);
+    pageKind('article');
+    document.title = cleanTitle(tp) + ' · ' + u('title');
+    const sectionsNav = sections.map(([key,title]) =>
+      `<button type="button" data-jump="kb-section-${key}">${title}</button>`).join('');
+    const pairLinks = (tp.pairs?.qa || []).map(n=>`<a href="learn.html#qa-${n}">${pairName(n)}</a>`).join('');
+    const neighbor = (t,forward) => t ? `<a href="#${t.id}"><small>${forward ? u('next') : u('prev')}</small><strong>${esc(cleanTitle(t))}</strong></a>` : '<span></span>';
+    main.innerHTML = `<article class="lib-article tone-${cat.id}">
+      <header class="lib-title">
+        <a href="#catalog-${cat.id}" class="lib-section-link">${icon(topicIcon(tp))}${cat.title}</a>
+        <span>${icon('clock')} ${tp.minutes} мин</span>${bookmark(tp,savedSet().has(tp.id))}
+        <h1>${esc(cleanTitle(tp))}</h1>
+        ${pairLinks ? `<div class="lib-pair-links">${pairLinks}</div>` : ''}
+      </header>
+      <nav class="lib-jumps" aria-label="${tr('В этой теме','Осы тақырыпта')}">
+        <a class="lib-jump-back" href="${filterHash(state)}" aria-label="${tr('К темам','Тақырыптарға')}">${icon('back')}</a>
+        <div>${sectionsNav}</div>
+        <select class="lib-jump-select" aria-label="${tr('Открыть раздел статьи','Мақала бөлімін ашу')}">
+          ${sections.map(([key,title])=>`<option value="kb-section-${key}">${title}</option>`).join('')}
+        </select>
+        <a class="lib-try" href="${esc(practiceHref)}">${tr('На практике','Тәжірибе')} ${icon('arrow')}</a>
+      </nav>
+      <div class="lib-prose">${content}
+        ${tp.terms?.length ? `<details class="lib-terms"><summary>${u('terms')}</summary>${tp.terms.map(t=>`<p>${esc(t.filter(Boolean).join(" · "))}</p>`).join('')}</details>` : ''}
+      </div>
+      <footer>
+        <button class="btn" id="kb-read" type="button" aria-pressed="${done}">${done ? u('unread') : u('read')}</button>
+        <a href="${filterHash(state)}">${tr('Вернуться к темам','Тақырыптарға оралу')}</a>
+      </footer>
+      <nav class="lib-neighbors">${neighbor(prev,false)}${neighbor(next,true)}</nav>
+    </article>`;
+    save('qc_kb_last',tp.id);
+    sectionNodes = [...main.querySelectorAll('.kb-sec[id]')];
+    document.getElementById('kb-read').addEventListener('click', e => {
+      const set = readSet();
+      if (set.has(tp.id)) set.delete(tp.id); else set.add(tp.id);
+      save('qc_kb_read',[...set]);
+      e.currentTarget.setAttribute('aria-pressed',set.has(tp.id));
+      e.currentTarget.textContent = set.has(tp.id) ? u('unread') : u('read');
     });
   }
 
@@ -309,8 +453,10 @@
   }
 
   function drawGlossary() {
-    document.getElementById('kb-layout').className = 'kb kb-layout is-glossary';
-    const list = topics.filter(tp => tp.terms && tp.terms.length)
+    const q = clean(input.value);
+    const list = topics.map(tp=>({...tp,terms:(tp.terms || []).filter(term =>
+      !q || clean(term.join(' ') + ' ' + tp.ru.title + ' ' + tp.kz.title).includes(q))}))
+      .filter(tp => tp.terms.length)
       .map(tp => ({ tp, g: glossaryGroup(tp) }))
       .sort((a, b) => a.g.order - b.g.order || (a.tp.n == null ? 0 : a.tp.n) - (b.tp.n == null ? 0 : b.tp.n));
     let html = "", lastGroup = null;
@@ -319,72 +465,160 @@
         html += `<tr class="kb-gl-group"><td colspan="4">${esc(g.title)}</td></tr>`;
         lastGroup = g.title;
       }
-      tp.terms.forEach((t, i) => {
+      tp.terms.forEach(t => {
         html += `<tr><td><b>${esc(t[0] || "—")}</b></td><td>${esc(t[1] || "—")}</td><td>${esc(t[2] || "—")}</td>` +
-          `<td>${i === 0 ? `<a href="#${tp.id}">${esc(label(tp))}</a>` : ""}</td></tr>`;
+          `<td><a href="#${tp.id}">${esc(cleanTitle(tp))}</a></td></tr>`;
       });
     });
     document.getElementById("kb-main").innerHTML = `
-      <h1>📖 ${u("gl_title")}</h1>
+      <h1>${u("gl_title")}</h1>
       <p class="muted">${u("gl_note")}</p>
-      <div class="kb-tablewrap"><table class="kb-table kb-gl"><thead><tr>${u("gl_head").map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>
+      ${list.length ? `<div class="kb-tablewrap" tabindex="0"><table class="kb-table kb-gl"><thead><tr>${u("gl_head").map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>
       ${html}
-      </tbody></table></div>`;
+      </tbody></table></div>` : `<p class="lib-empty" role="status">${u("nothing")}</p>`}`;
   }
 
   // Topics merged into another one keep their old links working.
   const MERGED = { 'decision-table': 'design-techniques', 'client-server': 'api-basics', 'api-first-request': 'api-client', 'tool-bugtracker': 'tracker', 'tool-youtrack': 'tool-jira' };
+
+  let queued = false;
+  function updateJump() {
+    queued = false;
+    if (!sectionNodes.length) return;
+    const top = document.getElementById('header').getBoundingClientRect().bottom + main.querySelector('.lib-jumps').offsetHeight + 40;
+    const section = sectionNodes.filter(el=>el.getBoundingClientRect().top<=top).pop() || sectionNodes[0];
+    if (section.id === activeJump) return;
+    main.querySelector('.lib-jump-select').value = section.id;
+    activeJump = section.id;
+    for (const b of main.querySelectorAll('[data-jump]')) {
+      const selected = b.dataset.jump === activeJump;
+      b.setAttribute('aria-current',selected ? 'location' : 'false');
+      if (selected && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.offsetLeft - 6;
+    }
+  }
+  function onScroll() {
+    if (!sectionNodes.length || queued) return;
+    queued = true;
+    requestAnimationFrame(updateJump);
+  }
   function route() {
     let id = location.hash.slice(1);
     if (MERGED[id]) { id = MERGED[id]; history.replaceState(null, '', '#' + id); }
-    const tp = byId(id);
-    if (id === "glossary") { document.getElementById('kb-q').value = ''; drawGlossary(); }
-    else if (tp) drawTopic(tp);
-    else if (id === 'search' && document.getElementById('kb-q').value.trim()) drawCatalog('all', document.getElementById('kb-q').value);
-    else {
-      document.getElementById('kb-q').value = '';
-      drawCatalog(id.startsWith('catalog-') ? id.slice(8) : 'home');
+    currentTopic = byId(id);
+    searchSession = false;
+    let y = 0;
+    if (id === 'glossary') {
+      pageKind('glossary');
+      drawGlossary();
+    } else if (currentTopic) {
+      activeList = matches();
+      drawTopic(currentTopic);
+      requestAnimationFrame(updateJump);
+    } else {
+      const old = filterHash(state);
+      state = filters(id);
+      if (id !== 'home' && old === filterHash(state) && library.dataset.view !== 'catalog') y = catalogY;
+      pageKind('catalog');
+      drawCategories();
+      drawResults(!y);
     }
-    drawNav(document.getElementById("kb-q").value);
-    addToolChooser();
-    document.getElementById("kb-side").classList.remove("open");
-    document.getElementById("kb-toggle").setAttribute("aria-expanded", "false");
-    window.scrollTo(0, 0);
+    window.scrollTo(0,y);
   }
-
+  function applyFilters(next, typing=false) {
+    state = next;
+    const fromArticle = library.dataset.view !== 'catalog';
+    const hash = filterHash(state);
+    if (hash !== location.hash) {
+      history[typing && searchSession ? 'replaceState' : 'pushState'](null,'',hash);
+    }
+    searchSession = typing;
+    if (fromArticle) {
+      currentTopic = null;
+      pageKind('catalog');
+      drawCategories();
+    }
+    pairSelect.value = String(state.pair);
+    if (input.value !== state.q) input.value = state.q;
+    showClear();
+    drawResults(!typing);
+    catalogY = 0;
+    if (typing || fromArticle) window.scrollTo(0,narrow.matches && typing ? Math.max(0, input.getBoundingClientRect().top + scrollY - document.getElementById('header').offsetHeight - 10) : 0);
+    else if (narrow.matches || scrollY > main.offsetTop) main.querySelector('.lib-results').scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
+  }
   function search() {
-    const query = document.getElementById('kb-q').value;
-    if (query.trim()) {
-      if (location.hash !== '#search') { history.pushState(null, '', '#search'); window.scrollTo(0, 0); }
-      drawCatalog('all', query);
-      drawNav(query);
-    } else { history.replaceState(null, '', '#home'); route(); }
-  }
-  document.getElementById("kb-q").addEventListener("input", search);
-  document.getElementById('kb-search-form').addEventListener('submit', e => { e.preventDefault(); search(); });
-  document.addEventListener('keydown', e => {
-    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input,textarea,[contenteditable="true"]')) { e.preventDefault(); document.getElementById('kb-q').focus(); }
-  });
-  document.getElementById("kb-toggle").addEventListener("click", e => {
-    const open = document.getElementById("kb-side").classList.toggle("open");
-    e.currentTarget.setAttribute("aria-expanded", String(open));
-  });
-  document.getElementById("kb-main").addEventListener("click", e => {
-    const jump = e.target.closest('[data-jump]');
-    if (jump) {
-      const section = document.getElementById(jump.dataset.jump);
-      const offset = document.getElementById('header').offsetHeight + document.querySelector('.kb-commandbar').offsetHeight + 28;
-      if (section) { window.scrollTo({top: section.getBoundingClientRect().top + scrollY - offset, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'}); section.setAttribute('tabindex', '-1'); section.focus({preventScroll:true}); }
+    if (library.dataset.view === 'glossary') {
+      showClear();
+      drawGlossary();
+      window.scrollTo(0,0);
       return;
     }
-    if (e.target.closest('[data-clear-search]')) { document.getElementById('kb-q').value = ''; search(); document.getElementById('kb-q').focus(); return; }
-    const b = e.target.closest(".kb-copy");
-    if (!b) return;
-    const text = b.dataset.copy;
-    const done = () => { b.textContent = u("copied"); setTimeout(() => { b.textContent = u("copy"); }, 1500); };
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => prompt("Ctrl+C", text));
-    else prompt("Ctrl+C", text);
+    const base = currentTopic ? filters('') : state;
+    applyFilters({...base, q:input.value},true);
+  }
+  input.addEventListener('input',search);
+  pairSelect.addEventListener('change',()=>applyFilters({...state,pair:Number(pairSelect.value)}));
+  document.getElementById('kb-search-form').addEventListener('submit', e => {
+    e.preventDefault();
+    search();
+    main.querySelector('.lib-card h2 a')?.focus();
   });
-  window.addEventListener("hashchange", route);
+  document.addEventListener('keydown',e=>{
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !isEditor(e.target) && !document.querySelector('dialog[open]')) {
+      e.preventDefault(); input.focus(); input.select();
+    }
+    if (e.key === 'Escape' && e.target === input && input.value) {
+      e.preventDefault(); input.value = ''; search();
+    }
+  });
+  main.addEventListener('change',e=>{
+    if (e.target.matches('.lib-jump-select')) main.querySelector('[data-jump="'+e.target.value+'"]').click();
+  });
+  app.addEventListener('click',e=>{
+    const button = e.target.closest('button');
+    const anchor = e.target.closest('a');
+    if (anchor && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && !e.button) {
+      if (anchor.matches('[data-group],[data-tab]')) {
+        e.preventDefault(); applyFilters(filters(anchor.hash.slice(1))); return;
+      }
+      if (library.dataset.view === 'catalog' && (byId(anchor.hash.slice(1)) || anchor.hash === '#glossary')) catalogY = scrollY;
+      if (anchor.hash === '#home' && location.hash === '#home') { e.preventDefault(); route(); }
+    }
+    if (!button) return;
+    const {jump,save:id,clear:field,copy} = button.dataset;
+    if (id) {
+      const s = savedSet(), t = byId(id);
+      if (s.has(id)) s.delete(id); else s.add(id);
+      save('qc_kb_saved',[...s]);
+      const on = s.has(id);
+      button.setAttribute('aria-pressed',on);
+      button.setAttribute('aria-label',bookmarkText(on)+' · '+cleanTitle(t));
+      button.title = bookmarkText(on);
+      if (!currentTopic) {
+        if (state.tab === 'saved') drawResults(false);
+        else main.querySelector('[data-tab=saved] small').textContent = arr(s).length || '';
+      }
+    } else if (button === clear && library.dataset.view === 'glossary') {
+      input.value = '';
+      search();
+      input.focus();
+    } else if (field !== undefined || button === clear) {
+      const key = field || 'q';
+      applyFilters({...state,[key]:filters('')[key]});
+      if (key === 'q') input.focus();
+    } else if (jump) {
+      const section = document.getElementById(jump);
+      const offset = document.getElementById('header').offsetHeight + main.querySelector('.lib-jumps').offsetHeight + 14;
+      window.scrollTo({top:section.getBoundingClientRect().top + scrollY - offset,behavior:reduced.matches?'instant':'smooth'});
+      section.setAttribute('tabindex','-1');
+      section.focus({preventScroll:true});
+    } else if (copy !== undefined) {
+      const done = () => { button.textContent = u('copied'); setTimeout(()=>{button.textContent = u('copy');},1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(copy).then(done,()=>prompt('Ctrl+C',copy));
+      else prompt('Ctrl+C',copy);
+    }
+  });
+  window.addEventListener('hashchange',route);
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
   route();
 })();

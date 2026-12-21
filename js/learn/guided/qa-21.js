@@ -1,5 +1,5 @@
 /* Unified QA course, pair 21. Two levels with 4 equal-level task variants;
-   the full level adds terms, "why" and 4 questions for 100 points. Edit this file directly. */
+   the full level adds terms, "why" and 4 questions. Edit this file directly. */
 window.LEARN_PAIRS["qa-21"] = {
   "format": "two-level",
   "draftVersion": "5",

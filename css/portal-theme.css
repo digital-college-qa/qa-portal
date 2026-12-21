@@ -25,15 +25,13 @@
 @media(prefers-reduced-motion:reduce){:is(body.portal, .portal-shell) *,:is(body.portal, .portal-shell) *::before,:is(body.portal, .portal-shell) *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.portal-animated [data-reveal]{opacity:1;transform:none}}
 @media(min-width:1101px){.p-nav a{font-size:var(--text-small)}}
 
-/* Правила оценки над плавающими карточками главной страницы. */
+/* Инструкция на главной странице. */
 .hub-side{display:flex;flex-direction:column;gap:14px;min-width:0}
 .hub-rules{background:var(--theme-surface,#fff);border:1px solid var(--theme-line,#e2def0);border-radius:14px;padding:16px 18px;color:var(--theme-text,#2f2a3d);box-shadow:0 6px 18px #7955cb14}
 .hub-rules-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
 .hub-rules-head strong{font-size:var(--text-body,1rem);font-weight:750}
-.hub-rules-head span{font-weight:700;color:var(--theme-link,#6a4fb0)}
 .hub-rules ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
 .hub-rules li{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:baseline;font-size:var(--text-small,.92rem);line-height:1.45}
 .hub-rules li b{font-weight:800;color:var(--theme-link,#6a4fb0);white-space:nowrap}
-.hub-rules li em{font-style:normal;color:var(--theme-muted,#7a7590)}
 .hub-rules p{margin:10px 0 0;font-size:var(--text-small,.92rem);line-height:1.5;color:var(--theme-muted,#7a7590)}
-@media(max-width:640px){.hub-rules li{grid-template-columns:64px 1fr}}
+@media(max-width:640px){.hub-rules li{grid-template-columns:70px 1fr}}

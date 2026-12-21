@@ -63,11 +63,10 @@ for (const lang of ['ru','kz']) {
       assert.match(text,/PowerPoint/);
       assert.match(text,/PDF/);
     }
-    for(const mode of ['simple','full']) {
-      assert.equal(guide[mode].talk.length,4);
-      for(const [name,requirement] of guide[mode].accept) assert.ok(name && requirement);
-    }
-    const checks = guide.full.accept.flat().join(' ');
+    assert.equal(guide.talk.length,4);
+    assert.ok(!('simple' in guide || 'modes' in guide));
+    for(const [name,requirement] of guide.accept) assert.ok(name && requirement);
+    const checks = guide.accept.flat().join(' ');
     for(const word of ['10','5','UI','API','Network','3','Failed','Passed','Blocked']) assert.ok(checks.includes(word), word);
     assert.ok(guide.ai.includes('PowerPoint'));
     assert.doesNotMatch(JSON.stringify(guide),/rehearse\.html/);
@@ -83,3 +82,12 @@ for (const lang of ['ru','kz']) {
     assert.match(window.STUDY_CONTENT.topics.find(t=>t.id==='defense')[lang].more,/5:00/);
   });
 }
+
+test('a single project guide and no academic scoring in the portal', () => {
+  const publicCopy = ['js/portal.js','js/learn.js','js/mentor-answers.js','js/theme.js','js/defense.js']
+    .map(file => fs.readFileSync(path.join(__dirname,'..',file),'utf8'));
+  publicCopy.push(JSON.stringify(window.DEFENSE_CONTENT), JSON.stringify(window.STUDY_CONTENT),
+    JSON.stringify(window.LEARN_PAIRS));
+  for (const text of publicCopy) assert.doesNotMatch(text,
+    /Оценка за пару|[0-9]+\s*балл|[0-9]+\s*ұпай|0–100|50\/100|оценки нет|Сабақ бағасы|бағаланбайды|расширенной защиты|Кеңейтілген қорғау|qc_defense_mode|data-mode="simple"/i);
+});

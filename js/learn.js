@@ -44,7 +44,7 @@
   const C = window.LEARN_COURSES, P = window.LEARN_PAIRS || {};
   const app = document.getElementById("app");
   let mode = load("qc_learn_mode", "s") === "d" ? "d" : "s";
-  // режим пары: full — «Задачи» (на оценку, открывается по умолчанию); simple — «Объяснение» (без баллов)
+  // Режим пары по умолчанию — «Задачи».
   const startLevel = new URLSearchParams(location.search).get("level");
   let level = startLevel === "simple" || load("qc_learn_level", "full") === "simple" ? "simple" : "full";
   const savedGlossLanguages = load("qc_learn_gloss_languages", "both");
@@ -236,7 +236,7 @@
     if (x.practiceKind !== 'oral') window.LEARN_PRACTICE?.bind(app, x, L, location.hash.slice(1));
   }
 
-  // Переключатель «Задачи / Объяснение» над парой. Баллы на странице пары не пишем — правила оценки на главной.
+  // Переключатель «Задачи / Объяснение» над парой.
   function levelBar() {
     const kz = L === "kz";
     const hint = location.hash === "#qa-26" ? (kz ? "Әр студентке 3 минут көрсетілім және 2 минут сұрақ беріледі." : "На каждого студента — 3 минуты показа и 2 минуты вопросов.") : level === "simple"
@@ -393,7 +393,7 @@
         <h3>${kz ? "Былай жасалады" : "Делается вот так"}</h3>
         <p class="ln-sample-note">${esc(x.sample.note)}</p>
         <div class="ln-code"><pre>${esc(x.sample.text)}</pre></div>
-        <p class="ln-sample-note">${kz ? "Түсіндіру бағаланбайды. Түсінгенде тапсырмаларға өт:" : "За «Объяснение» оценки нет. Разобрался — переходи к задачам:"} ${jump("full", kz ? "✅ Тапсырмаларға" : "✅ К задачам")}</p>
+        <p class="ln-sample-note">${kz ? "Енді өз нұсқаңды орындап көр." : "Теперь попробуй выполнить свой вариант."} ${jump("full", kz ? "✅ Тапсырмаларға" : "✅ К задачам")}</p>
       </section>`;
       app.innerHTML = `<div class="wrap section ln ln-first ln-two-level">${head}${body}${nav}</div>`;
       window.LEARN_MENTOR?.mount(app, route, variants ? vIdx + 1 : 0);

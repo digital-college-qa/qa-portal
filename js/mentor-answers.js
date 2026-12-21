@@ -51,7 +51,7 @@
       <h3>${esc(v.reviewTitle || (v.rows ? "Разбор варианта" : "Баг варианта"))}</h3>
       <table class="ln-mentor-table"><tbody>${review}</tbody></table>
       ${v.note ? `<p class="ln-mentor-note">⚠ ${md(v.note)}</p>` : ""}
-      <h3>Задачи — что засчитывать</h3>
+      <h3>Что проверить в работе</h3>
       <ol class="ln-mentor-list">${d.tasks.map((task, i) =>
         `<li>${md(task)}${notes[i] ? "<br>" + notes[i] : ""}${i === d.tasks.length - 1 ? test : ""}</li>`
       ).join("")}</ol>
@@ -61,7 +61,7 @@
       <p><b>Дать по просьбе студента:</b></p><ul class="ln-mentor-list">${c.give.map(g => `<li>${md(g)}</li>`).join("")}</ul>
       <p><b>Ловушка:</b> ${md(c.trap)}</p>
       <p><b>Хороший ответ:</b></p><ul class="ln-mentor-list">${c.good.map(g => `<li>${md(g)}</li>`).join("")}</ul>
-      ${c.grading ? `<p class="ln-mentor-msg">${md(c.grading)}</p>` : ""}` : ""}
+      ${c.check ? `<p class="ln-mentor-msg">${md(c.check)}</p>` : ""}` : ""}
       ${d.learn ? `<details class="ln-mentor-more"><summary>Что сегодня должны выучить студенты</summary><ol class="ln-mentor-list">${d.learn.map(p => `<li>${md(p)}</li>`).join("")}</ol>
         ${d.about ? `<ul class="ln-mentor-list">${d.about.map(p => `<li>${md(p)}</li>`).join("")}</ul>` : ""}</details>` : ""}`;
   }

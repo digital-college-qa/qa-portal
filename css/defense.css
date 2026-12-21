@@ -1,12 +1,9 @@
 /* Keep project criteria and the three-minute talk readable on the portal themes. */
 .df h1 { margin-bottom: 10px; }
 .df-lead { font-size: var(--text-lead, 1.1rem); margin: 0 0 20px; }
-.df .ln-level-bar { margin-top: 0; }
 .df .ln-sec h3 { margin: 22px 0 8px; }
 .df .ln-code pre { overflow-x: auto; }
 .df :not(pre) > code { overflow-wrap: anywhere; }
-.df-qa > li { margin-bottom: 14px; }
-.df-qa p { margin: 0 0 4px; }
 .df-ready summary {
   cursor: pointer;
   font-weight: 600;
@@ -34,8 +31,4 @@
 .df-examples img { display: block; width: 100%; border: 1px solid var(--theme-line, #d8dee4); border-radius: 8px; }
 @media (max-width: 680px) {
   .df-rubric div, .df .df-timeline li, .df-examples { grid-template-columns: 1fr; }
-  .df .ln-level-bar { flex-direction: column; align-items: stretch; }
-  .df .ln-mode { width: 100%; }
-  .df .ln-level-bar .ln-level-hint { min-width: 0; }
-  .df .ln-mode button { flex: 1 1 auto; padding: 8px; overflow-wrap: normal; }
 }
