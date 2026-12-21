@@ -84,6 +84,16 @@ for (const lang of ['ru','kz']) {
     assert.match(article,/defense\.html/);
     assert.doesNotMatch(article,/rehearse\.html/);
   });
+  test(lang+' · slide four distinguishes a server response from what the user sees', () => {
+    const slide=window.DEFENSE_CONTENT[lang].slides[3];
+    assert.doesNotMatch(slide.title+' '+slide.brief,/\b(API|UI|ID|HTTP|DevTools|Network)\b/);
+    assert.match(slide.panels[0][1],/Network.*Response/);
+    assert.ok(slide.exception[0] && slide.exception[1].includes(lang==='ru'?'по отдельности':'бөлек'));
+    assert.ok(slide.speech.includes('6 000 ₸') && slide.speech.includes('5 000 ₸'));
+    assert.ok(lesson(26).sample.text.includes(slide.speech.slice(1,-1)));
+    const article=window.STUDY_CONTENT.topics.find(t=>t.id==='defense')[lang].more;
+    assert.ok(article.includes('defense.html#df-slide-4'));
+  });
   test(lang+' · each presentation ends at three minutes with two minutes left for questions', () => {
     const defense=window.DEFENSE_CONTENT[lang];
     const plan = JSON.parse(JSON.stringify(window.DEFENSE_PLAN));

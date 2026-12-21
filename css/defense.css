@@ -135,6 +135,10 @@
 .df .df-verify {border-radius:12px;background:var(--shade);padding:14px 16px;font-size:1rem;line-height:1.5}
 .df .df-verify strong {color:var(--ink)}
 .df .df-verify p {margin:5px 0 0}
+.df :is(.df-exception,.df-speech) {font-size:1rem;line-height:1.5}
+.df .df-exception {border-left:3px solid var(--ink);padding-left:14px;margin-top:16px}
+.df :is(.df-exception,.df-speech) strong {color:var(--ink)}
+.df :is(.df-exception,.df-speech) p {margin:4px 0 0}
 #app .df :is(.df-preview,.df-toggle,.df-slide):hover {border-color:var(--theme-link)}
 .df :is(.df-preview,.df-toggle,.df-slide summary):focus-visible {outline:3px solid var(--theme-focus);outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){

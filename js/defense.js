@@ -63,11 +63,11 @@
 
   const slides = C.slides.map((slide, i) => {
     const [image, time] = window.DEFENSE_PLAN[i];
-    return { ...slide, id: 'df-slide-' + (i + 1), time, image: `img/lessons/screens/project-five-${image}-${L}.png` };
+    return { ...slide, id: 'df-slide-' + (i + 1), time, image: `img/lessons/screens/project-five-${image}-${L}.png?v=2` };
   });
   const questionTime = "3:00–5:00";
   function criteria() {
-    const cards = slides.map(({ title, brief, panels, ready, time, image, id }, i) => {
+    const cards = slides.map(({ title, brief, panels, ready, time, image, id, exception, speech }, i) => {
       const example = tr(`Слайд ${i + 1}. Пример про кинотеатр`, `${i + 1}-слайд. Кинотеатр мысалы`);
       return `<details class="df-slide" id="${id}"${i === 0 ? ' open' : ''}>
         <summary>
@@ -76,13 +76,18 @@
           <span class="df-time">${time}</span>${icon("down")}
         </summary>
         <div class="df-slide-body">
-          <dl class="df-panels">${panels.map(([label, text]) =>
-            `<div><dt>${esc(label)}</dt><dd>${md(text)}</dd></div>`).join('')}</dl>
+          <div>
+            <dl class="df-panels">${panels.map(([label, text]) =>
+              `<div><dt>${esc(label)}</dt><dd>${md(text)}</dd></div>`).join('')}</dl>
+            ${exception ? `<div class="df-exception"><strong>${esc(exception[0])}</strong><p>${esc(exception[1])}</p></div>` : ''}
+          </div>
           <div class="df-aside">
             <a class="df-preview" href="${image}" target="_blank" rel="noopener">
               <img src="${image}" loading="${i === 0 ? 'eager' : 'lazy'}" width="1440" height="810" alt="${esc(example + '. ' + title)}">
               <span>${tr('Открыть пример слайда','Слайд мысалын ашу')}${icon('arrow')}</span>
             </a>
+            ${speech ? `<div class="df-speech"><strong>${tr('Как рассказать за 40 секунд', '40 секундта қалай айтуға болады?')}</strong>
+              <p>${esc(speech)}</p></div>` : ''}
             <div class="df-verify"><strong>${tr('Как проверить готовность','Дайындықты тексеру')}</strong>
               <p>${esc(ready)}</p></div>
           </div>
@@ -111,8 +116,8 @@
     const rows = slides.map(({ id, title, say, time }, i) =>
       `<li><span class="df-time">${time}</span><div><strong><a href="#${id}">${i + 1}. ${esc(title)}</a></strong>${esc(say)}</div></li>`
     ).join("");
-    const outline = slides.map(({ title, panels, time }, i) =>
-      [`${i + 1}. ${time}  ${title}`, ...panels.map(([label, body]) =>
+    const outline = slides.map(({ title, panels, time, exception }, i) =>
+      [`${i + 1}. ${time}  ${title}`, ...panels.concat(exception ? [exception] : []).map(([label, body]) =>
         `• ${label}. ${body.replace(/\*\*|`/g, '')}`)].join("\n")).join("\n\n");
     const prompt = [C.ai, C.about[0], outline, C.aiEnd].join("\n\n");
     return section("talk", tr("Что показать за три минуты", "Үш минутта нені көрсету керек?"),
