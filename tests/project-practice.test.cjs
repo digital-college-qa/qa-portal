@@ -91,3 +91,40 @@ test('a single project guide and no academic scoring in the portal', () => {
   for (const text of publicCopy) assert.doesNotMatch(text,
     /Оценка за пару|[0-9]+\s*балл|[0-9]+\s*ұпай|0–100|50\/100|оценки нет|Сабақ бағасы|бағаланбайды|расширенной защиты|Кеңейтілген қорғау|qc_defense_mode|data-mode="simple"/i);
 });
+
+test('defense links connect both languages to the same guides and copyable templates', () => {
+  const byId = new Map(window.STUDY_CONTENT.topics.map(t => [t.id,t]));
+  const topicsOf = l => window.DEFENSE_CONTENT[l].review.flatMap(g => g.topics.map(([,href]) => href));
+  assert.deepEqual(topicsOf('ru'),topicsOf('kz'));
+  for (const l of ['ru','kz']) {
+    const guide = window.DEFENSE_CONTENT[l];
+    const seen = new Set(), forms = new Set();
+    for (const group of guide.review) {
+      assert.ok(group.question && group.answer && group.title && group.topics.length);
+      for (const [label,href] of group.topics) {
+        const target = new URL(href,'https://school.invalid/');
+        assert.equal(target.pathname,'/kb.html');
+        const id = target.hash.slice(1), entry = byId.get(id)?.[l];
+        assert.ok(label && entry?.short,id);
+        seen.add(id);
+        if (target.searchParams.get('open') === 'template') {
+          assert.ok(entry.template && guide.templates.some(([,text])=>text===entry.template),id);
+          forms.add(id);
+        }
+      }
+    }
+    for (const id of ['test-case','bug-report','checklist','api-test-design','qa-report']) assert.ok(forms.has(id),id);
+    for (const id of ['principles','testing-approaches','agile','design-techniques','eq-boundary','api-basics','tool-network','devtools','playwright-basics','automation-suite','retest','regression']) assert.ok(seen.has(id),id);
+    const speech = byId.get('defense')[l].more;
+    for(let i=1;i<=7;i++) assert.ok(speech.includes('| '+i+'. '),l+' principle '+i);
+    assert.match(byId.get('test-case')[l].template,/Blocked/);
+    assert.match(byId.get('bug-report')[l].template,/Priority/);
+  }
+});
+test('defense automation demonstrates a UI check and checks API results beyond HTTP status', () => {
+  for (const l of ['ru','kz']) {
+    const code = window.STUDY_CONTENT.topics.find(t=>t.id==='automation-suite')[l].code;
+    assert.equal((code.match(/^test\(/gm)||[]).length,3);
+    for (const str of ['page.goto','request.get','request.post','error.code','INVALID_QUANTITY','before.items','after.items']) assert.ok(code.includes(str),str);
+  }
+});

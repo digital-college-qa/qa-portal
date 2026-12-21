@@ -376,15 +376,16 @@
     const sec = (key, html, cls) => {
       if (!html) return '';
       sections.push([key, u(key)]);
-      return `<section class="kb-sec ${cls || ""}" id="kb-section-${key}"><h2>${u(key)}</h2>${html}</section>`;
+      const title = key === "template" ? u(key) + " · " + esc(cleanTitle(tp)) : u(key);
+      return `<section class="kb-sec ${cls || ""}" id="kb-section-${key}"><h2>${title}</h2>${html}</section>`;
     };
     const content = tp.format === 'simple-guide' ? `${sec('short', md(c.short)
       + (c.more ? `<div class="lib-more">${md(c.more)}</div>` : '')
       + (c.steps?.length ? `<ol class="kb-simple-steps">${c.steps.map(s=>`<li>${inline(s)}</li>`).join('')}</ol>` : '')
       + (c.links?.length ? `<div class="kb-template-links">${c.links.map(l=>`<a href="${esc(l.href)}">${esc(l.label)} →</a>`).join('')}</div>` : '')
       + (c.idHelp ? `<details class="kb-simple-more"><summary>${tr('Как составить ID','ID қалай құрылады')}</summary>${md(c.idHelp)}</details>` : '')
-      + (c.contract ? `<details class="kb-simple-more"><summary>${tr('Правила учебных API-запросов','Оқу API сұранысының ережелері')}</summary><ul>${c.contract.map(s=>`<li>${inline(s)}</li>`).join('')}</ul></details>` : '')
-      + (c.template ? `<details class="kb-simple-more"><summary>${tr('Открыть шаблон для копирования','Көшіру үлгісін ашу')}</summary><div class="kb-tpl"><pre class="kb-pre">${esc(c.template)}</pre>${copyBtn(c.template)}</div></details>` : ''), 'kb-short')}
+      + (c.contract ? `<details class="kb-simple-more"><summary>${tr('Правила учебных API-запросов','Оқу API сұранысының ережелері')}</summary><ul>${c.contract.map(s=>`<li>${inline(s)}</li>`).join('')}</ul></details>` : ''), 'kb-short')}
+      ${c.template ? sec('template', `<div class="kb-tpl"><pre class="kb-pre">${esc(c.template)}</pre>${copyBtn(c.template)}</div>`) : ''}
       ${sec('visuals', renderVisuals(tp))}
       ${sec('example', `<div class="kb-comparison kb-correct"><h3>${tr('Правильно','Дұрыс')}</h3>${md(c.good)}</div><div class="kb-comparison kb-incorrect"><h3>${tr('Неправильно','Қате')}</h3>${md(c.bad)}</div>`
       + topicExamples(tp)
@@ -507,12 +508,26 @@
     currentTopic = byId(id);
     searchSession = false;
     let y = 0;
+    if (!currentTopic && new URLSearchParams(location.search).has('open')) {
+      const target = new URL(location.href);
+      target.searchParams.delete('open');
+      history.replaceState(history.state, '', target);
+    }
     if (id === 'glossary') {
       pageKind('glossary');
       drawGlossary();
     } else if (currentTopic) {
       activeList = matches();
       drawTopic(currentTopic);
+      // Direct template links also work when only the article hash changed.
+      if (new URLSearchParams(location.search).get('open') === 'template') {
+        const template = main.querySelector('#kb-section-template');
+        if (template) {
+          y = template.getBoundingClientRect().top + scrollY - document.getElementById('header').offsetHeight - main.querySelector('.lib-jumps').offsetHeight - 14;
+          template.setAttribute('tabindex','-1');
+          template.focus({preventScroll:true});
+        }
+      }
       requestAnimationFrame(updateJump);
     } else {
       const old = filterHash(state);
@@ -523,6 +538,7 @@
       drawResults(!y);
     }
     window.scrollTo(0,y);
+    if (currentTopic) updateJump();
   }
   function applyFilters(next, typing=false) {
     state = next;

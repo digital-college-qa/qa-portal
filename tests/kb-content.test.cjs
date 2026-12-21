@@ -5,7 +5,7 @@ vm.runInNewContext(fs.readFileSync(path.join(root,'js/study-content.js'),'utf8')
 const topics=context.window.KB,ids=new Set(topics.map(t=>t.id));
 function strings(v){return typeof v==='string'?[v]:v&&typeof v==='object'?Object.values(v).flatMap(strings):[];}
 test('all rewritten topics have concise explanation, contrasting examples and frequent mistakes',()=>{
-  assert.equal(topics.length,79);assert.equal(ids.size,topics.length);
+  assert.equal(topics.length,80);assert.equal(ids.size,topics.length);
   for(const topic of topics)for(const lang of ['ru','kz']){
     const t=topic[lang];for(const field of ['title','short','good','bad'])assert.ok(t[field]?.trim(),topic.id+': '+field);
     assert.ok(t.short.length<1300,topic.id+': overly long definition');assert.notEqual(t.good,t.bad,topic.id);
