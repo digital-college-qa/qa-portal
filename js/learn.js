@@ -470,6 +470,11 @@
       window.scrollTo(0, 0);
       return;
     }
+    if (d.format === "orientation") {
+      window.LEARN_ORIENTATION(app, d[L], L, head, nav, inline);
+      window.scrollTo(0, 0);
+      return;
+    }
     if (d.format === "two-level") {
       // слот «Ответы для ментора» — в самом верху пары, под заголовком; заполняет mentor-answers.js только для админа
       renderTwoLevel(d, head + `<div data-mentor-slot></div>` + levelBar(), nav, `${k}-${n}`);

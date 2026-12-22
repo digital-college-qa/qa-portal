@@ -82,6 +82,8 @@
     }
     // Two-level lessons own their core vocabulary. Do not pull unrelated KB topics into them.
     for(const term of x.referenceTerms||x.terms||[])add(term[0],term[1]);
+    // The first day has its own glossary and no worksheet diagrams or task IDs.
+    if(d.format==='orientation')return {glossary,abbreviations:[],example:null};
     if(!glossary.length){
       const n=Number(route.split('-').pop());
       for(const term of projectTerms[n]||[])add(term[index],term[0]);

@@ -19,8 +19,9 @@ test('every lesson has its own local-to-English vocabulary in both portal langua
 });
 
 test('ID abbreviations are selected by occurrences, including the displayed tracker illustration',()=>{
-  assert.equal(model(1).abbreviations.find(x=>x.code==='CRT').en,'Cart');
-  assert.match(model(1).abbreviations.find(x=>x.code==='CRT').why,/C, R, T/);
+  for(const n of [1,2])assert.equal(model(n).abbreviations.length,0);
+  assert.equal(model(3).abbreviations.find(x=>x.code==='CRT').en,'Cart');
+  assert.match(model(3).abbreviations.find(x=>x.code==='CRT').why,/C, R, T/);
   assert.ok(model(8).abbreviations.some(x=>x.code==='SRC'),'SRC is visible in the tracker picture');
   for(let n=1;n<=26;n++)assert.ok(!model(n).abbreviations.some(x=>['REG','BTN'].includes(x.code)),String(n));
   // пары 15–16 с 17.12.2026 пишут ID вида TC-CLB-01 — урок без кодов и ID панели сокращений не получает

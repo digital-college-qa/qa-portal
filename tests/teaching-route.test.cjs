@@ -95,8 +95,33 @@ test('pair 8 keeps the assigned shop version in each retest and its worksheet',(
   }
 });
 
-test('lessons 1–16 link each bilingual worksheet to a worked example and a knowledge article',()=>{
-  for(let n=1;n<=16;n++)for(const lang of ['ru','kz']){
+test('first day is two 80-minute illustrated explanations, without worksheets or assignments',()=>{
+  const art=context.window.ORIENTATION_ART;
+  assert.equal(typeof context.window.LEARN_ORIENTATION,'function');
+  for(const [id,figures] of Object.entries({'qa-1':['welcome','order','team','lift','roadmap'],'qa-2':['network','game','served']})){
+    const pair=pairs[id];
+    assert.equal(pair.format,'orientation');
+    for(const lang of ['ru','kz']){
+      const x=pair[lang];
+      assert.equal(x.sections.length,7);
+      assert.equal(x.sections.reduce((sum,s)=>sum+s.minutes,0),80);
+      assert.ok(x.sections.every(s=>s.title && s.short && s.blocks.length));
+      assert.ok(x.sections[0].blocks[0].message && x.sections.at(-1).blocks.at(-1).message);
+      for(const key of ['case','task','tasks','template','variants','sample'])assert.ok(!(key in x));
+      const drawings=Array.from(x.sections.flatMap(s=>s.blocks).filter(b=>b.image));
+      assert.deepEqual(drawings.map(b=>b.image),figures);
+      for(const b of drawings){
+        assert.ok(b.alt && b.caption);
+        const ru=art[b.image]((a,b)=>a),kz=art[b.image]((a,b)=>b);
+        assert.notEqual(ru,kz);
+        assert.doesNotMatch(ru+kz,/undefined|<script|<foreignObject|https?:/i);
+      }
+    }
+  }
+});
+
+test('lessons 3–16 link each bilingual worksheet to a worked example and a knowledge article',()=>{
+  for(let n=3;n<=16;n++)for(const lang of ['ru','kz']){
     const lesson=pairs['qa-'+n][lang];
     const guide=n===16 ? lesson.continuation : lesson.guide;
     assert.ok(guide.start.trim() && guide.check.trim() && lesson.sample.text.trim());
@@ -124,7 +149,9 @@ test('unified course pairs are guided, bilingual and carry a filled sample under
   assert.equal(ready.length,26);
   for(const id of ready){
     const pair=pairs[id];
-    assert.ok(course.titles[id.slice(3)],id);assert.ok(['guided-first-lesson','two-level'].includes(pair.format),id);
+    assert.ok(course.titles[id.slice(3)],id);
+    if(id==='qa-1'||id==='qa-2'){assert.equal(pair.format,'orientation');continue;}
+    assert.ok(['guided-first-lesson','two-level'].includes(pair.format),id);
     if(pair.format==='two-level')continue;
     for(const lang of ['ru','kz']){
       const x=pair[lang];
@@ -142,7 +169,7 @@ test('unified course pairs are guided, bilingual and carry a filled sample under
 });
 test('a two-level pair has 4 equal-level task variants and templates for both levels; the full level adds terms, why and 4 questions',()=>{
   const two=Object.entries(pairs).filter(([,pair])=>pair.format==='two-level');
-  assert.equal(two.length,26);
+  assert.equal(two.length,24);
   const words=list=>list.join(' ').split(/\s+/).length;
   // Пара 14 — первая с кодом: по просьбе ментора (14.12.2026) в «Объяснении» разобрано, что такое JS и что за что
   // отвечает в файле теста (таблица), поэтому ей дано больше места. Остальные пары — в обычных рамках.
@@ -186,7 +213,7 @@ test('a two-level pair has 4 equal-level task variants and templates for both le
 });
 test('a pair in the new format has 3 short tasks per variant and a case with a template in both languages',()=>{
   const fresh=Object.entries(pairs).filter(([,pair])=>pair.ru.case);
-  assert.ok(['qa-1','qa-2','qa-3','qa-4'].every(id=>pairs[id].ru.case),'pairs 1–4 are in the new format');
+  assert.ok(['qa-3','qa-4'].every(id=>pairs[id].ru.case),'pairs 3–4 have cases');
   for(const [id,pair] of fresh)for(const lang of ['ru','kz']){
     const x=pair[lang],c=x.case;
     assert.ok(c&&c.title.trim()&&c.submit.trim()&&c.situation.length>=1,`${id} ${lang}: кейс`);

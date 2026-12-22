@@ -31,7 +31,7 @@ test('all 26 lessons have complete bilingual slides with local safe images',()=>
 
 test('each example opens under its own task, with step numbers valid for all 20 variants',()=>{
   const lessons={window:{LEARN_PAIRS:{}}};
-  for(let n=1;n<=26;n++){
+  for(let n=3;n<=26;n++){
     const route='qa-'+n;
     vm.runInNewContext(fs.readFileSync(path.join(root,'js/learn/guided/'+route+'.js'),'utf8'),lessons);
     const tasks=lang=>data[route][lang].filter(row=>row.task).map(row=>row.task);
