@@ -35,20 +35,25 @@
     <rect x="28" y="38" width="70" height="40" rx="16" fill="url(#deep)"/>
     <path d="M45 54v7m35-7v7m-24 4q6 6 13 0" stroke="white" stroke-width="5"/>
   </g>`;
+  // Keep the original tool marks local so the catalog works offline.
+  // https://github.com/usebruno/bruno/blob/main/assets/images/logo-transparent.png
+  // https://voyager.postman.com/logo/postman-logo-icon-orange.svg
+  // https://playwright.dev/img/playwright-logo.svg
+  const tools = {
+    10: `<image href="img/lessons/tools/bruno.png" x="1" y="9" width="77" height="71"/>
+      <image href="img/lessons/tools/postman.svg" x="72" y="44" width="64" height="64"/>`,
+    14: `<image href="img/lessons/tools/playwright.svg" x="11" y="1" width="118" height="118"/>`
+  };
   const scenes = {
-    1: `<g>
-      <path d="M18 63L61 40L122 61V75L79 103Q76 106 70 104L19 82Q12 79 14 70Q14 65 18 63Z" fill="url(#edge)"/>
-      <path d="M76 90L121 63V73L77 101Q74 95 76 90Z" fill="url(#shine)"/>
-      <path d="M16 65L71 89Q75 91 80 88L120 62L63 41Z" fill="url(#face)" stroke="#d2c2ff" stroke-width="2"/>
-      <path d="M24 46L66 25L126 45V59L85 86Q81 89 76 87L25 66Q18 63 20 54Q20 49 24 46Z" fill="url(#ink)"/>
-      <path d="M82 73L125 47V57L83 84Q80 78 82 73Z" fill="url(#paper)"/>
-      <path d="M22 49L77 72Q81 74 86 71L125 46L68 25Z" fill="url(#shine)" stroke="#fff" stroke-width="1.5"/>
-      <path d="M17 32L58 11L119 30V44L78 71Q74 74 69 72L18 51Q11 48 13 39Q13 34 17 32Z" fill="url(#ink)"/>
-      <path d="M75 58L118 32V42L76 69Q73 63 75 58Z" fill="url(#paper)"/>
-      <path d="M16 35L57 11Q60 9 64 10L117 28Q122 30 118 33L78 58Q75 60 70 58Z" fill="url(#face)" stroke="#eadaff" stroke-width="2"/>
-      <path d="M48 29L81 41M59 27L84 36" stroke="white" stroke-width="3.6"/>
-      <path d="M24 43L60 58M31 58L66 72M25 75L60 90" stroke="#c7afff" stroke-width="2.3"/>
-      <path d="M95 50L107 43V64L101 62L95 71Z" fill="#b79afe" stroke="#8051d3" stroke-width="1.4"/>
+    1: `<g transform="rotate(-10 62 58)">
+      <rect x="26" y="18" width="70" height="86" rx="10" fill="url(#deep)"/>
+      <rect x="21" y="12" width="70" height="86" rx="10" fill="url(#face)" stroke="url(#shine)" stroke-width="2"/>
+      <rect x="28" y="19" width="56" height="72" rx="6" fill="url(#paper)"/>
+      <path d="M38 33h29" stroke="url(#ink)" stroke-width="6"/>
+      <path d="M38 47h34M38 58h26M38 69h20M38 80h12" stroke="#b69af4" stroke-width="4"/>
+    </g>
+    <g transform="translate(7 7)">${lens}
+      <path d="M66 57l8 8 15-17" stroke="url(#edge)" stroke-width="6"/>
     </g>`,
     2: `<g transform="rotate(-10 70 60)">
       <rect x="38" y="21" width="74" height="83" rx="11" fill="url(#edge)"/>
@@ -152,41 +157,41 @@
     </g>`,
     9: `${browser}
       <path d="M34 61l27-4M34 72l23-4M34 82l36-6" stroke="#a98bec" stroke-width="6"/>${lens}`,
-    10: `<g transform="rotate(-7 70 60)">
-      <path d="M15 54 118 20Q126 17 123 26L99 102Q97 108 90 103L62 82 43 96 40 71Z" fill="url(#deep)"/>
-      <path d="M12 50 116 14Q122 12 121 18L96 96Q95 101 89 97L54 70 41 65 12 55Q6 53 12 50Z" fill="url(#face)"/>
-      <path d="M12 50 116 14 41 66 12 55Z" fill="url(#paper)"/>
-      <path d="M41 65 116 14 54 70 43 93Z" fill="url(#ink)"/>
-      <path d="M54 70 43 93 65 78Z" fill="#bea1fd"/>
-      <path d="M55 70 117 16M89 94l-27-21" stroke="white" opacity=".72" stroke-width="2"/>
-      <path d="M13 84l13-10M21 97l12-10" stroke="#c4a6ff" stroke-width="5"/>
+    11: `<g transform="rotate(-7 71 57)">
+      <rect x="35" y="16" width="86" height="82" rx="13" fill="url(#deep)"/>
+      <g fill="url(#face)" stroke="url(#shine)" stroke-width="2">
+        <rect x="30" y="12" width="86" height="24" rx="7"/>
+        <rect x="30" y="40" width="86" height="24" rx="7"/>
+        <rect x="30" y="68" width="86" height="24" rx="7"/>
+      </g>
+      <path d="M92 24h.1m11 0h.1M92 52h.1m11 0h.1M92 80h.1m11 0h.1" stroke="white" stroke-width="6"/>
+      <path d="M43 24h20M43 52h20M43 80h20" stroke="#835ac9" stroke-width="5"/>
+    </g>
+    <g transform="translate(0 1) rotate(-8 46 74)">
+      <rect x="11" y="43" width="67" height="61" rx="15" fill="url(#edge)"/>
+      <rect x="8" y="38" width="67" height="61" rx="15" fill="url(#paper)" stroke="#d7c8ff" stroke-width="2"/>
+      <path d="M22 58h38l-9-9m9 9-9 9M60 80H22l9-9m-9 9 9 9" stroke="url(#ink)" stroke-width="6"/>
     </g>`,
-    11: `<g transform="rotate(-11 70 61)">
-      <path d="M17 38H83V20L119 51 83 76V58H17Z" fill="url(#edge)" stroke="#6740bc" stroke-width="5"/>
-      <path d="M15 32H82V15L118 45 82 69V52H15Z" fill="url(#face)" stroke="url(#shine)" stroke-width="3"/>
-      <path d="M22 38H77" stroke="white" stroke-width="3" opacity=".7"/>
-      <path d="M120 72H54V57L17 83 54 112V95H120Z" fill="url(#edge)" stroke="#6a45bf" stroke-width="5"/>
-      <path d="M118 66H52V50L15 76 52 104V88H118Z" fill="url(#paper)" stroke="#be9ffb" stroke-width="3"/>
-      <path d="M60 72H110" stroke="white" stroke-width="4"/>
-    </g>`,
-    12: `<g transform="matrix(1 -.15 0 1 19 27)">
-      <rect x="5" y="6" width="96" height="78" rx="13" fill="url(#edge)"/>
-      <rect width="96" height="78" rx="13" fill="url(#face)" stroke="url(#shine)" stroke-width="2"/>
-      <path d="M16 20H80M16 40H80M16 60H80" stroke="#7041c8" stroke-width="7"/>
-      <path d="M16 18H80M16 38H80M16 58H80" stroke="#dfceff" stroke-width="4"/>
-      <g fill="url(#deep)"><circle cx="35" cy="22" r="10"/><circle cx="66" cy="42" r="10"/><circle cx="45" cy="62" r="10"/></g>
-      <g fill="url(#paper)"><circle cx="33" cy="18" r="10"/><circle cx="64" cy="38" r="10"/><circle cx="43" cy="58" r="10"/></g>
+    12: `<g transform="matrix(1 -.15 0 1 15 29)">
+      <rect x="5" y="6" width="91" height="68" rx="12" fill="url(#edge)"/>
+      <rect width="91" height="68" rx="12" fill="url(#face)" stroke="url(#shine)" stroke-width="2"/>
+      <path d="M14 20H78M14 45H67" stroke="#7041c8" stroke-width="7"/>
+      <path d="M14 18H78M14 43H67" stroke="#dfceff" stroke-width="4"/>
+      <g fill="url(#deep)"><circle cx="33" cy="22" r="10"/><circle cx="55" cy="47" r="10"/></g>
+      <g fill="url(#paper)"><circle cx="31" cy="18" r="10"/><circle cx="53" cy="43" r="10"/></g>
+    </g>
+    <g transform="rotate(-44 94 78)">
+      <path d="M87 90H72a12 12 0 0 1 0-24h15M101 66h14a12 12 0 0 1 0 24h-14M80 78h28" stroke="url(#deep)" stroke-width="12"/>
+      <path d="M87 87H72a12 12 0 0 1 0-24h15M101 63h14a12 12 0 0 1 0 24h-14M80 75h28" stroke="url(#paper)" stroke-width="7"/>
     </g>`,
     13: `${browser}
-      <path d="M44 56l-11 10 11 6M56 65l9-17" stroke="#9168eb" stroke-width="5"/>
-      <path d="M69 52q18 1 30-11 9 8 26 10l-1 20q-1 23-25 35-30-10-30-37Z" fill="url(#deep)"/>
-      <path d="M65 47q18 1 30-11 9 8 26 10l-1 20q-1 23-25 35-30-10-30-37Z" fill="url(#face)" stroke="url(#shine)" stroke-width="3"/>
-      <path d="M80 66l10 10 18-20" stroke="white" stroke-width="7"/>`,
-    14: `${browser}
-      <path d="M30 55l10 6-10 10M46 68l14-2" stroke="#8254db" stroke-width="5"/>
-      <circle cx="94" cy="75" r="31" fill="url(#edge)"/>
-      <circle cx="91" cy="70" r="31" fill="url(#face)" stroke="url(#shine)" stroke-width="3"/>
-      <path d="M84 58v26l21-14Z" fill="white" stroke="white" stroke-width="4"/>`,
+      <path d="M47 52c-9 1-4 11-12 14 8 0 3 11 12 10M59 50c9-1 4 10 12 10-8 3-3 11-12 14" stroke="url(#ink)" stroke-width="5"/>
+      <g transform="rotate(8 98 67)">
+        <rect x="78" y="26" width="44" height="79" rx="12" fill="url(#deep)"/>
+        <rect x="74" y="22" width="44" height="79" rx="12" fill="url(#face)" stroke="url(#shine)" stroke-width="2"/>
+        <path d="M85 44l7 8 15-17M87 72l17 17m0-17L87 89" stroke="white" stroke-width="6"/>
+        <path d="M81 61h30" stroke="#6740bc" opacity=".5" stroke-width="2"/>
+      </g>`,
     15: `${robot}
       <g transform="rotate(9 99 80)">
         <rect x="82" y="55" width="42" height="50" rx="7" fill="url(#edge)"/>
@@ -331,6 +336,7 @@
     </g>`,
   };
   function icon(number) {
+    if (tools[number]) return `<svg viewBox="0 0 140 120" focusable="false">${tools[number]}</svg>`;
     const scene = scenes[number];
     if (!scene) return '';
     return `<svg viewBox="0 0 140 120" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false">

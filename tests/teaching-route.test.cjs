@@ -9,10 +9,22 @@ const data=context.window.STUDY_CONTENT,pairs=context.window.LEARN_PAIRS,ids=new
 test('the course catalog keeps each lesson title, summary and link with its own illustration',()=>{
   const course=context.window.LEARN_COURSES.qa,art=context.window.LESSON_ART;
   const scenes=new Set();
+  const toolFiles={10:['bruno.png','postman.svg'],14:['playwright.svg']};
   for(let n=1;n<=26;n++){
     const svg=art.icon(n);
     assert.match(svg,/^<svg/);
-    assert.doesNotMatch(svg,/<image|<script|<text/);
+    assert.doesNotMatch(svg,/<script|<text|<foreignObject/);
+    const files=toolFiles[n] || [];
+    assert.equal((svg.match(/<image\b/g)||[]).length,files.length);
+    for (const file of files) {
+      const src='img/lessons/tools/'+file;
+      assert.ok(svg.includes('<image href="'+src+'"'));
+      const asset=fs.readFileSync(path.join(root,src));
+      if (file.endsWith('.svg')) {
+        assert.match(asset.toString(),/<svg\b/);
+        assert.doesNotMatch(asset.toString(),/<script|<image|<foreignObject|\bhref=/i);
+      } else assert.equal(asset.toString('hex',0,8),'89504e470d0a1a0a');
+    }
     for(const [,paint] of svg.matchAll(/url\(#([^)]+)\)/g)) assert.ok(art.defs.includes('id="'+paint+'"'));
     scenes.add(svg);
   }
