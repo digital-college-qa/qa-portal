@@ -20,7 +20,7 @@
 
   const UI = {
     ru: {
-      title: "Уроки", lead: "Все пары курса по этапам. Любая пара открыта всегда — возвращайся к ней сколько угодно.",
+      title: "Уроки",
       pair: "Пара", stage: "Этап", soon: "Готовится", simple: "Просто", detailed: "Подробно",
       mode_hint: { s: "Объясняем без терминов, на примерах из жизни.", d: "Точные термины и шаблоны, как на работе." },
       gloss: "Словарь пары", gloss_btn: "📖 Словарь", gloss_note: "Нажми на подчёркнутое слово в тексте — оно подсветится здесь.",
@@ -30,7 +30,7 @@
       empty: "Эта пара ещё готовится. Пока можно открыть тему в", kb: "базе знаний", task: "Задание"
     },
     kz: {
-      title: "Сабақтар", lead: "Курстың барлық сабағы кезеңдер бойынша. Кез келген сабақ әрқашан ашық — оған қанша рет болса да орал.",
+      title: "Сабақтар",
       pair: "Сабақ", stage: "Кезең", soon: "Дайындалуда", simple: "Қарапайым", detailed: "Толық",
       mode_hint: { s: "Терминсіз, өмірден мысалдармен түсіндіреміз.", d: "Нақты терминдер мен үлгілер, жұмыстағыдай." },
       gloss: "Сабақ сөздігі", gloss_btn: "📖 Сөздік", gloss_note: "Мәтіндегі асты сызылған сөзді бас — ол осында белгіленеді.",
@@ -136,21 +136,31 @@
     save("qc_learn_course", k);
     app.innerHTML = `
       <section class="wrap section ln">
+        ${window.LESSON_ART?.defs || ''}
         <h1>${UI.title}</h1>
-        <p class="p-lead">${UI.lead}</p>
-        <p class="ln-empty"><a href="kb.html#start-here">${L === 'kz' ? 'Алғаш рет пе? Қойынды, көшіру және жұмысты сақтау →' : 'Впервые за компьютером? Вкладки, копирование и сохранение работы →'}</a></p>
         ${Object.keys(C).length > 1 ? `<div class="ln-tabs">${Object.keys(C).map(c => `<a href="#${c}" class="${c === k ? "on" : ""}">${C[c].name[LI]}</a>`).join("")}</div>` : ""}
         ${C[k].stages.map(s => `
-          <div class="ln-stage">
-            <div class="ln-stage-head"><span class="ln-stage-n">${UI.stage} ${s.n}</span><h2>${s.name[LI]}</h2><span class="muted">${s.sub[LI]}</span></div>
+          <section class="ln-stage" aria-labelledby="stage-${s.n}">
+            <div class="ln-stage-head">
+              <span class="ln-stage-index">${UI.stage} <b>${s.n}</b></span>
+              <h2 id="stage-${s.n}">${s.name[LI]}</h2>
+              <span class="muted">${s.sub[LI]}</span>
+            </div>
             <div class="ln-cards">${range(s.pairs[0], s.pairs[1]).map(n => {
               const d = P[`${k}-${n}`];
               return `<a class="ln-card ${d ? "" : "soon"}" href="#${k}-${n}">
-                <span class="ln-card-n">${UI.pair} ${n}</span>
-                <strong>${title(k, n)}</strong>
-                <span class="muted">${d ? d.summary[LI] : UI.soon}</span></a>`;
+                <span class="ln-card-top">
+                  <span class="ln-card-n">${UI.pair} ${n}</span>
+                  <strong>${title(k, n)}</strong>
+                  <span class="ln-card-art" aria-hidden="true">${window.LESSON_ART?.icon(n) || ''}</span>
+                </span>
+                <span class="ln-card-foot">
+                  <span>${d ? d.summary[LI] : UI.soon}</span>
+                  <span class="ln-card-arrow" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+                </span>
+              </a>`;
             }).join("")}</div>
-          </div>`).join("")}
+          </section>`).join("")}
       </section>`;
     window.scrollTo(0, 0);
   }

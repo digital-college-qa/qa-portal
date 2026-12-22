@@ -64,6 +64,8 @@ html[data-theme] ::selection {background:var(--theme-accent);color:var(--theme-o
 .theme-head-tools {display:flex;align-items:center;gap:8px;flex:none}
 .theme-trigger {display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 10px;border:1px solid var(--theme-line);border-radius:10px;background:var(--theme-surface);color:var(--theme-text);font:600 14px "Segoe UI",sans-serif;cursor:pointer;white-space:nowrap}
 .theme-trigger svg {width:18px;height:18px}
+html[data-tone="dark"] .theme-trigger .theme-sun,
+html[data-tone="light"] .theme-trigger .theme-moon {display:none}
 .theme-dialog {width:min(560px,calc(100vw - 28px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:26px;border:1px solid var(--theme-line);border-radius:22px;background:var(--theme-surface);color:var(--theme-text);box-shadow:0 28px 90px #0005;font:16px/1.55 "Segoe UI",sans-serif}
 .theme-dialog::backdrop {background:#080e1a99;backdrop-filter:blur(5px)}
 .theme-dialog-head {display:flex;justify-content:space-between;align-items:start;gap:16px}

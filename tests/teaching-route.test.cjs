@@ -6,6 +6,37 @@ for(const [,src] of html.matchAll(/<script src="([^"?]+)/g)) {
   if(src==='js/study-content.js'||src.startsWith('js/learn/'))vm.runInNewContext(fs.readFileSync(path.join(root,src),'utf8'),context,{filename:src});
 }
 const data=context.window.STUDY_CONTENT,pairs=context.window.LEARN_PAIRS,ids=new Set(data.topics.map(t=>t.id));
+test('the course catalog keeps each lesson title, summary and link with its own illustration',()=>{
+  const course=context.window.LEARN_COURSES.qa,art=context.window.LESSON_ART;
+  const scenes=new Set();
+  for(let n=1;n<=26;n++){
+    const svg=art.icon(n);
+    assert.match(svg,/^<svg/);
+    assert.doesNotMatch(svg,/<image|<script|<text/);
+    for(const [,paint] of svg.matchAll(/url\(#([^)]+)\)/g)) assert.ok(art.defs.includes('id="'+paint+'"'));
+    scenes.add(svg);
+  }
+  assert.equal(scenes.size,26);
+  for(const [i,lang] of ['ru','kz'].entries()){
+    const app={};
+    vm.runInNewContext(fs.readFileSync(path.join(root,'js/learn.js'),'utf8'),{
+      window:{...context.window,addEventListener(){},scrollTo(){}},
+      document:{getElementById:()=>app},location:{hash:'#qa',search:''},URLSearchParams,
+      localStorage:{getItem:k=>k==='qc_lang'?JSON.stringify(lang):null,setItem(){}}
+    });
+    assert.doesNotMatch(app.innerHTML,/class="p-lead"|kb\.html#start-here/);
+    for(const stage of course.stages) {
+      assert.ok(app.innerHTML.includes(stage.name[i]) && app.innerHTML.includes(stage.sub[i]));
+    }
+    const cards=[...app.innerHTML.matchAll(/href="#qa-(\d+)">([\s\S]*?)<\/a>/g)];
+    assert.equal(cards.length,26);
+    cards.forEach(([,number,body],index)=>{
+      assert.equal(+number,index+1);
+      assert.ok(body.includes(course.titles[number][i]) && body.includes(pairs['qa-'+number].summary[i]));
+      assert.ok(body.includes(art.icon(number)));
+    });
+  }
+});
 test('bakery introductions have a shared scene and a filled example in each lesson language',()=>{
   for(const id of ['qa-3','qa-4','qa-9']){
     const prefix=path.join(root,'img','lessons',id+'-bakery');

@@ -125,7 +125,10 @@
       const tools=document.createElement('div');tools.className='theme-head-tools';
       const lang=header.querySelector('.lang');if(lang){lang.before(tools);tools.append(lang);}else header.append(tools);
       const button=document.createElement('button');button.type='button';button.id='theme-trigger';button.className='theme-trigger';button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','theme-dialog');button.title=tr('Цветовая тема и свои цвета','Түс тақырыбы және өз түстерім');
-      button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg><span>'+tr('Тема','Тақырып')+'</span>';
+      button.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <g class="theme-sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.6 4.6l1.8 1.8m11.2 11.2 1.8 1.8m0-14.8-1.8 1.8M6.4 17.6l-1.8 1.8"/></g>
+        <path class="theme-moon" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/>
+      </svg><span>${tr('Тема','Тақырып')}</span>`;
       button.setAttribute('aria-label',tr('Тема','Тақырып'));
       button.addEventListener('click',()=>{sync();dialog.showModal();});tools.append(button);
     }
