@@ -1,6 +1,6 @@
 /* Рисунок кофейни. Единица — «мировой» пиксель: y = 0 — дальний край стойки, вверх — минус. Растровых файлов нет. */
-import { t } from './text.js?v=6';
-import { FULL, SHOT, RECIPE } from './orders.js?v=6';
+import { t } from './text.js?v=12';
+import { FULL, SHOT, RECIPE, addedSyrup } from './orders.js?v=12';
 
 const INK = '#4a2a1d', TAU = Math.PI * 2;
 export const CUP = { S: { h: 104, w: 38, b: 28 }, M: { h: 126, w: 43, b: 31 }, L: { h: 150, w: 48, b: 34 } };
@@ -26,29 +26,45 @@ const shadow = (c, x, y, rx, a = 0.18) => { c.beginPath(); c.ellipse(x, y, rx, r
 
 /* ================= Улица и стены ================= */
 export const WINDOWS = [{ x: 50, y: -480, w: 480, h: 370 }, { x: 2580, y: -480, w: 580, h: 370 }];
+const DOOR = { x: 606, y: -434, w: 148, h: 435 };
+const GLASS = [...WINDOWS, DOOR];
 function outside(c, w) {
-  c.save(); rr(c, w.x, w.y, w.w, w.h, 26); c.clip();
-  c.translate(w.x, w.y); c.scale(w.w / 480, 1);
+  const door = w === DOOR, east = w === WINDOWS[1];
+  c.save(); rr(c, w.x, w.y, w.w, w.h, door ? 6 : 26); c.clip();
+  // Одна линия горизонта, дорога и тротуар на всю улицу.
+  c.translate(door ? 412 : w.x, -480);
+  c.scale(east ? w.w / 480 : 1, 1);
   c.fillStyle = vgrad(c, 0, 210, '#72c4e2', '#bde9ed', '#ffe1b5'); c.fillRect(0, 0, 480, 370);
-  const sun = c.createRadialGradient(391, 73, 31, 391, 73, 132);
-  sun.addColorStop(0, 'rgba(255,242,184,.75)'); sun.addColorStop(1, 'rgba(255,242,184,0)');
-  c.fillStyle = sun; c.fillRect(250, 0, 230, 215);
-  oval(c, 391, 73, 32, 32, '#fff7c8', null);
-  path(c, 'M-10 74h132q-6-13-22-11q-12-32-40-10q-28-7-37 12z M267 41h75q-8-11-22-9q-18-21-33 4z M383 109h110V80q-23-10-33 10q-25-6-34 11z', 'rgba(255,255,245,.76)', null);
-  path(c, 'M111 93q6-4 11 2q2-7 10-7M140 74q5-2 9 3q2-6 8-5', null, '#5c84a0', 2.3);
+  if (!door && !east) {
+    const sun = c.createRadialGradient(391, 73, 31, 391, 73, 132);
+    sun.addColorStop(0, 'rgba(255,242,184,.75)'); sun.addColorStop(1, 'rgba(255,242,184,0)');
+    c.fillStyle = sun; c.fillRect(250, 0, 230, 215);
+    oval(c, 391, 73, 32, 32, '#fff7c8', null);
+    path(c, 'M-10 74h132q-6-13-22-11q-12-32-40-10q-28-7-37 12z M267 41h75q-8-11-22-9q-18-21-33 4z M383 109h110V80q-23-10-33 10q-25-6-34 11z', 'rgba(255,255,245,.76)', null);
+    path(c, 'M111 93q6-4 11 2q2-7 10-7M140 74q5-2 9 3q2-6 8-5', null, '#5c84a0', 2.3);
+  } else {
+    path(c, 'M23 78h146q-15-18-35-12q-33-42-62-6q-30-6-49 18Z M287 53h124q-19-19-41-12q-34-29-52 4Z', '#fff9e5', null);
+  }
+  c.save();
+  if (east) { c.translate(480, 42); c.scale(-1, 0.86); }
   // Светлые склоны и снежные гребни Заилийского Алатау.
   path(c, 'M0 173L67 115 111 152 191 58 255 130 307 89 381 157 438 115 480 154V370H0Z', vgrad(c, 65, 204, '#7285b9', '#a6c2d8'), null);
   path(c, 'M0 173L67 115 53 158 68 163 0 206Z M75 196L191 58 174 121 184 120 134 179Z M205 169L307 89 292 132 302 129 259 181Z M337 189L438 115 421 161 370 193Z', '#d2dbea', null);
   path(c, 'M140 118L191 58 240 113 210 98 215 114 190 89 176 114 172 101Z M264 123L307 89 348 127 317 111 311 129 302 107 291 118 291 112Z M38 140L67 115 93 137 75 132 66 141 61 129Z M407 138L438 115 459 135 441 129 430 140 429 130Z', '#fffaf0', null);
   path(c, 'M0 173Q32 148 105 186L188 157 259 189 349 145 435 175 480 153V322H0Z', '#77a4aa', null);
   path(c, 'M0 230Q62 173 139 213Q191 208 262 172Q323 214 381 207Q450 173 480 192V310H0Z', vgrad(c, 178, 280, '#4c8889', '#a7c789'), null);
-  // Башня на Кок-Тобе.
-  path(c, 'M253 178L260 114H264L271 178L262 162Z', '#f1f3ed', '#748793', 1.5);
-  path(c, 'M262 116V72', null, '#f9f7e7', 3);
-  path(c, 'M262 72v8m0 11v7m0 9v8', null, '#c8584b', 3);
-  [112, 126, 140].forEach((y, i) => box(c, 256 - i * 2, y, 12 + i * 4, 6, 2, '#e97859', '#ffefce', 1.5));
+  c.restore();
+  if (!door && !east) {
+    // Башня на Кок-Тобе.
+    path(c, 'M253 178L260 114H264L271 178L262 162Z', '#f1f3ed', '#748793', 1.5);
+    path(c, 'M262 116V72', null, '#f9f7e7', 3);
+    path(c, 'M262 72v8m0 11v7m0 9v8', null, '#c8584b', 3);
+    [112, 126, 140].forEach((y, i) => box(c, 256 - i * 2, y, 12 + i * 4, 6, 2, '#e97859', '#ffefce', 1.5));
+  }
   // Фасады вдали теплее, окна в тени голубые.
-  const houses = [[-10, 88, 70, '#f2b56b'], [66, 122, 54, '#e98e6c'], [126, 96, 74, '#f7d08a'], [206, 138, 50, '#d97b63'], [262, 104, 80, '#f0c27c'], [348, 128, 56, '#ec9a72'], [410, 94, 90, '#f6cf93']];
+  const houses = east || door
+    ? [[-10, 128, 95, '#d77c62'], [92, 106, 87, '#f2c580'], [185, 146, 66, '#e9986f'], [258, 119, 92, '#f3cc85'], [358, 94, 53, '#db8063'], [416, 138, 74, '#f3bd71']]
+    : [[-10, 88, 70, '#f2b56b'], [66, 122, 54, '#e98e6c'], [126, 96, 74, '#f7d08a'], [206, 138, 50, '#d97b63'], [262, 104, 80, '#f0c27c'], [348, 128, 56, '#ec9a72'], [410, 94, 90, '#f6cf93']];
   houses.forEach(([x, h, hw, f], i) => {
     const y = 370 - h;
     c.fillStyle = f; c.fillRect(x, y, hw, h);
@@ -59,17 +75,33 @@ function outside(c, w) {
       c.fillStyle = (a + b + i) % 4 ? '#fff0c6' : '#9ab9be'; c.fillRect(x + a, y + b, 9, 13);
     }
   });
-  [29, 130, 189, 302, 420, 466].forEach((x, i) => {
+  const trees = east || door ? [42, 90, 174, 259, 345, 382, 461] : [29, 130, 189, 302, 420, 466];
+  trees.forEach((x, i) => {
     const y = 294 - i % 2 * 17;
     box(c, x - 3, y, 6, 332 - y, 1, '#825337', null);
     oval(c, x, y, 26, 28, '#377964', null);
     oval(c, x - 10, y - 10, 20, 19, '#68a86b', null); oval(c, x + 9, y - 16, 16, 19, '#9bc868', null);
   });
+  c.fillStyle = '#dcc9b4'; c.fillRect(0, 370, 480, 112);
+  c.fillStyle = '#bca99b'; c.fillRect(0, 380, 480, 4);
   c.fillStyle = '#838999'; c.fillRect(0, 330, 480, 40); c.fillStyle = '#e3dbd1'; c.fillRect(0, 324, 480, 8);
   c.fillStyle = '#f4f0e8'; for (let x = -10; x < 480; x += 70) c.fillRect(x, 352, 36, 5);
   c.restore();
 }
-export function windowFrame(c, w) {
+export function doorFrame(c) {
+  c.save();
+  c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.moveTo(620, -430); c.lineTo(670, -430); c.lineTo(622, -200); c.lineTo(606, -200); c.fill();
+  box(c, 604, -150, 152, 18, 0, '#8a4f2b', INK, 3); box(c, 738, -230, 12, 62, 6, '#f2b63c', INK, 3);
+  box(c, 741, -225, 3, 42, 1.5, '#fff2b6', null);
+  path(c, 'M644-390L680-420 716-390', null, '#7b4c39', 3);
+  oval(c, 680, -420, 4, 4, '#ebae51', INK, 2);
+  box(c, 628, -386, 114, 60, 11, 'rgba(42,55,35,.19)', null);
+  box(c, 624, -392, 112, 60, 9, vgrad(c, -392, -332, '#32a69c', '#106e67'), INK, 3);
+  box(c, 630, -386, 100, 48, 6, null, '#fbd18b', 1.5);
+  text(c, 'qala', 680, -372, 24, '#fff'); text(c, 'coffee', 680, -350, 17, '#ffe2a0');
+  c.restore();
+}
+export function windowFrame(c, w, plant) {
   c.save();
   c.translate(w.x, w.y);
   c.save(); rr(c, 0, 0, w.w, w.h, 24); c.clip();
@@ -89,15 +121,30 @@ export function windowFrame(c, w) {
   box(c, w.x - 13, w.y + w.h + 8, w.w + 36, 19, 6, 'rgba(92,39,12,.23)', null);
   box(c, w.x - 18, w.y + w.h - 2, w.w + 36, 20, 7, '#bd7745');
   box(c, w.x - 15, w.y + w.h, w.w + 30, 7, 4, '#f9c78b', null);
+  if (plant && w === WINDOWS[1]) {
+    c.save(); c.translate(3050, -102); c.scale(0.82, 0.82);
+    shadow(c, 4, 0, 47);
+    for (const [x, y, a] of [[-21, -148, -0.46], [6, -187, 0.1], [44, -157, 0.6], [1, -130, -0.15], [58, -109, 1.1], [-16, -104, -0.98], [25, -108, 0.48]]) {
+      c.beginPath(); c.moveTo(0, -64); c.quadraticCurveTo(x * 0.24, y + 18, x, y); line(c, '#376849', 5);
+      c.save(); c.translate(x, y); c.rotate(a);
+      path(c, 'M0 26Q-33-2 0-29Q32 0 0 26Z', a < 0 ? '#5fa06a' : '#93bf68', INK, 3);
+      path(c, 'M0 24V-14M0 4l8-7M0 10l-8-9', null, '#36724c', 2.5);
+      c.restore();
+    }
+    path(c, 'M-35-67H35L26 0H-26Z', hgrad(c, -35, 35, '#58cdb7', '#208079'));
+    box(c, -39, -77, 78, 15, 5, '#66d6bb', INK, 3);
+    path(c, 'M-29-36l14 10 15-10 15 10 14-10', null, '#ffd084', 5);
+    c.restore();
+  }
   c.restore();
 }
 
 export function bus(c, b, time, drawRider) {
   if (b.x < -560 || b.x > 3700) return;
-  WINDOWS.forEach(w => {
+  GLASS.forEach(w => {
     if (b.x + 330 < w.x || b.x - 330 > w.x + w.w) return;
-    c.save(); rr(c, w.x, w.y, w.w, w.h, 24); c.clip();
-    const y = w.y + w.h - 22, bob = b.to !== null ? Math.sin(time * 18) * 1.5 : 0;
+    c.save(); rr(c, w.x, w.y, w.w, w.h, w === DOOR ? 6 : 24); c.clip();
+    const y = -132, bob = b.to !== null ? Math.sin(time * 18) * 1.5 : 0;
     c.translate(b.x, y + bob);
     oval(c, 0, 11, 277, 11, 'rgba(40,37,64,.38)', null);
     box(c, -151, -199, 202, 18, 8, '#c6d5d5', INK, 3);
@@ -220,17 +267,7 @@ export function wall(c, station, top, owned) {
     // дверь
     box(c, 588, -452, 184, 462, 14, vgrad(c, -452, 0, '#bf7642', '#8a4f2b'));
     box(c, 604, -436, 152, 440, 8, vgrad(c, -436, -100, '#b1deea', '#d6eff1', '#ffe4b3'));
-    path(c, 'M607-216L648-246 679-224 717-254 754-223V-105H607Z', '#9cbab6', null);
-    path(c, 'M607-201Q649-228 694-197Q730-230 754-202V-101H607Z', '#80b386', null);
-    c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.moveTo(620, -430); c.lineTo(670, -430); c.lineTo(622, -200); c.lineTo(606, -200); c.fill();
-    c.fillStyle = '#a9c9a4'; c.fillRect(606, -120, 148, 120); box(c, 604, -150, 152, 18, 0, '#8a4f2b', INK, 3); box(c, 738, -230, 12, 62, 6, '#f2b63c', INK, 3);
-    box(c, 741, -225, 3, 42, 1.5, '#fff2b6', null);
-    path(c, 'M644-390L680-420 716-390', null, '#7b4c39', 3);
-    oval(c, 680, -420, 4, 4, '#ebae51', INK, 2);
-    box(c, 628, -386, 114, 60, 11, 'rgba(42,55,35,.19)', null);
-    box(c, 624, -392, 112, 60, 9, vgrad(c, -392, -332, '#32a69c', '#106e67'), INK, 3);
-    box(c, 630, -386, 100, 48, 6, null, '#fbd18b', 1.5);
-    text(c, 'qala', 680, -372, 24, '#fff'); text(c, 'coffee', 680, -350, 17, '#ffe2a0');
+    outside(c, DOOR);
   }
   if (station === 1) {
     box(c, 835, -509, 276, 164, 12, 'rgba(117,63,29,.18)', null);
@@ -264,7 +301,16 @@ export function wall(c, station, top, owned) {
   if (station === 3) lamp(c, 2486, top, -507);
   if (owned.garland) {
     const colors = ['#ffd257', '#ff8f6b', '#6fd6c8', '#ffb3c7'];
-    for (let s = 0; s < 4; s++) { const gx = x0 + s * 200; c.beginPath(); c.moveTo(gx, -590); c.quadraticCurveTo(gx + 100, -530, gx + 200, -590); line(c, INK, 3); for (let i = 1; i < 6; i++) { const k = i / 6, y = -590 + 4 * k * (1 - k) * 30; oval(c, gx + 200 * k, y + 12, 9, 12, colors[(i + s) % 4], INK, 2.5); oval(c, gx + 200 * k, y + 12, 20, 22, 'rgba(255,230,140,.18)', null); } }
+    for (let s = 0; s < 4; s++) {
+      const gx = x0 + s * 200, anchor = -610;
+      c.beginPath(); c.moveTo(gx, anchor); c.quadraticCurveTo(gx + 100, anchor + 52, gx + 200, anchor); line(c, INK, 3);
+      for (let i = 1; i < 6; i++) {
+        const k = i / 6, x = gx + 200 * k, y = anchor + 104 * k * (1 - k) + 12;
+        oval(c, x, y, 22, 24, 'rgba(255,230,140,.32)', null);
+        oval(c, x, y, 9, 12, colors[(i + s) % 4], INK, 2.5);
+        oval(c, x - 3, y - 3, 2, 4, '#fff8d1', null);
+      }
+    }
   }
 }
 
@@ -363,22 +409,6 @@ export function counter(c, station, bottom, owned) {
     box(c, 3047, -15, 115, 73, 12, vgrad(c, -15, 58, '#efad62', '#b96336'), INK, 3.5);
     box(c, 3057, -6, 95, 6, 3, '#ffd597', null);
     text(c, 'qala', 3104, 23, 25, '#fff1ca');
-    if (owned.plant) {
-      // Все листья остаются внутри слоя выдачи (x >= 2400).
-      c.save(); c.translate(2444, 52);
-      shadow(c, 4, 0, 47);
-      for (const [x, y, a] of [[-21, -148, -0.46], [6, -187, 0.1], [44, -157, 0.6], [1, -130, -0.15], [58, -109, 1.1], [-16, -104, -0.98], [25, -108, 0.48]]) {
-        c.beginPath(); c.moveTo(0, -64); c.quadraticCurveTo(x * 0.24, y + 18, x, y); line(c, '#376849', 5);
-        c.save(); c.translate(x, y); c.rotate(a);
-        path(c, 'M0 26Q-33-2 0-29Q32 0 0 26Z', a < 0 ? '#5fa06a' : '#93bf68', INK, 3);
-        path(c, 'M0 24V-14M0 4l8-7M0 10l-8-9', null, '#36724c', 2.5);
-        c.restore();
-      }
-      path(c, 'M-35-67H35L26 0H-26Z', hgrad(c, -35, 35, '#58cdb7', '#208079'));
-      box(c, -39, -77, 78, 15, 5, '#66d6bb', INK, 3);
-      path(c, 'M-29-36l14 10 15-10 15 10 14-10', null, '#ffd084', 5);
-      c.restore();
-    }
   }
   if (station === 1 || station === 3) binArt(c, station === 1 ? BIN[0] : BIN[1]);
 }
@@ -399,13 +429,15 @@ function cat(c, x, y) {
   path(c, 'M-71-71l-2-10 11 6ZM-25-76l10-7-1 10Z', '#e36d55', null);
   path(c, 'M-47-76l4 12 5-12M-59-72l5 9 3-12M-33-75l-2 12 8-9', '#c76f2c', null);
   path(c, 'M-64-39l-19-4M-63-35l-17 3M-22-39l19-4M-23-35l17 3', null, '#744026', 2.5);
-  oval(c, -9, -12, 18, 9, '#ffd5a2', INK, 2.5);
-  path(c, 'M-15-6v-5M-9-5v-6', null, '#b96d43', 2);
+  for (const paw of [-48, -12]) {
+    oval(c, paw, -10, 17, 9, '#ffd5a2', INK, 2.5);
+    path(c, `M${paw - 5}-4v-5M${paw + 1}-3v-6`, null, '#b96d43', 2);
+  }
   c.restore();
 }
 
 /* ================= Кофемашина ================= */
-export const GROUP_X = [1180, 1292], WATER_X = 1404, PF_X = [1500, 1560], STACK = { S: 868, M: 958, L: 1056 };
+export const GROUP_X = [1180, 1292], WATER_X = 1404, PF_STAND = [[1512, 20], [1512, -28]], STACK = { S: 868, M: 958, L: 1056 };
 export const SPOT = {
   spout0: [1180, 42], spout1: [1292, 42], water: [1404, 42], c0: [890, 146], c1: [1000, 146],
   m0: [2096, 128], m1: [2200, 128], syrup: [2314, 128],
@@ -495,6 +527,10 @@ function machine(c, owned) {
   box(c, 1542, -108, 22, 120, 6, steel(1542, 22));
   box(c, 1480, -6, 110, 46, 10, vgrad(c, -6, 40, '#ac6f40', '#66371e'));
   box(c, 1486, 2, 97, 28, 6, '#533325', null);
+  if (owned.group) {
+    box(c, 1480, -18, 110, 11, 5, '#94542e', INK, 3);
+    box(c, 1485, -17, 100, 3, 1, '#e9ac69', null);
+  }
   path(c, 'M1492-214h76l-14 62h-48z', 'rgba(255,255,255,.6)');
   path(c, 'M1499-192q26-12 62 0l-9 38h-44z', '#59301e', null);
   for (let row = 0; row < 4; row++) for (let i = 0; i < 4; i++) {
@@ -634,7 +670,8 @@ export function steamButton(c, on, foam, time, drink) {
     if (inside) box(c, x + 20, center - 17, 116, 34, 10, color, null);
     text(c, t(key), x + 28, center, 20, inside ? '#263332' : ink, 'left', 700, FONT, 100);
   };
-  zone('latte', '#89cef5', '#27658e'); zone('cappuccino', '#ffd257', '#89520c');
+  if (drink === 'cream') zone('raf', '#ffb18b', '#903a1b');
+  else { zone('latte', '#89cef5', '#27658e'); zone('cappuccino', '#ffd257', '#89520c'); }
   c.fillStyle = 'rgba(255,255,255,.6)';
   for (let i = 1; i < 10; i++) c.fillRect(x + 4, at(i / 10) - 1, 6, 2);
   const y = at(foam);
@@ -707,6 +744,7 @@ function milkWindow(c, p, tilt) {
     const wobble = p.on ? Math.sin(time * 10) * 2 : 0;
     c.fillStyle = vgrad(c, base, r, milk, milk, p.coffee > 0 ? '#bf8256' : '#dfd3bd');
     c.fillRect(-56, base, 112, r - base);
+    if (p.syrup) { c.fillStyle = '#e79b23'; c.fillRect(-56, Math.max(base, r - 10), 112, 10); }
     if (base - top > 1) {
       c.fillStyle = p.coffee > 0 ? '#f9e5c5' : '#ffffff';
       c.beginPath(); c.moveTo(-56, base + 1); c.lineTo(-56, top);
@@ -756,6 +794,7 @@ export function pitcher(c, x, y, p, tilt = 0) {
 
 /* ================= Стакан ================= */
 export function cupColor(cup) {
+  if (cup.water && !cup.coffee && !cup.milk) return '#8fd3f2';
   const liquid = cup.coffee + cup.water + cup.milk || 1, m = cup.milk / liquid, w = cup.water / liquid;
   const oat = cup.milkType === 'oat', cream = cup.milkType === 'cream';
   if (m > 0) return mix([84, 42, 22], cream ? [255, 233, 198] : oat ? [232, 205, 160] : [250, 236, 216], Math.min(1, 0.12 + m * 0.9));
@@ -786,7 +825,8 @@ function foamArt(c, x, y, w, cup) {
 
 export function cupArt(c, x, y, cup, o = {}) {
   const { h, w, b } = CUP[cup.size], at = l => surface(cup, y, l), half = l => lerp(b, w, l) - 3;
-  const liquid = cup.coffee + cup.water + cup.milk, all = liquid + cup.foam;
+  const liquid = cup.coffee + cup.water + cup.milk + addedSyrup(cup), all = liquid + cup.foam;
+  const waterOnly = cup.water && !cup.coffee && !cup.milk;
   const rim = y - h, top = at(all), hw = half(all), milky = cup.milk > 0, foamy = cup.foam > 0.01;
   c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
   if (o.scale) { c.translate(x, y); c.scale(o.scale, o.scale); c.translate(-x, -y); }
@@ -803,7 +843,7 @@ export function cupArt(c, x, y, cup, o = {}) {
     const layered = cup.coffee && cup.milk > 0.03 && cup.milkType !== 'cream';
     g.addColorStop(0, layered ? '#84492a' : color);
     g.addColorStop(0.26, layered ? '#ba7441' : color);
-    g.addColorStop(0.76, color); g.addColorStop(1, milky ? '#f1d0a0' : '#92512e');
+    g.addColorStop(0.76, color); g.addColorStop(1, waterOnly ? '#caedff' : milky ? '#f1d0a0' : '#92512e');
     layer(0, liquid, g);
     if (layered) {
       // Завихрение у границы эспрессо и молока.
@@ -815,7 +855,7 @@ export function cupArt(c, x, y, cup, o = {}) {
     }
     if (!milky && cup.coffee > 0.03) layer(liquid - Math.min(0.045, liquid / 3), liquid, '#c37d3d');
   }
-  if (cup.syrup) layer(0, Math.min(liquid || 0.16, 0.04 + cup.syrup * 0.03), '#e79b23');
+  if (cup.syrup) layer(0, Math.min(liquid, 0.07), '#e79b23');
   if (foamy) {
     layer(liquid - 0.01, all, vgrad(c, top, at(liquid), '#fffffc', cup.milkType === 'oat' ? '#f5e2be' : '#fff2d9'));
     for (let i = 0; i < 13; i++) {
@@ -823,19 +863,19 @@ export function cupArt(c, x, y, cup, o = {}) {
       oval(c, x - hw + 5 + (hw - 5) * i / 6, fy, 1.4 + i % 3, 1.1 + i % 3, '#fffdf8', '#c78f5466', 1);
     }
   }
-  if (all > 0.02) {
-    const face = foamy ? '#fffdf3' : milky ? '#fce3bd' : '#e79f52';
-    oval(c, x, top, hw + 2, 6, face, foamy ? '#d7b992' : '#af6938', 1.4);
+  if (all > 0.02 && (cup.coffee || cup.water || cup.milk)) {
+    const face = waterOnly ? '#bceaff' : foamy ? '#fffdf3' : milky ? '#fce3bd' : '#e79f52';
+    oval(c, x, top, hw + 2, 6, face, waterOnly ? '#59aace' : foamy ? '#d7b992' : '#af6938', 1.4);
     if (o.wave) {
       const p = (o.wave * 2.8) % 1;
       oval(c, x, top, 5 + 24 * p, 1 + 4 * p, null, '#ffffffb3', 2);
-      oval(c, x + Math.sin(o.wave * 8) * 3, top, 10, 3, milky ? '#eed0a7' : '#a86639', null);
+      oval(c, x + Math.sin(o.wave * 8) * 3, top, 10, 3, waterOnly ? '#75c4eb' : milky ? '#eed0a7' : '#a86639', null);
       for (let i = 0; i < 4; i++) {
         const f = (p + i / 4) % 1;
         oval(c, x + (i % 2 ? 1 : -1) * (6 + f * 16), top - 36 * f * (1 - f), 2.5 - f, 2.8 - f, face, '#96573170', 1);
       }
     } else if (cup.foam > 0.04 && all > 0.8 && cup.coffee > 0.05) foamArt(c, x, top, hw, cup);
-    else if (!milky) {
+    else if (!milky && !waterOnly) {
       oval(c, x - 2, top, hw * 0.76, 3.6, '#a15b31', null);
       for (let i = 0; i < 6; i++) oval(c, x + hw * (i * 0.28 - 0.73), top + Math.sin(i * 3.5) * 3, 1 + i % 2, 1.2, '#ffdf91', null);
     }

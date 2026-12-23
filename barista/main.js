@@ -1,10 +1,10 @@
 /* Экран игры: холст, касания, талоны и сверка. Правила живут в world.js, меню и звук догружаются отдельно. */
-import { Shift, WORLD_W, STATION_W, CUP_SPOTS } from './world.js?v=6';
-import { level, comparePick, SHOT, FULL, RECIPE } from './orders.js?v=6';
-import * as A from './art.js?v=6';
-import { guestArt, portrait, heightOf } from './guests.js?v=6';
-import * as saves from './saves.js?v=6';
-import { t, setLang, isKz, speech, valueText, danaFound, playerMistake, recipe, NAMES, pick } from './text.js?v=6';
+import { Shift, waitSeconds, WORLD_W, STATION_W, CUP_SPOTS } from './world.js?v=12';
+import { level, comparePick, SHOT, FULL, RECIPE } from './orders.js?v=12';
+import * as A from './art.js?v=12';
+import { guestArt, portrait, heightOf } from './guests.js?v=12';
+import * as saves from './saves.js?v=12';
+import { t, setLang, isKz, speech, valueText, playerMistake, recipe, NAMES, pick } from './text.js?v=12';
 
 const $ = s => document.querySelector(s), KEY = 'qala_barista_v1';
 const params = new URLSearchParams(location.search);
@@ -34,16 +34,19 @@ let cache = { scale: 0, dpr: 0, up: 0, down: 0 };
 /* Память старых слоёв отдаём сразу, не дожидаясь сборщика мусора: на телефоне это десятки мегабайт. */
 function dropChunks() { chunks.forEach(cv => { cv.width = cv.height = 0; }); chunks.clear(); }
 function resize() {
-  W = innerWidth; H = innerHeight; dpr = Math.min(2, devicePixelRatio || 1);
+  W = canvas.clientWidth; H = canvas.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
   const cw = Math.round(W * dpr), ch = Math.round(H * dpr); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
-  const r = stageEl.getBoundingClientRect(); stage = { left: r.left, width: r.width, top: r.top, bottom: r.bottom };
-  const height = r.height, s = Math.max(0.2, Math.min(height / 650, r.width / STATION_W));
-  const spare = height - 650 * s;
-  document.documentElement.style.setProperty('--dock', H - r.bottom + 'px');
+  // Размеры в координатах игры, до поворота портретного экрана.
+  const height = stageEl.offsetHeight, bottom = stageEl.offsetTop + height;
+  stage = { left: stageEl.offsetLeft, width: stageEl.offsetWidth, top: stageEl.offsetTop, bottom };
+  const sceneHeight = shift.p.owned.garland ? 796 : shift.p.owned.poster ? 736 : 650;
+  const s = Math.max(0.2, Math.min(height / sceneHeight, stage.width / STATION_W));
+  const spare = height - sceneHeight * s;
+  document.documentElement.style.setProperty('--dock', H - bottom + 'px');
   // Держим кнопку отмены выше стойки. Иначе на телефоне она может появиться прямо
   // под пальцем и получить тот же click, которым игрок только что взял поднос.
-  document.documentElement.style.setProperty('--stage-top', r.top + 'px');
-  scale = s; y0 = r.bottom - 168 * s - Math.min(90, spare * 0.3);
+  document.documentElement.style.setProperty('--stage-top', stage.top + 'px');
+  scale = s; y0 = bottom - 168 * s - Math.min(90, spare * 0.3);
   const up = y0 / scale, down = (H - y0) / scale + 4;
   if (cache.scale !== scale || cache.dpr !== dpr || up > cache.up || down > cache.down) { cache = { scale, dpr, up, down }; dropChunks(); }
   clampCam(); wake();
@@ -87,14 +90,14 @@ function pitcherPos(pose = pourPose()) {
   if (pose) return [pose.x, pose.y];
   return A.REST;
 }
-const pfPos = i => { const p = shift.w.pf[i]; return p.at === 'stand' ? [1512, i ? -10 : 20] : [A.GROUP_X[+p.at[5]], -164]; };
+const pfPos = i => { const p = shift.w.pf[i]; return p.at === 'stand' ? A.PF_STAND[i] : [A.GROUP_X[+p.at[5]], -164]; };
 
 function items() {
   const w = shift.w, list = [];
   shift.w.guests.forEach(g => { if (g.state !== 'leave') list.push(at('guest:' + g.id, g.x, 10, 170, heightOf(g.key), { guest: g })); });
   ['regular', 'oat', 'cream'].forEach(k => list.push(at('carton:' + k, A.CARTON[k], 34, 84, 146, { held: { k: 'carton', type: k } })));
   ['S', 'M', 'L'].forEach(s => list.push(at('stack:' + s, A.STACK[s], 48, 98, 150, { held: { k: 'new', size: s } })));
-  for (let i = 0; i < shift.groupCount; i++) { const [x, y] = pfPos(i); list.push(at('pf:' + i, x + 32, y + 24, 140, 42, { held: { k: 'pf', i } })); }
+  for (let i = 0; i < shift.groupCount; i++) { const [x, y] = pfPos(i); list.push(at('pf:' + i, x + 18, y + 22, 110, 44, { held: { k: 'pf', i } })); }
   if (shift.order()) { if (shift.tray().length) list.push(at('tray', A.TRAY[0], 172, 410, 78, { held: { k: 'tray' } })); }
   trayCups().forEach(({ c, x, y }) => list.push(at('cup:' + c.id, x, y, A.CUP[c.size].w * 2 + 8, A.CUP[c.size].h, { held: { k: 'cup', id: c.id } })));
   w.cups.filter(c => c.at !== 'tray').forEach(c => list.push(cupBox(c)));
@@ -112,7 +115,8 @@ function items() {
 function targets() {
   if (!held) return [];
   const list = CUP_SPOTS.map(s => at(s, A.SPOT[s][0], A.SPOT[s][1] + 10, 112, s.startsWith('spout') || s === 'water' ? 190 : 150));
-  list.push(at('group0', A.GROUP_X[0], -110, 116, 120), at('group1', A.GROUP_X[1], -110, 116, 120), at('stand', 1540, 40, 130, 90));
+  list.push(at('group0', A.GROUP_X[0], -110, 116, 120), at('group1', A.GROUP_X[1], -110, 116, 120));
+  if (held.k === 'pf') list.push(at('stand', 1530, A.PF_STAND[held.i][1] + 22, 110, 44));
   const [px, py] = pitcherPos(); list.push(at('steam', A.STEAM[0], A.STEAM[1] + 6, 140, 170), at('rest', A.REST[0], A.REST[1] + 6, 150, 130), at('pitcher', px, py + 6, 150, 140));
   shift.w.cups.forEach(c => { if (A.SPOT[c.at]) list.push({ ...cupBox(c), held: null }); });
   list.push(at('tray', A.TRAY[0], 176, 420, 210), ...A.BIN.map(x => at('bin', x, 146, 96, 100)));
@@ -132,17 +136,22 @@ function place(target) {
   const item = held; if (!shift.drop(item, target.id)) return false;
   held = null; idle = 0; hud(); return true;
 }
+// При блокировке автоповорота поворачиваем только игровое поле и касания.
+const pointer = e => W === innerWidth
+  ? [e.clientX, e.clientY] : [e.clientY, H - e.clientX];
 canvas.addEventListener('pointerdown', e => {
   if (press || !running() || e.button > 0) return;
   sound?.unlock(); try { canvas.setPointerCapture(e.pointerId); } catch { /* палец уже отпущен */ }
-  idle = 0; const x = wx(e.clientX), y = wy(e.clientY);
-  press = { id: e.pointerId, x: e.clientX, y: e.clientY, cam: cam.x, moved: false };
+  const [px, py] = pointer(e);
+  idle = 0; const x = wx(px), y = wy(py);
+  press = { id: e.pointerId, x: px, y: py, cam: cam.x, moved: false };
   if (held) { const target = hit(targets(), x, y) || hit(targets(), x, y, 26); if (target) { press.done = true; place(target); return; } }
   const spot = hit(items(), x, y);
   if (shift.w.pitcher.at.startsWith('cup:') && spot?.id !== 'pour') { shift.w.pitcher.at = 'rest'; shift.w.pitcher.back = 0; }
   if (spot?.hold) { press.hold = spot.hold; spot.hold(true); return; }
   if (spot?.tap) { press.done = true; held = null; spot.tap(); hud(); return; }
   if (spot?.held) {
+    if (spot.held.k === 'carton' && shift.w.pitcher.amt) { press.done = true; toast(t('n_emptyFirst')); return; }
     if ((spot.held.k === 'new') && !shift.order()) { press.done = true; toast(t('n_noOrder')); return; }
     if (spot.held.k === 'pf' && !shift.w.pf[spot.held.i].fresh && shift.w.pf[spot.held.i].at === 'stand') { press.done = true; return; }
     press.item = spot.held; press.off = [spot.cx - x, spot.y + spot.h - y];
@@ -150,9 +159,10 @@ canvas.addEventListener('pointerdown', e => {
 });
 canvas.addEventListener('pointermove', e => {
   if (!press || press.id !== e.pointerId) return;
-  const dx = e.clientX - press.x, dy = e.clientY - press.y;
-  if (!press.moved && Math.hypot(dx, dy) > 9) { press.moved = true; if (press.item && !press.done) { setHeld(press.item); drag = { x: e.clientX, y: e.clientY, off: press.off }; sound?.play('pick'); } }
-  if (drag) { drag.x = e.clientX; drag.y = e.clientY; }
+  const [px, py] = pointer(e);
+  const dx = px - press.x, dy = py - press.y;
+  if (!press.moved && Math.hypot(dx, dy) > 9) { press.moved = true; if (press.item && !press.done) { setHeld(press.item); drag = { x: px, y: py, off: press.off }; sound?.play('pick'); } }
+  if (drag) { drag.x = px; drag.y = py; }
   else if (press.moved && !press.item && !press.hold && !press.done) { cam.to = cam.x = press.cam - dx / scale; clampCam(); }
 });
 function release(e, cancel) {
@@ -221,7 +231,8 @@ function render() {
   const world = () => ctx.setTransform(k, 0, 0, k, (stage.left + stage.width / 2 - cam.x * scale) * dpr, y0 * dpr);
   world(); ctx.lineCap = ctx.lineJoin = 'round';
   A.bus(ctx, w.bus, time, w.bus.rider ? c => guestArt(c, { key: w.bus.rider, x: 0, mood: 'happy', seed: 1 }, time) : null);
-  A.WINDOWS.forEach(x => { if (sx(x.x) < W && sx(x.x + x.w) > 0) A.windowFrame(ctx, x); });
+  if (sx(590) < W && sx(772) > 0) A.doorFrame(ctx);
+  A.WINDOWS.forEach(x => { if (sx(x.x) < W && sx(x.x + x.w) > 0) A.windowFrame(ctx, x, shift.p.owned.plant); });
   const accepted = shift.accepted(); if (visible(2486, -80)) A.boardArt(ctx, accepted.map(o => ({ id: o.id, no: o.screens.board.no })), w.active);
   // Гость у кассы ближе всех к стойке, его телефон не должен скрываться за соседом.
   for (let i = w.guests.length - 1; i >= 0; i--) {
@@ -255,7 +266,7 @@ function coffeeScene(time) {
   w.pf.forEach((p, i) => {
     if (i >= shift.groupCount || (drag && held?.k === 'pf' && held.i === i)) return;
     const [x, y] = pfPos(i);
-    if (held?.k === 'pf' && held.i === i) glow(x + 30, y, 86, 30);
+    if (held?.k === 'pf' && held.i === i) glow(x + 18, y, 58, 22);
     if (p.at === 'stand' && !p.fresh) A.grind(ctx, x, y, time);
     A.portafilter(ctx, x, y, p.at === 'stand' ? 0.8 : 1, p.fresh);
   });
@@ -280,7 +291,7 @@ function milkScene(time) {
     if (mine) glow(A.CARTON[k], -44, 58, 90);
     A.carton(ctx, A.CARTON[k], 28 - (mine ? 8 : 0), k);
   });
-  A.syrupPump(ctx, pumpStroke); A.steamButton(ctx, w.steam, p.foam, time);
+  A.syrupPump(ctx, pumpStroke); A.steamButton(ctx, w.steam, p.foam, time, p.type);
   A.steamWand(ctx, seated);
   ['m0', 'm1', 'syrup'].forEach(s => {
     const c = shift.cupAt(s); if (!c || isDragged(c)) return;
@@ -337,8 +348,7 @@ function drawPops() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); pops.forEach(p => { const a = Math.min(1, (1.3 - p.t) * 3), z = 1 + 0.25 * Math.max(0, 0.15 - p.t) / 0.15; ctx.globalAlpha = a; ctx.font = `800 ${Math.round(23 * z)}px ${A.FONT}`; ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = '#4a2a1d'; const x = Math.max(stage.left + 60, Math.min(stage.left + stage.width - 60, sx(p.x))), y = Math.max(stage.top + 26, sy(p.y) - p.t * 34); ctx.strokeText(p.s, x, y); ctx.fillStyle = p.color; ctx.fillText(p.s, x, y); }); ctx.globalAlpha = 1;
 }
 
-/* Подсказка — одно действие рядом с предметом. Первые два заказа ведём по шагам, потом помогаем только с техникой.
-   О неточности на экране подсказка не говорит никогда. */
+/* Подсказка — одно действие рядом с предметом. Первые два заказа ведём по шагам, потом помогаем только с техникой. */
 function hint() {
   const w = shift.w, o = shift.order(), offer = w.orders.find(x => x.state === 'offered');
   if (offer && (!o || idle > 8) && offer.print >= 1) return { x: A.TICKET[0], y: -166, s: 'h_ticket' };
@@ -393,7 +403,8 @@ function onEvent(e) {
   if (e.type === 'boil') pop(t('boil'), 1972, -300, '#ff9b8a');
   if (e.type === 'pump') pop('+' + e.n, A.SPOT.syrup[0], -210, '#ffd257');
   if (e.type === 'empty') toast(t('n_empty'));
-  if (e.type === 'need') pop(t('n_' + ({ milk: 'milk', boiled: 'boiled' }[e.what] || e.what)), ...POINT(e.spot), '#fff');
+  if (e.type === 'need' && ['coffeeFirst', 'oneDose', 'creamOnly'].includes(e.what)) toast(t('n_' + e.what));
+  else if (e.type === 'need') pop(t('n_' + ({ milk: 'milk', boiled: 'boiled' }[e.what] || e.what)), ...POINT(e.spot), '#fff');
   if (e.type === 'ticket' || e.type === 'accepted' || e.type === 'left' || e.type === 'bin' || e.type === 'cup') hud();
   if (e.type === 'story-intro') later(1.1, () => dana(t('intro47'), t('letsGo'), () => { shift.startStory(); go(0); }));
   if (e.type === 'rejected') onRejected(e);
@@ -405,12 +416,12 @@ function onRejected({ order: id, verdict: v }) {
   if (o.story && v.problem.field === 'missing') { receiptOpen = true; hud(); return; }
   later(2.1, () => {
     if (shift.w.active !== id || shift.order(id) !== o) return;
-    if (v.misled) openMisled(o); else note(playerMistake(v.problem, o), o);
+    note(playerMistake(v.problem, o), o);
   });
 }
 function onServed(e) {
   const o = e.order; receiptOpen = false; held = null; hud(); float.querySelector('.note')?.remove();
-  if (e.tip) pop('+' + e.tip + ' ₸', A.TRAY[0], 40, '#ffd257'); say(speech({ key: 'thanks', found: o.found, order: o, story: o.story, caught: o.story && !o.tries }, o.guest));
+  if (e.tip) pop('+' + e.tip + ' ₸', A.TRAY[0], 40, '#ffd257'); say(speech({ key: 'thanks', order: o, story: o.story, caught: o.story && !o.missedBus }, o.guest));
   const replay = shift.w.replay, end = () => { if (replay) replayDone(o); };
   if (o.story) later(2.6, () => after47(o, end)); else if (replay) later(2.2, end);
   if (e.unlocked) later(2.4, () => toast(t('newDrink') + ': ' + t('u_' + e.unlocked), 7));
@@ -445,11 +456,11 @@ function buildHud() {
 }
 function hud() {
   const w = shift.w, o = shift.order(), list = shift.accepted();
-  const key = JSON.stringify([w.active, list.map(x => [x.id, shift.tray(x.id).length, x.found]), shift.p.tips, receiptOpen, held, w.replay, w.orders.some(x => x.state === 'offered'), shift.w.cups.length]);
+  const key = JSON.stringify([shift.p.calm, w.active, list.map(x => [x.id, shift.tray(x.id).length]), shift.p.tips, receiptOpen, held, w.replay, w.orders.some(x => x.state === 'offered'), shift.w.cups.length]);
   if (key === hudKey) return; hudKey = key;
   const tickets = $('#tickets'); tickets.replaceChildren(...list.map(x => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'ticket' + (x.id === w.active ? ' on' : ''); b.dataset.id = x.id;
-    b.setAttribute('aria-pressed', x.id === w.active); b.innerHTML = `<canvas width="88" height="88"></canvas><span><b>№ ${x.no}</b><small>${pick(NAMES[x.guest])}</small></span><i style="--n:${shift.tray(x.id).length}"></i>${x.found ? '<u aria-hidden="true">✓</u>' : ''}<s hidden></s>`;
+    b.setAttribute('aria-pressed', x.id === w.active); b.innerHTML = `<canvas width="88" height="88"></canvas><span><b>№ ${x.no}</b><small>${pick(NAMES[x.guest])}</small></span><i style="--n:${shift.tray(x.id).length}"></i><s hidden></s><time hidden></time>`;
     portrait(b.firstChild, x.guest); b.onclick = () => { if (running()) goOrder(x.id); }; return b;
   }));
   if (w.replay) { const b = document.createElement('button'); b.className = 'ticket back'; b.type = 'button'; b.innerHTML = `<span><b>${t('replay')}</b><small>${t('toQueue')}</small></span>`; b.onclick = () => leaveReplay(); tickets.append(b); }
@@ -457,12 +468,18 @@ function hud() {
   const tab = $('#tablet'); tab.classList.toggle('empty', !o);
   if (!o) tab.innerHTML = `<header><b>${t('tablet')}</b></header><p>${t('noOrder')}</p>`;
   else {
-    tab.innerHTML = `<header><b>${t('tablet')}</b><strong>№ ${o.screens.tablet.no}</strong>${o.found ? `<em>${t('markedShort')}</em>` : ''}</header>${o.screens.tablet.lines.map(l => `<div class="row"><button type="button" data-drink="${l.drink}" aria-label="${t('recipe')}. ${t(l.drink)}"></button><p><b>${t(l.drink)}</b><span class="big">${l.size} · × ${l.qty}</span>${extras(l)}</p></div>`).join('')}`;
+    tab.innerHTML = `<header><b>${t('tablet')}</b><strong>№ ${o.screens.tablet.no}</strong></header>${o.screens.tablet.lines.map(l => `<div class="row"><button type="button" data-drink="${l.drink}" aria-label="${t('recipe')}. ${t(l.drink)}"></button><p><b>${t(l.drink)}</b><span class="big">${l.size} · × ${l.qty}</span>${extras(l)}</p></div>`).join('')}`;
     tab.querySelectorAll('[data-drink]').forEach((b, i) => { b.append(cupIcon(b.dataset.drink, o.screens.tablet.lines[i].size)); b.onclick = () => openRecipe(b.dataset.drink); });
   }
   $('#btn-receipt').disabled = $('#btn-compare').disabled = !o; $('#btn-receipt').setAttribute('aria-expanded', receiptOpen && !!o);
   float.querySelector('.pop')?.remove(); popLeft = 0;
-  if (receiptOpen && o) { const d = document.createElement('div'); d.className = 'pop'; d.innerHTML = paper(o, 'receipt') + `<button type="button" class="x" aria-label="${t('close')}">×</button>`; d.querySelector('.x').onclick = () => { receiptOpen = false; hud(); }; float.append(d); const left = d.getBoundingClientRect().left; popLeft = left - stage.left < 340 ? left : 0; }
+  if (receiptOpen && o) { const d = document.createElement('div'); d.className = 'pop'; d.innerHTML = paper(o, 'receipt') + `<button type="button" class="x" aria-label="${t('close')}">×</button>`; d.querySelector('.x').onclick = () => { receiptOpen = false; hud(); }; float.append(d); const left = d.offsetLeft; popLeft = left - stage.left < 340 ? left : 0; }
+  float.querySelector('.empty-pitcher')?.remove();
+  if (held?.k === 'pitcher' && !drag && w.pitcher.amt) {
+    const empty = document.createElement('button');
+    empty.type = 'button'; empty.className = 'empty-pitcher'; empty.textContent = t('bin');
+    empty.onclick = () => place({ id: 'bin' }); float.append(empty);
+  }
   float.querySelector('.hand')?.remove();
   if (held && !drag) { const d = document.createElement('button'); d.type = 'button'; d.className = 'hand'; const c = held.k === 'cup' ? shift.cup(held.id) : null; d.innerHTML = `<span>${t('inHand')}: <b>${held.k === 'new' ? t('cup') + ' ' + held.size : c ? t('cup') + ' ' + c.size + ' № ' + shift.order(c.order)?.no : held.k === 'carton' ? t(held.type) : t(held.k)}</b></span><i aria-label="${t('close')}">×</i>`; d.onclick = () => setHeld(null); float.append(d); }
 }
@@ -480,7 +497,18 @@ function pulse() {
     const b = dock.querySelector(`[data-go="${i}"]`); b.style.setProperty('--p', Math.min(1, r / 40)); b.classList.toggle('run', r > 0); b.classList.toggle('near', i === 1 && r >= 32); b.classList.toggle('over', i === 1 && r > 48); const em = b.querySelector('em'); em.hidden = !waiting; em.textContent = '1';
   });
   const s = Math.max(0, Math.min(3, Math.floor(cam.to / STATION_W))); if (ring.s !== s) { ring.s = s; dock.querySelectorAll('[data-go]').forEach((b, i) => b.toggleAttribute('aria-current', i === s)); }
-  if (!shift.p.calm && !w.replay) shift.accepted().forEach(o => { const v = Math.round(o.patience * 50); if (ring['o' + o.id] === v) return; const el = top.querySelector(`[data-id="${o.id}"] s`); if (el) { el.hidden = false; el.style.setProperty('--w', o.patience); } });
+  if (!shift.p.calm && !w.replay) shift.accepted().forEach(o => {
+    const ticket = top.querySelector(`[data-id="${o.id}"]`);
+    if (!ticket) return;
+    const bar = ticket.querySelector('s'), clock = ticket.querySelector('time');
+    bar.hidden = clock.hidden = !!o.missedBus;
+    if (o.missedBus) return;
+    const left = Math.ceil(o.patience * waitSeconds(o));
+    if (clock.dateTime === 'PT' + left + 'S') return;
+    clock.dateTime = 'PT' + left + 'S';
+    clock.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+    bar.style.setProperty('--w', o.patience);
+  });
 }
 
 /* ---------- окна ---------- */
@@ -520,34 +548,22 @@ function openCompare(first) {
   const draw = () => {
     a = b = null;
     el.innerHTML = `<header><h2>${t('compareTitle')} № ${o.no}</h2><button type="button" class="x" aria-label="${t('close')}">×</button></header><div class="tabs" role="tablist">${sources.map(s => `<button type="button" role="tab" data-s="${s}" aria-selected="${s === source}">${t(s)}</button>`).join('')}</div>
-      <div class="pair"><div data-side="a">${paper(o, 'receipt', !o.found)}</div><div data-side="b">${paper(o, source, !o.found)}</div></div><div class="result" role="status"><p>${o.found ? t('marked') : t('compareHow')}</p></div><div class="btns"><button type="button" class="ok">${o.found ? t('got') : t('allMatch')}</button></div>`;
+      <div class="pair"><div data-side="a">${paper(o, 'receipt', true)}</div><div data-side="b">${paper(o, source, true)}</div></div><div class="result" role="status"><p>${t('compareHow')}</p></div><div class="btns"><button type="button" class="ok">${t('allMatch')}</button></div>`;
     el.querySelector('.x').onclick = el.querySelector('.ok').onclick = () => { if (o.no === 46) compared = true; done(); };
     el.querySelectorAll('[data-s]').forEach(x => x.onclick = () => { source = x.dataset.s; draw(); });
-    if (o.found && source === o.defect.source) paint(el, o.defect);
     el.querySelectorAll('button.v').forEach(x => x.onclick = () => {
       const side = x.closest('[data-side]').dataset.side; el.querySelectorAll(`[data-side="${side}"] .v`).forEach(q => q.classList.remove('sel')); x.classList.add('sel'); if (side === 'a') a = x; else b = x;
       const msg = el.querySelector('.result'); if (!a || !b) { msg.innerHTML = `<p>${t('pickSecond')}</p>`; return; }
-      const verdict = comparePick(o, source, cell(a), cell(b));
-      if (verdict !== 'found') { msg.innerHTML = `<p>${t({ same: 'same', 'different-fields': 'differentFields', 'other-line': 'otherLine' }[verdict])}</p>`; sound?.play('tap'); return; }
-      paint(el, o.defect); el.querySelectorAll('button.v,.tabs button').forEach(q => { q.disabled = true; }); sound?.play('found');
-      msg.innerHTML = `<div class="talk">${faceTag}<p>${danaFound({ ...o.defect, drink: o.lines[0].drink })}</p></div>`; portrait(msg.querySelector('.face'), 'dana', 'happy');
-      const ok = el.querySelector('.ok'); ok.textContent = t('mark'); ok.classList.add('go'); ok.onclick = () => done(() => { shift.markFound(o.id); hudKey = ''; hud(); toast(t('marked')); }); ok.focus({ preventScroll: true }); msg.scrollIntoView({ block: 'nearest' });
+      const verdict = comparePick(cell(a), cell(b));
+      msg.innerHTML = `<p>${t({ same: 'same', 'different-fields': 'differentFields', 'other-line': 'otherLine' }[verdict])}</p>`;
+      sound?.play('tap');
     });
   };
   draw();
 }
-function paint(el, d) {
-  const mark = (side, value) => [...el.querySelectorAll(`[data-side="${side}"] .v[data-field="${d.field}"]`)].filter(x => { const c = cell(x); return c.value === value && c.line === d.line; }).forEach(x => x.classList.add('diff'));
-  mark('a', d.expected); mark('b', d.actual);
-}
-const facts = (o, e, a) => `<div class="pair"><div data-side="a"><h4>${e}</h4>${paper(o, 'receipt')}</div><div data-side="b"><h4 class="bad">${a}</h4>${paper(o, o.defect.source)}</div></div>`;
-function openMisled(o) {
-  const d = o.defect, { el, done } = modal(`<header><h2>${t('misledTitle')}</h2></header><p>${t(d.source === 'label' ? 'misledLabel' : 'misledTablet')}</p>${facts(o, `${t('expected')}: ${valueText(d.field, d.expected)}`, `${t(d.source)}: ${valueText(d.field, d.actual)}`)}<p>${t('misledEnd')}</p><div class="btns"><button type="button" class="go">${t('fix')}</button></div>`, { cls: 'wide' });
-  paint(el, d); el.querySelector('.go').onclick = () => done();
-}
 function after47(o, end) {
-  const { el, done } = modal(`${facts(o, t('after47e'), t('after47a'))}<div class="talk">${faceTag}<div><h2>${t('dana')}</h2><p>${t(o.tries ? 'missed' : 'caught')}</p><p class="ask">${t('after47q')}</p><p>${t('after47next')}</p></div></div><div class="btns"><button type="button" class="go">${t('cont')}</button></div>`, { cls: 'wide story', close: end });
-  paint(el, o.defect); portrait(el.querySelector('.face'), 'dana'); el.querySelector('.go').onclick = () => done(end);
+  const { el, done } = modal(`<div class="pair">${paper(o, 'receipt')}${paper(o, 'tablet')}</div><div class="talk">${faceTag}<div><h2>${t('dana')}</h2><p>${t(o.missedBus ? 'missed' : 'caught')}</p><p>${t('after47')}</p></div></div><div class="btns"><button type="button" class="go">${t('cont')}</button></div>`, { cls: 'wide story', close: end });
+  portrait(el.querySelector('.face'), 'dana'); el.querySelector('.go').onclick = () => done(end);
 }
 function openRecipe(drink) {
   if (!running()) return; const { el, done } = modal(`<header><h2>${t(drink)}</h2><button type="button" class="x" aria-label="${t('close')}">×</button></header><div class="recipe"><div class="pic"></div><ol>${recipe(drink).map(s => `<li>${s}</li>`).join('')}</ol></div><div class="btns"><button type="button" class="go">${t('got')}</button></div>`);
@@ -569,19 +585,19 @@ const app = {
   saved(n) { slot = n; savedMark = saves.mark(shift.p); }, forget(n) { if (slot === n) { slot = 0; savedMark = ''; } }, begin,
   sound: () => soundOn, setSound(on) { soundOn = on; try { localStorage.setItem(KEY + '_sound', on ? 'on' : 'off'); } catch { /* хранилище закрыто */ } loadSound(); sound?.mute(!on); },
   setLang(l) { setLang(l); dropChunks(); buildHud(); hud(); Object.keys(ring).forEach(k => delete ring[k]); pulse(); },
-  redraw() { dropChunks(); hudKey = ''; hud(); render(); },
+  redraw() { dropChunks(); resize(); hudKey = ''; hud(); render(); },
 };
 async function openMenu(part) {
   if (!running()) return; stops.add('loading');
-  try { const m = await import('./menu.js?v=6'); stops.delete('loading'); m.open(app, part); } catch (e) { stops.delete('loading'); wake(); throw e; }
+  try { const m = await import('./menu.js?v=12'); stops.delete('loading'); m.open(app, part); } catch (e) { stops.delete('loading'); wake(); throw e; }
 }
-async function loadSound() { if (sound || !soundOn) return; const m = await import('./sound.js?v=6'); sound = m.create(); sound?.mute(!soundOn); }
+async function loadSound() { if (sound || !soundOn) return; const m = await import('./sound.js?v=12'); sound = m.create(); sound?.mute(!soundOn); }
 function dirty() { return shift.p.served > 0 && saves.mark(shift.p) !== savedMark; }
 /* Новая смена с чистой стойкой: с нуля или с прогрессом из ячейки. */
 function begin(progress, n = 0) {
   timers = []; pops = []; held = drag = press = null; receiptOpen = false; pourProgress = idle = 0; float.querySelectorAll('.note,.toast').forEach(x => x.remove());
   shift = freshShift(progress); slot = n; savedMark = saves.mark(shift.p); compared = shift.p.served > 1;
-  Object.keys(ring).forEach(k => delete ring[k]); dropChunks(); hudKey = ''; hud(); go(0); cam.x = cam.to; if (!progress) toast(t('how'), 7); wake();
+  Object.keys(ring).forEach(k => delete ring[k]); dropChunks(); resize(); hudKey = ''; hud(); go(0); cam.x = cam.to; if (!progress) toast(t('how'), 7); wake();
 }
 function leave() { if (parent !== window) parent.postMessage({ type: 'qala-barista-close' }, location.origin); else location.href = '../learn.html#qa-1'; }
 /* Прогресс не теряем молча: перед выходом предлагаем ячейку. */

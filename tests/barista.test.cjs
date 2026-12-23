@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
-const load=file=>import(pathToFileURL(path.join(__dirname,'../barista',file)).href+'?v=6');
+const load=file=>import(pathToFileURL(path.join(__dirname,'../barista',file)).href+'?v=12');
 /* Полный снимок смены: им проверяем, что пауза и повтор ничего не меняют. */
 const snap=shift=>JSON.stringify([shift.p,shift.stash||shift.w]);
 const plain=x=>JSON.parse(JSON.stringify(x));
@@ -17,6 +17,7 @@ function bot(shift,orders){
     go({k:'pf',i:0},'group0');shift.toggleGroup(0);step(()=>cup.coffee>=SHOT);shift.toggleGroup(0);
     if(line.drink==='americano'){go(ref,'water');shift.toggleWater();step(()=>level(cup)>=FULL);shift.toggleWater();}
     else{
+      if(w.pitcher.amt)go({k:'pitcher'},'bin');
       go({k:'carton',type:line.milk},'pitcher');
       if(line.drink==='raf'){go(ref,'pitcher');go({k:'pitcher'},'syrup');shift.pumpSyrup();step(()=>shift.w.pump===0);}
       else go(ref,'m0');
@@ -70,24 +71,20 @@ test('the stream stops and the pitcher returns if the milk runs out first',async
   assert.equal(sh.holdPour(true),false);
 });
 
-test('screens repeat exactly and show at most one inaccuracy under its own condition',async()=>{
-  const {buildOrder,orderBase,line,STORY_47,nextOrder,newDirector,KINDS,UNLOCK}=await load('orders.js');
+test('8,000 sequential orders agree on every screen, including replays and order 47',async()=>{
+  const {buildOrder,orderBase,STORY_47,nextOrder,newDirector,UNLOCK}=await load('orders.js');
   const story=buildOrder(STORY_47);
-  assert.equal(story.no,47);assert.equal(story.total,2400);assert.equal(story.lines[0].qty,2);
-  assert.equal(story.screens.tablet.lines[0].qty,1);assert.equal(story.screens.tablet.no,47);
-  assert.equal(buildOrder({...STORY_47,lines:[line('cappuccino')]}).defect,null);
-  assert.equal(buildOrder({no:68,guest:'courier',lines:[line('americano')]}).screens.board.no,86);
-  const seen=new Set();let total=0,defects=0;
+  assert.equal(story.total,2400);assert.equal(story.screens.tablet.lines[0].qty,2);
   for(let seed=1;seed<=40;seed++){
-    const d=newDirector(seed);let last=null,gap=0;const gaps=[];
+    const d=newDirector(seed);
     for(let n=0;n<200;n++){
-      const o=nextOrder(d);total++;gap++;
-      assert.deepEqual(plain(buildOrder(orderBase(o))),plain(o),'повтор совпадает с исходным заказом');
-      const wrong=[];
-      o.lines.forEach((l,i)=>{const s=o.screens.tablet.lines[i];if(s.drink!==l.drink)wrong.push('drink');else for(const f of ['size','qty','milk','syrup'])if(s[f]!==l[f])wrong.push(f);});
-      if(o.screens.labels.some(s=>s.size!==o.lines[s.line].size))wrong.push('size');
-      if(o.screens.board.no!==o.no)wrong.push('board');
-      assert.equal(wrong.length,o.defect?1:0,JSON.stringify(o));
+      const o=nextOrder(d);
+      assert.equal(o.no,10+(35+n)%90);
+      assert.deepEqual(plain(buildOrder(orderBase(o))),plain(o));
+      assert.equal(o.screens.tablet.no,o.no);
+      assert.equal(o.screens.board.no,o.no);
+      assert.deepEqual(o.screens.tablet.lines,o.lines.map(({price,...rest})=>rest));
+      assert.deepEqual(o.screens.labels,o.lines.flatMap((l,line)=>Array(l.qty).fill({no:o.no,drink:l.drink,size:l.size,line})));
       for(const l of o.lines){
         if(n<UNLOCK.latte)assert.notEqual(l.drink,'latte');
         if(n<UNLOCK.sizes)assert.equal(l.size,'M');
@@ -95,36 +92,31 @@ test('screens repeat exactly and show at most one inaccuracy under its own condi
         if(n<UNLOCK.oat)assert.notEqual(l.milk,'oat');
         if(n<UNLOCK.raf)assert.notEqual(l.drink,'raf');
       }
-      if(n===2)assert.equal(o.defect.kind,'qty');
-      if(o.defect){defects++;seen.add(o.defect.kind);assert.notEqual(o.defect.kind,last,'один вид не идёт подряд');last=o.defect.kind;if(n>2)gaps.push(gap);gap=0;}
     }
-    assert.ok(new Set(gaps).size>1&&Math.min(...gaps)>=2&&Math.max(...gaps)<=7,'интервалы '+gaps);
   }
-  assert.equal(seen.size,KINDS.length);
-  const rate=total/defects;assert.ok(rate>4&&rate<5,'в среднем одна неточность на '+rate.toFixed(2));
 });
 
-test('comparison accepts only the two values that really differ',async()=>{
-  const {buildOrder,comparePick,STORY_47}=await load('orders.js');
-  const o=buildOrder(STORY_47),v=(field,value,line=0)=>({field,value,line});
-  assert.equal(comparePick(o,'tablet',v('qty',2),v('qty',1)),'found');
-  assert.equal(comparePick(o,'tablet',v('size','M'),v('size','M')),'same');
-  assert.equal(comparePick(o,'tablet',v('qty',2),v('size','M')),'different-fields');
-  assert.equal(comparePick(o,'label',v('qty',2),v('qty',1)),'other-line');
+test('comparison distinguishes equal values, fields and lines',async()=>{
+  const {comparePick}=await load('orders.js');
+  const v=(field,value,line=0)=>({field,value,line});
+  assert.equal(comparePick(v('qty',2),v('qty',2)),'same');
+  assert.equal(comparePick(v('size','M'),v('size','M')),'same');
+  assert.equal(comparePick(v('qty',2),v('size','M')),'different-fields');
+  assert.equal(comparePick(v('qty',2),v('qty',1)),'other-line');
 });
 
 test('order 47: one cup is returned with the receipt, the second completes it; two cups catch the bus',async()=>{
   const orders=await load('orders.js'),{Shift}=await load('world.js');
   for(const attentive of [false,true]){
     const shift=new Shift({seed:7}),b=bot(shift,orders);
-    for(let i=0;i<2;i++){const o=b.accept();assert.equal(o.defect,null);b.each(o.lines,b.cook);b.hand(o);}
+    for(let i=0;i<2;i++){const o=b.accept();b.each(o.lines,b.cook);b.hand(o);}
     assert.equal(shift.p.served,2);
     const o=b.accept(),screen=plain(o.screens);assert.equal(o.no,47);
-    if(attentive){shift.markFound(o.id);assert.equal(shift.p.found,1);b.each(o.lines,b.cook);b.hand(o);}
+    if(attentive){b.each(o.lines,b.cook);b.hand(o);}
     else{
       const cup=b.cook(o.screens.tablet.lines[0]);shift.drain();b.hand(o);
       const e=shift.drain().find(e=>e.type==='rejected');
-      assert.equal(e.verdict.problem.field,'missing');assert.equal(e.verdict.misled,true);
+      assert.equal(e.verdict.problem.field,'missing');
       assert.deepEqual(shift.tray(o.id).map(c=>c.id),[cup.id],'первый стакан остался на подносе');
       assert.deepEqual(plain(o.screens),screen);
       b.cook(o.lines[0]);b.hand(o);
@@ -146,13 +138,13 @@ test('a correct order made wrong by the player can be fixed one cup at a time',a
   const good=b.cook(o.lines[0]),bad=b.cook(o.lines[1],{size:'S'});
   shift.drain();b.hand(o);
   const {verdict}=shift.drain().find(e=>e.type==='rejected');
-  assert.deepEqual(plain(verdict.problem),{field:'size',expected:'M',got:'S',line:1,cup:bad.id});assert.equal(verdict.misled,false);
+  assert.deepEqual(plain(verdict.problem),{field:'size',expected:'M',got:'S',line:1,cup:bad.id});
   b.go({k:'cup',id:bad.id},'bin');assert.deepEqual(shift.tray(o.id).map(c=>c.id),[good.id]);
   b.cook(o.lines[1]);b.hand(o);
   assert.equal(shift.w.orders.length,0);assert.equal(shift.p.tips,0,'повтор не начисляет чаевые');assert.equal(shift.p.history.length,0);
 });
 
-test('every inaccuracy: following the screen is explained, following the receipt is accepted unmarked',async()=>{
+test('legacy orders can be served from tablet data alone',async()=>{
   const orders=await load('orders.js'),{Shift}=await load('world.js'),{line}=orders;
   const cases={
     qty:{no:50,guest:'courier',channel:'phone',lines:[line('americano','S',2)]},
@@ -162,16 +154,12 @@ test('every inaccuracy: following the screen is explained, following the receipt
     drink:{no:54,guest:'courier',channel:'phone',lines:[line('cappuccino'),line('americano')]},
     board:{no:68,guest:'courier',channel:'desk',lines:[line('americano')]},
   };
-  assert.deepEqual(Object.keys(cases),plain(orders.KINDS));
   for(const [kind,base]of Object.entries(cases)){
     const shift=new Shift({seed:1}),b=bot(shift,orders);
-    const start=()=>{shift.startReplay(base);const o=shift.order();assert.equal(o.defect.kind,kind);b.step(()=>!shift.guest(o.guestId).walk);return o;};
-    if(kind!=='board'){
-      const o=start(),lines=kind==='size'?[line('latte','M')]:o.screens.tablet.lines;
-      b.each(lines,b.cook);shift.drain();b.hand(o);
-      const e=shift.drain().find(e=>e.type==='rejected');assert.ok(e?.verdict.misled,kind);
-    }
-    const o=start();b.each(o.lines,b.cook);shift.drain();b.hand(o);
+    shift.startReplay(base);const o=shift.order();b.step(()=>!shift.guest(o.guestId).walk);
+    assert.equal(o.screens.board.no,base.no);
+    assert.equal(o.screens.labels[0].size,base.lines[0].size);
+    b.each(o.screens.tablet.lines,b.cook);shift.drain();b.hand(o);
     assert.ok(shift.drain().some(e=>e.type==='served'),kind);
   }
 });
@@ -184,7 +172,7 @@ test('nothing moves without tick, and switching orders keeps every cup',async()=
   shift.activate(second.id);b.go({k:'new',size:'L'},'c0');
   for(let i=0;i<50;i++)shift.tick(.02);
   const frozen=snap(shift);
-  shift.nextLabel();orders.comparePick(first,'tablet',{field:'no',value:1},{field:'no',value:1});shift.activate(first.id);shift.activate(second.id);
+  shift.nextLabel();orders.comparePick({field:'no',value:1},{field:'no',value:1});shift.activate(first.id);shift.activate(second.id);
   assert.equal(snap(shift),frozen);
   assert.ok(shift.cupAt('spout0').coffee>.05);assert.equal(shift.cupAt('spout0').order,first.id);assert.equal(shift.cupAt('c0').order,second.id);
   const before=snap(shift);shift.startReplay({no:47,guest:'saule',channel:'phone',story:'47',lines:[orders.line('cappuccino','M',2)]});
@@ -241,4 +229,44 @@ test('three save slots keep only progress; a new start is always clean',async()=
   assert.deepEqual([saves.read(3).progress.served,saves.read(3).progress.tips,Object.keys(saves.read(3).progress.owned),saves.read(3).progress.history.length],[0,0,['plant'],1]);
   data.clear();data.set('qala_barista_v1',JSON.stringify({v:1,progress:shift.p,world:{broken:true}}));
   saves.migrate();assert.equal(saves.read(1).progress.served,4);assert.equal(data.has('qala_barista_v1'),false);
+});
+
+test('a measured dose fits once, and water waits for espresso in every cup size',async()=>{
+  const {Shift}=await load('world.js'),orders=await load('orders.js'),art=await load('art.js');
+  for(const size of orders.SIZES){
+    const sh=new Shift(),b=bot(sh,orders);b.accept();
+    b.go({k:'new',size},'water');
+    const c=sh.cupAt('water'),ref={k:'cup',id:c.id};
+    assert.equal(sh.toggleWater(),false);sh.tick(1);assert.equal(c.water,0);
+    assert.equal(art.cupColor({...c,water:.3}),'#8fd3f2');
+    c.coffee=orders.SHOT;assert.ok(sh.toggleWater());sh.tick(20);
+    assert.equal(orders.level(c),1);assert.equal(sh.w.water.on,false);
+    b.go(ref,'syrup');assert.equal(sh.pumpSyrup(),false);assert.equal(c.syrup,0);
+    c.water=.6;assert.ok(sh.pumpSyrup());sh.tick(1);
+    assert.ok(orders.level(c)>.9&&orders.level(c)<=1);
+    assert.equal(sh.pumpSyrup(),false);assert.equal(c.syrup,1);
+  }
+});
+
+test('the pitcher must be emptied before a refill, only cream takes vanilla for raf',async()=>{
+  const {Shift}=await load('world.js'),sh=new Shift(),pitcher={k:'pitcher'};
+  for(const type of ['regular','oat','cream']){
+    const carton={k:'carton',type};
+    assert.ok(sh.drop(carton,'pitcher'));
+    const original=plain(sh.w.pitcher);
+    for(const replacement of ['regular','oat','cream'])assert.equal(sh.drop({k:'carton',type:replacement},'pitcher'),false);
+    assert.deepEqual(sh.w.pitcher,original);
+    assert.equal(sh.drop(pitcher,'syrup'),type==='cream');
+    if(type==='cream'){assert.ok(sh.pumpSyrup());sh.tick(1);assert.equal(sh.pumpSyrup(),false);}
+    assert.ok(sh.drop(pitcher,'bin'));assert.equal(sh.w.pitcher.amt,0);assert.equal(sh.w.pitcher.syrup,0);
+  }
+});
+
+test('rush counts down from ticket 45, switching to calm pauses the clock',async()=>{
+  const {Shift,waitSeconds}=await load('world.js'),orders=await load('orders.js'),sh=new Shift();
+  sh.p.calm=false;
+  const o=bot(sh,orders).accept();
+  assert.equal(o.no,45);sh.tick(1);assert.ok(o.patience<1);
+  const left=o.patience;sh.p.calm=true;sh.tick(1);assert.equal(o.patience,left);
+  sh.p.calm=false;sh.wait(waitSeconds(o));assert.equal(sh.order(o.id),null);
 });

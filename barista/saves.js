@@ -1,8 +1,8 @@
 /* Три ячейки сохранения. Хранится только прогресс: заказы, чаевые, украшения и история.
    Гостей, стаканы и оборудование не сохраняем: после загрузки кофейня всегда собирается заново. */
-import { newProgress, SHOP } from './world.js?v=6';
-import { buildOrder } from './orders.js?v=6';
-import { t } from './text.js?v=6';
+import { newProgress, SHOP } from './world.js?v=12';
+import { buildOrder } from './orders.js?v=12';
+import { t } from './text.js?v=12';
 
 export const SLOTS = [1, 2, 3];
 const OLD = 'qala_barista_v1', key = n => `${OLD}_slot${n}`;
@@ -11,11 +11,11 @@ const count = v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
 /* Берём из сохранения только знакомые поля. Испорченная запись не должна ломать игру. */
 export function clean(p) {
   const out = newProgress();
-  for (const k of ['served', 'tips', 'earned', 'perfect', 'found', 'defects', 'remade']) out[k] = count(p?.[k]);
+  for (const k of ['served', 'tips', 'earned', 'perfect', 'remade']) out[k] = count(p?.[k]);
   for (const k of Object.keys(SHOP)) if (p?.owned?.[k] === true) out.owned[k] = true;
   out.calm = p?.calm !== false;
   out.history = (Array.isArray(p?.history) ? p.history : []).slice(0, 10).filter(h => { try { return buildOrder(h.base).no > 0; } catch { return false; } })
-    .map(h => ({ base: h.base, found: !!h.found, tries: count(h.tries), tip: count(h.tip) }));
+    .map(h => ({ base: h.base, tries: count(h.tries), tip: count(h.tip) }));
   return out;
 }
 export function read(n) {

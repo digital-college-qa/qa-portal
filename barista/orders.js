@@ -28,27 +28,7 @@ export const line = (drink, size = 'M', qty = 1, milk = null, syrup = null) => {
   return { drink, size, qty, milk: m, syrup, price: PRICE[drink] + SIZE_PRICE[size] + (m === 'oat' ? 300 : 0) + (syrup ? 200 : 0) };
 };
 const copy = value => JSON.parse(JSON.stringify(value));
-const swapped = no => Number(String(no).split('').reverse().join(''));
-
-/* Условия, при которых экран кофейни ошибается. В обычных заказах ни одно условие не выполняется. */
-const RULES = [
-  { kind: 'qty', source: 'tablet', when: o => o.channel === 'phone' && o.lines.length === 1 && o.lines[0].qty > 1,
-    apply: s => { s.tablet.lines[0].qty = 1; } },
-  { kind: 'size', source: 'label', when: o => o.channel === 'phone' && o.lines.some(l => l.drink === 'latte' && l.size === 'L'),
-    apply: s => { s.labels.forEach(l => { if (l.drink === 'latte' && l.size === 'L') l.size = 'M'; }); } },
-  { kind: 'syrup', source: 'tablet', when: o => o.edit === 'syrup-removed',
-    apply: s => { s.tablet.lines[0].syrup = 'vanilla'; } },
-  { kind: 'milk', source: 'tablet', when: o => o.edit === 'milk-changed',
-    apply: s => { s.tablet.lines[0].milk = 'regular'; } },
-  { kind: 'drink', source: 'tablet', when: o => o.channel === 'phone' && o.lines.length === 2 && o.lines[0].size === o.lines[1].size,
-    apply: s => { const last = s.tablet.lines[1]; s.tablet.lines[0] = { ...copy(last), qty: s.tablet.lines[0].qty }; } },
-  { kind: 'board', source: 'board', when: o => o.no % 10 === 8 && o.no !== 88,
-    apply: s => { s.board.no = swapped(s.board.no); } },
-];
-const FIELD = { qty: 'qty', size: 'size', syrup: 'syrup', milk: 'milk', drink: 'drink', board: 'no' };
-export const KINDS = RULES.map(r => r.kind);
-
-/* Строит заказ целиком. Чек верен всегда, экраны замораживаются в момент создания. */
+/* Все экраны и наклейки строятся из оплаченных позиций. */
 export function buildOrder(base) {
   const order = {
     no: base.no, guest: base.guest, channel: base.channel || 'desk', edit: base.edit || null,
@@ -61,42 +41,27 @@ export function buildOrder(base) {
     tablet: { no: order.no, lines: order.lines.map(({ drink, size, qty, milk, syrup }) => ({ drink, size, qty, milk, syrup })) },
     labels, board: { no: order.no },
   };
-  const hit = RULES.filter(r => r.when(order));
-  if (hit.length > 1) throw new Error('Only one inaccuracy per order: ' + hit.map(r => r.kind));
-  hit.forEach(r => r.apply(screens));
-  if (hit[0]?.kind === 'drink') labels.reverse(); // первой печатается наклейка, с которой планшет согласен
   order.screens = screens;
-  order.defect = null;
-  if (hit.length) {
-    const { kind, source } = hit[0], field = FIELD[kind];
-    let at = 0, expected, actual;
-    if (source === 'board') { expected = order.no; actual = screens.board.no; }
-    else if (source === 'label') {
-      at = order.lines.findIndex(l => l.drink === 'latte' && l.size === 'L');
-      expected = 'L'; actual = 'M';
-    } else { expected = order.lines[0][field]; actual = screens.tablet.lines[0][field]; }
-    order.defect = { kind, source, field, line: at, expected, actual };
-  }
   return order;
 }
 
-/* То, что нужно для точного повтора: экраны и неточность восстановятся сами. */
-export const orderBase = o => copy({ no: o.no, guest: o.guest, channel: o.channel, edit: o.edit, story: o.story, change: o.change, lines: o.lines });
+/* То, что нужно для точного повтора: экраны восстановятся по чеку. */
+export const orderBase = o => copy({ no: o.no, guest: o.guest, channel: o.channel, story: o.story, change: o.change, lines: o.lines });
 
 export const portions = lines => lines.reduce((n, l) => n + l.qty, 0);
 
 /* Игрок показал значение в чеке и значение в источнике. */
-export function comparePick(order, source, receipt, screen) {
+export function comparePick(receipt, screen) {
   if (receipt.field !== screen.field) return 'different-fields';
   if (receipt.value === screen.value) return 'same';
-  const d = order.defect;
-  if (d && d.source === source && d.field === receipt.field && receipt.line === d.line &&
-      receipt.value === d.expected && screen.value === d.actual) return 'found';
   return 'other-line';
 }
 
 /* ---- Что налито в стакане ---- */
-export const level = c => c.coffee + c.water + c.milk + c.foam;
+// Сироп в рафе уже входит в объём смеси из питчера.
+export const syrupVolume = c => 0.02 / VOLUME[c.size];
+export const addedSyrup = c => c.syrup && !c.blended ? syrupVolume(c) : 0;
+export const level = c => c.coffee + c.water + c.milk + c.foam + addedSyrup(c);
 export function drinkOf(c) {
   const milk = c.milk + c.foam;
   if (level(c) < 0.05) return 'empty';
@@ -144,19 +109,12 @@ export function matchTray(cups, lines) {
   return problems;
 }
 
-/* Решение гостя. Правда — оплаченный чек. misled: игрок точно выполнил то, что показал ошибочный экран. */
+/* Решение гостя. Сверяем поднос с оплаченным чеком. */
 export function judge(order, cups) {
   const problems = matchTray(cups, order.lines);
   if (!problems.length) return { ok: true, quality: cups.reduce((s, c) => s + cupQuality(c), 0) / cups.length };
   problems.sort((a, b) => (a.field === 'missing') - (b.field === 'missing'));
-  const d = order.defect;
-  let misled = false;
-  if (d?.source === 'tablet') misled = !matchTray(cups, order.screens.tablet.lines).length;
-  if (d?.source === 'label') {
-    const seen = order.lines.map(l => l.drink === 'latte' && l.size === 'L' ? { ...l, size: 'M' } : l);
-    misled = problems[0].field === 'size' && !matchTray(cups, seen).length;
-  }
-  return { ok: false, problem: problems[0], misled };
+  return { ok: false, problem: problems[0] };
 }
 
 /* 0…1: насколько точно остановлен кофе, долит стакан и взбита пена. */
@@ -166,7 +124,6 @@ export function cupQuality(c) {
   if (!r) return 0.2;
   const marks = [near(Math.abs((c.shot ?? c.coffee) - SHOT), 0.022, 0.06), near(Math.abs(level(c) - r.full), 0.025, 0.07)];
   if (r.foam) marks.push(c.foamAt >= r.foam[0] && c.foamAt <= r.foam[1] ? 1 : 0.5);
-  if (c.syrup > 1) marks.push(0.4);
   return marks.reduce((a, b) => a + b) / marks.length;
 }
 
@@ -181,7 +138,7 @@ export function random(state) {
   return ((t ^ t >>> 14) >>> 0) / 4294967296;
 }
 
-export const newDirector = seed => ({ seed: seed | 0, made: 0, lastNo: 44, untilDefect: 1, lastKind: 'qty', recent: [], usual: {} });
+export const newDirector = seed => ({ seed: seed | 0, made: 0, lastNo: 44, recent: [], usual: {} });
 
 const FIRST = [
   { no: 45, guest: 'student', channel: 'desk', lines: [line('americano')] },
@@ -189,10 +146,6 @@ const FIRST = [
   { no: 47, guest: 'saule', channel: 'phone', story: '47', lines: [line('cappuccino', 'M', 2)] },
 ];
 export const STORY_47 = FIRST[2];
-
-/* Какие неточности можно показать с тем, что уже открыто. */
-const DEFECT_FROM = { qty: 4, board: 4, size: UNLOCK.sizes, syrup: UNLOCK.syrup, milk: UNLOCK.oat, drink: UNLOCK.mixed };
-export const openKinds = n => KINDS.filter(k => n >= DEFECT_FROM[k]);
 
 export function nextOrder(d, busy = { guests: [], numbers: [] }) {
   const n = d.made++;
@@ -204,19 +157,11 @@ export function nextOrder(d, busy = { guests: [], numbers: [] }) {
   }
   const roll = () => random(d), pick = list => list[Math.floor(roll() * list.length)];
 
-  let kind = null;
-  if (d.untilDefect-- <= 0) {
-    const kinds = openKinds(n).filter(k => k !== d.lastKind);
-    if (kinds.length) { kind = pick(kinds); d.lastKind = kind; }
-    d.untilDefect = 3 + Math.floor(roll() * 3) - (d.shortNext ? 1 : 0); // в среднем одна неточность на 4–5 заказов
-    d.shortNext = !d.shortNext;
-  }
-
   /* Час пик и передышка: восемь заказов посложнее, затем четыре простых. */
   const calm = n >= UNLOCK.mixed && (n - UNLOCK.mixed) % 12 >= 8;
   const free = GUESTS.filter(g => g !== 'saule' && !busy.guests.includes(g));
   const fresh = free.filter(g => !d.recent.slice(-3).includes(g));
-  let guest = pick(fresh.length ? fresh : free);
+  const guest = pick(fresh.length ? fresh : free);
 
   const drinks = ['americano', 'cappuccino'];
   if (n >= UNLOCK.latte) drinks.push('latte', 'latte');
@@ -227,61 +172,28 @@ export function nextOrder(d, busy = { guests: [], numbers: [] }) {
     milky(drink) && n >= UNLOCK.oat && !calm && roll() < 0.3 ? 'oat' : null,
     milky(drink) && n >= UNLOCK.syrup && !calm && roll() < 0.35 ? 'vanilla' : null);
 
-  let lines, channel = roll() < 0.5 ? 'phone' : 'desk', edit = null, change = null; // change — единственная новая просьба знакомого гостя
-  if (kind === 'qty') { channel = 'phone'; 
-    const l = make(pick(drinks));
-    lines = [l.drink === 'latte' && l.size === 'L' ? line('latte', 'M', 2, l.milk, l.syrup) : { ...l, qty: 2 }];
-  }
-  else if (kind === 'size') { channel = 'phone'; lines = [line('latte', 'L')]; }
-  else if (kind === 'syrup') { channel = 'phone'; edit = 'syrup-removed'; lines = [line(pick(['cappuccino', 'latte']), pick(['S', 'M']))]; }
-  else if (kind === 'milk') {
-    // Знакомый гость повторяет прошлый заказ и меняет в нём молоко.
-    channel = 'phone'; edit = 'milk-changed';
-    const known = free.filter(g => d.usual[g] && milky(d.usual[g].drink) && d.usual[g].milk === 'regular' && !(d.usual[g].drink === 'latte' && d.usual[g].size === 'L'));
-    if (known.length) { guest = pick(known); change = { field: 'milk', to: 'oat' }; }
-    const was = change ? d.usual[guest] : line('cappuccino', 'M');
-    lines = [line(was.drink, was.size, 1, 'oat', was.syrup)];
-  } else if (kind === 'drink') {
-    channel = 'phone';
-    const pair = pick([['cappuccino', 'americano'], ['latte', 'americano'], ['latte', 'cappuccino']]), s = pick(['S', 'M']);
-    lines = pair.map(x => line(x, s));
+  const channel = roll() < 0.5 ? 'phone' : 'desk';
+  let lines, change = null;
+  const was = d.usual[guest];
+  if (was && n > 6 && roll() < 0.4) {
+    // «Мне как обычно, только…» — меняется ровно одна просьба.
+    const field = pick(['size', milky(was.drink) && n >= UNLOCK.syrup ? 'syrup' : 'size']);
+    const other = pick(SIZES.filter(s => s !== was.size));
+    change = { field, to: field === 'size' ? other : was.syrup ? null : 'vanilla' };
+    lines = [field === 'syrup' ? line(was.drink, was.size, 1, was.milk, was.syrup ? null : 'vanilla') : line(was.drink, other, 1, was.milk, was.syrup)];
   } else {
-    const was = d.usual[guest];
-    if (was && n > 6 && roll() < 0.4) {
-      // «Мне как обычно, только…» — меняется ровно одна просьба.
-      const field = pick(['size', milky(was.drink) && n >= UNLOCK.syrup ? 'syrup' : 'size']);
-      const other = pick(SIZES.filter(s => s !== was.size));
-      change = { field, to: field === 'size' ? other : was.syrup ? null : 'vanilla' };
-      lines = [field === 'syrup' ? line(was.drink, was.size, 1, was.milk, was.syrup ? null : 'vanilla') : line(was.drink, other, 1, was.milk, was.syrup)];
-    } else {
-      lines = [make(pick(drinks))];
-      if (!calm && n >= UNLOCK.mixed && roll() < 0.4) {
-        const second = make(pick(drinks.filter(x => x !== lines[0].drink)));
-        lines.push(second);
-      } else if (!calm && n >= UNLOCK.sizes && roll() < 0.25) lines[0].qty = 2;
-    }
-    channel = safeChannel(lines, channel);
+    lines = [make(pick(drinks))];
+    if (!calm && n >= UNLOCK.mixed && roll() < 0.4) {
+      const second = make(pick(drinks.filter(x => x !== lines[0].drink)));
+      lines.push(second);
+    } else if (!calm && n >= UNLOCK.sizes && roll() < 0.25) lines[0].qty = 2;
   }
 
-  const wantBoard = kind === 'board';
-  let no = d.lastNo;
-  const step = () => { no = no >= 99 ? 10 : no + 1; };
-  const bad = () => busy.numbers.includes(no) || busy.numbers.includes(swapped(no)) || no === 88;
-  step();
-  if (roll() < 0.4) step(); // между заказами обслуживает и второй бариста
-  while (bad() || (wantBoard ? no % 10 !== 8 : no % 10 === 8)) step();
-  d.lastNo = no;
-
-  const order = buildOrder({ no, guest, channel, edit, change, lines });
-  if ((order.defect?.kind || null) !== kind) throw new Error(`Order ${no}: expected ${kind}, got ${order.defect?.kind}`);
+  // Двузначные талоны идут по порядку. При обороте не дублируем занятый номер.
+  do { d.lastNo = d.lastNo >= 99 ? 10 : d.lastNo + 1; } while (busy.numbers.includes(d.lastNo));
+  const order = buildOrder({ no: d.lastNo, guest, channel, change, lines });
   remember(d, order);
   return order;
-}
-/* Обычный заказ с телефона не должен случайно попасть под условие неточности. */
-function safeChannel(lines, channel) {
-  const risky = (lines.length === 1 && lines[0].qty > 1) || lines.some(l => l.drink === 'latte' && l.size === 'L') ||
-    (lines.length === 2 && lines[0].size === lines[1].size);
-  return risky ? 'desk' : channel;
 }
 function remember(d, order) {
   d.recent.push(order.guest);

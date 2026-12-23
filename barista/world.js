@@ -1,9 +1,9 @@
 /* Смена: гости, оборудование и стаканы. Всё состояние — обычные данные. Между запусками хранится только прогресс (saves.js).
    Время идёт только через tick(): пока он не вызывается, стоит вся кофейня. */
-import { buildOrder, orderBase, nextOrder, newDirector, activeLimit, judge, level, portions, VOLUME, FOAM_SHARE, SHOT, FULL, UNLOCK } from './orders.js?v=6';
+import { buildOrder, orderBase, nextOrder, newDirector, activeLimit, judge, level, syrupVolume, portions, VOLUME, FOAM_SHARE, SHOT, FULL, UNLOCK } from './orders.js?v=12';
 
 export const STATION_W = 800, WORLD_W = 3200;
-export const REGISTER_X = 400, QUEUE_STEP = 135, DOOR_X = 690, EXIT_X = 3360;
+export const REGISTER_X = 400, QUEUE_STEP = 210, DOOR_X = 690, EXIT_X = 3360;
 export const PICKUP_X = [2630, 2850, 3070];
 export const CUP_SPOTS = ['spout0', 'spout1', 'water', 'c0', 'c1', 'm0', 'm1', 'syrup'];
 const MILK_SPOTS = ['m0', 'm1', 'syrup'];
@@ -11,8 +11,9 @@ const COFFEE_RATE = 0.062, WATER_RATE = 0.115, POUR_RATE = 0.16, STEAM_RATE = 0.
 const PITCHER = { regular: 1.6, oat: 1.6, cream: 1.25 };
 export const SHOP = { group: 900, plant: 250, garland: 300, poster: 350, cups: 400, cat: 700 };
 
-export const newProgress = () => ({ served: 0, tips: 0, earned: 0, perfect: 0, found: 0, defects: 0, remade: 0, owned: {}, history: [], calm: true });
+export const newProgress = () => ({ served: 0, tips: 0, earned: 0, perfect: 0, remade: 0, owned: {}, history: [], calm: true });
 
+export const waitSeconds = o => 110 + 45 * portions(o.lines);
 const emptyPitcher = () => ({ at: 'rest', amt: 0, type: null, foam: 0, coffee: 0, syrup: 0, shot: null, back: 0 });
 function emptyWorld(seed) {
   return {
@@ -123,7 +124,7 @@ export class Shift {
   arrive() {
     const w = this.w;
     const busy = { guests: w.guests.map(g => g.key), numbers: w.orders.map(o => o.no) };
-    const order = { ...nextOrder(w.dir, busy), id: w.id++, state: 'new', slot: -1, tries: 0, found: false, patience: 1, print: 0 };
+    const order = { ...nextOrder(w.dir, busy), id: w.id++, state: 'new', slot: -1, tries: 0, patience: 1, print: 0 };
     const g = { id: w.id++, key: order.guest, x: DOOR_X + 40, tx: DOOR_X, dir: -1, state: 'queue', mood: 'calm', order: order.id, say: null, sayT: 0, seed: w.id % 7 };
     order.guestId = g.id;
     w.orders.push(order); w.guests.push(g);
@@ -141,16 +142,16 @@ export class Shift {
       if (!g.on) return;
       const c = this.cupAt('spout' + i);
       if (!c) { g.on = false; return; }
-      c.coffee += COFFEE_RATE * dt / VOLUME[c.size]; c.shot = c.coffee;
+      c.coffee += Math.min(1 - level(c), COFFEE_RATE * dt / VOLUME[c.size]); c.shot = c.coffee;
       if (this.full(c)) { g.on = false; this.emit('spill', { spot: 'spout' + i }); }
     });
     if (w.water.on) {
       const c = this.cupAt('water');
       if (!c) w.water.on = false;
-      else { c.water += WATER_RATE * dt / VOLUME[c.size]; if (this.full(c)) { w.water.on = false; this.emit('spill', { spot: 'water' }); } }
+      else { c.water += Math.min(1 - level(c), WATER_RATE * dt / VOLUME[c.size]); if (this.full(c)) { w.water.on = false; this.emit('spill', { spot: 'water' }); } }
     }
   }
-  full(c) { return level(c) >= 1; }
+  full(c) { return level(c) >= 1 - 1e-6; }
 
   milk(dt) {
     const w = this.w, p = w.pitcher;
@@ -170,7 +171,7 @@ export class Shift {
         over.coffee += coffee; over.foam += rest * p.foam * FOAM_SHARE; over.milk += rest * (1 - p.foam * FOAM_SHARE);
         if (p.shot !== null) over.shot = p.shot;
         over.foamAt = p.foam;
-        if (p.syrup) over.syrup = Math.max(over.syrup, p.syrup);
+        if (p.syrup && d > 0) { over.syrup = 1; over.blended = true; }
         p.coffee -= p.coffee * share; p.amt = Math.max(0, p.amt - d * v);
         const empty = p.amt < 0.02, full = level(over) >= 1 - 1e-6;
         if (empty) this.emptyPitcher(p.at);
@@ -186,9 +187,14 @@ export class Shift {
 
   wait(dt) {
     for (const o of this.accepted()) {
-      if (o.story || o.no <= 46 && this.p.served < 3) continue;
-      o.patience -= dt / (110 + 45 * portions(o.lines));
+      if (o.story && o.missedBus) continue;
+      o.patience -= dt / waitSeconds(o);
       if (o.patience <= 0) {
+        if (o.story) {
+          // Гостья дождётся двух напитков даже после ухода автобуса.
+          o.missedBus = true; this.w.bus.hold = false; this.w.bus.wait = 0.5;
+          continue;
+        }
         const g = this.guest(o.guestId);
         this.say(g, { key: 'left' }, 4); g.mood = 'sad';
         this.dismiss(o); this.emit('left', { guest: g.key });
@@ -223,15 +229,19 @@ export class Shift {
       if (spot) return !this.cupAt(target) && !(target === 'syrup' && p.at === 'syrup') && !(target === 'spout1' && this.groupCount < 2);
       if (target === 'tray') return !!c && c.at !== 'tray' && this.tray(c.order).length < 4;
       if (target === 'bin') return !!c;
-      if (target === 'pitcher') return !!c && c.coffee > 0.1 && c.milk < 0.01 && c.water < 0.01 && p.type === 'cream' && p.amt > 0;
+      if (target === 'pitcher') return !!c && c.coffee > 0.1 && c.milk < 0.01 && c.water < 0.01 && p.type === 'cream' && p.amt > 0 && p.coffee === 0 && p.amt + c.coffee * VOLUME[c.size] <= 1.7;
       return false;
     }
     if (held.k === 'pf') return target === 'stand' ? w.pf[held.i].at !== 'stand' : /^group[01]$/.test(target) && +target[5] < this.groupCount && !w.pf.some(x => x.at === target) && w.pf[held.i].fresh;
-    if (held.k === 'carton') return target === 'pitcher';
+    if (held.k === 'carton') return target === 'pitcher' && p.amt === 0;
     if (held.k === 'pitcher') {
+      if (target === 'bin') return p.amt > 0;
       if (target === 'rest' || target === 'steam') return p.at !== target;
-      if (target === 'syrup') return p.at !== 'syrup' && !this.cupAt('syrup') && p.amt > 0;
-      if (target.startsWith('cup:')) { const c = this.cup(+target.slice(4)); return !!c && p.amt > 0 && MILK_SPOTS.includes(c.at); }
+      if (target === 'syrup') return p.at !== 'syrup' && !this.cupAt('syrup') && p.type === 'cream' && p.amt > 0;
+      if (target.startsWith('cup:')) {
+        const c = this.cup(+target.slice(4));
+        return !!c && !(c.syrup && p.syrup) && !this.full(c) && p.amt > 0 && MILK_SPOTS.includes(c.at);
+      }
       return false;
     }
     if (held.k === 'tray') return target.startsWith('guest:') && this.guest(+target.slice(6))?.state === 'pickup';
@@ -258,13 +268,14 @@ export class Shift {
       this.emit('cup', { spot: target });
     } else if (held.k === 'pf') { w.pf[held.i].at = target; this.emit(target === 'stand' ? 'cup' : 'lock', { spot: target }); }
     else if (held.k === 'carton') {
-      if (p.type !== held.type || p.foam > 0 || p.amt < PITCHER[held.type] - 0.05) {
-        const at = p.at.startsWith('cup:') ? 'rest' : p.at;
-        w.steam = false; w.pour = false;
-        w.pitcher = { ...emptyPitcher(), at, type: held.type, amt: PITCHER[held.type] };
-      }
+      w.steam = false; w.pour = false;
+      w.pitcher = { ...emptyPitcher(), at: p.at, type: held.type, amt: PITCHER[held.type] };
       this.emit('milk');
-    } else if (held.k === 'pitcher') { p.at = target; p.back = 0; w.pour = false; w.steam = false; this.emit('cup', { spot: target }); }
+    } else if (held.k === 'pitcher') {
+      w.pour = false; w.steam = false;
+      if (target === 'bin') { this.emptyPitcher(); this.emit('bin'); }
+      else { p.at = target; p.back = 0; this.emit('cup', { spot: target }); }
+    }
     else if (held.k === 'tray') return this.handOver(+target.slice(6));
     return true;
   }
@@ -299,6 +310,7 @@ export class Shift {
     const g = this.w.water, c = this.cupAt('water');
     if (g.on) { g.on = false; this.rate('water', level(c) - FULL, 0.025, 0.07); return true; }
     if (!c) return this.need('cup', 'water');
+    if (c.coffee < 0.08) return this.need('coffeeFirst', 'water');
     if (this.full(c)) return this.need('full', 'water');
     g.on = true; this.emit('pour');
     return true;
@@ -332,11 +344,14 @@ export class Shift {
     const w = this.w, c = this.cupAt('syrup');
     if (w.pump > 0) return false;
     if (!c && w.pitcher.at !== 'syrup') return this.need('cup', 'syrup');
-    (c || w.pitcher).syrup++; w.pump = 0.45; this.emit('pump', { n: (c || w.pitcher).syrup });
+    const target = c || w.pitcher;
+    if (target.syrup) return this.need('oneDose', 'syrup');
+    if (c && level(c) + syrupVolume(c) > 1) return this.need('full', 'syrup');
+    if (!c && (target.type !== 'cream' || !target.amt)) return this.need('creamOnly', 'syrup');
+    target.syrup = 1; w.pump = 0.45; this.emit('pump', { n: 1 });
     return true;
   }
 
-  markFound(orderId) { const o = this.order(orderId); if (o && o.defect && !o.found) { o.found = true; if (!this.w.replay) this.p.found++; return true; } return false; }
 
   handOver(guestId) {
     const w = this.w, o = this.order(), g = this.guest(guestId), cups = this.tray();
@@ -357,19 +372,18 @@ export class Shift {
     const drink = ({ size, coffee, milk, water, foam, milkType, syrup }) => ({ size, coffee, milk, water, foam, milkType, syrup });
     g.drinkCup = drink(cups[0]);
     if (cups[1]) g.secondCup = drink(cups[1]);
-    this.say(g, { key: 'thanks', found: o.found, board: o.defect?.kind === 'board', story: o.story, caught, order: o }, 6);
+    this.say(g, { key: 'thanks', story: o.story, caught, order: o }, 6);
     if (caught) g.rides = true;
     let tip = 0;
     if (!w.replay) {
       const rush = this.p.calm ? 1 : 0.6 + 0.8 * o.patience;
-      tip = Math.round(cups.length * (40 + 110 * verdict.quality) * rush * (o.tries ? 0.6 : 1) / 10) * 10 + (o.found ? 100 : 0);
+      tip = Math.round(cups.length * (40 + 110 * verdict.quality) * rush * (o.tries ? 0.6 : 1) / 10) * 10;
       Object.assign(this.p, { tips: this.p.tips + tip, earned: this.p.earned + tip, served: this.p.served + 1 });
       if (verdict.quality > 0.97) this.p.perfect++;
-      if (o.defect) this.p.defects++;
-      this.p.history.unshift({ base: orderBase(o), found: o.found, tries: o.tries, tip });
+      this.p.history.unshift({ base: orderBase(o), tries: o.tries, tip });
       this.p.history.length = Math.min(10, this.p.history.length);
     }
-    const seen = { ...orderBase(o), id: o.id, screens: o.screens, defect: o.defect, found: o.found, total: o.total, tries: o.tries };
+    const seen = { ...orderBase(o), id: o.id, missedBus: !!o.missedBus, screens: o.screens, total: o.total, tries: o.tries };
     this.dismiss(o);
     this.emit('served', { order: seen, tip, quality: verdict.quality, x: g.x, unlocked: w.replay ? null : Object.keys(UNLOCK).find(k => UNLOCK[k] === this.p.served) });
     return true;
@@ -395,7 +409,7 @@ export class Shift {
     if (!this.w.replay) this.stash = this.w;
     const w = this.w = emptyWorld(1);
     w.replay = true; w.t = this.stash.t;
-    const order = { ...buildOrder(base), id: w.id++, state: 'offered', slot: -1, tries: 0, found: false, patience: 1, print: 1 };
+    const order = { ...buildOrder(base), id: w.id++, state: 'offered', slot: -1, tries: 0, patience: 1, print: 1 };
     const g = { id: w.id++, key: order.guest, x: 1900, tx: 1900, dir: 1, state: 'queue', mood: 'calm', order: order.id, say: null, sayT: 0, seed: 3 };
     order.guestId = g.id; w.orders.push(order); w.guests.push(g);
     if (!order.story) { w.bus.to = null; w.bus.wait = 40; }
