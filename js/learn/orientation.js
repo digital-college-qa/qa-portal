@@ -88,6 +88,35 @@
     follow();
   }
 
+  /* Мини-игра живёт в отдельном окне barista/ и загружается только по нажатию. Закрыли — браузер освобождает её память. */
+  function openBarista(button, lang) {
+    if (document.querySelector('.or-barista')) return;
+    const dialog = document.createElement('dialog'), frame = document.createElement('iframe'), lifetime = new AbortController();
+    dialog.className = 'or-barista';
+    dialog.setAttribute('aria-label', frame.title = lang === 'kz' ? 'Qala Coffee. № 47 тапсырыс' : 'Qala Coffee. Заказ № 47');
+    frame.src = 'barista/index.html?lang=' + lang;
+    frame.allow = 'autoplay';
+    dialog.append(frame);
+    document.body.append(dialog);
+    const on = (target, type, fn) => target.addEventListener(type, fn, {signal: lifetime.signal});
+    const close = () => {
+      if (lifetime.signal.aborted) return;
+      lifetime.abort();
+      dialog.remove();
+      history.back();
+      button.focus({preventScroll:true});
+    };
+    // «Назад» (кнопка, жест, Esc) не закрывает игру молча: она открывает настройки, где есть выход.
+    const settings = () => frame.contentWindow.postMessage({type:'qala-barista-settings'}, location.origin);
+    const guard = () => history.pushState({barista:true}, '');
+    guard();
+    on(window, 'popstate', () => { guard(); settings(); });
+    on(window, 'message', e => { if (e.origin === location.origin && e.source === frame.contentWindow && e.data?.type === 'qala-barista-close') close(); });
+    on(dialog, 'cancel', e => { e.preventDefault(); settings(); });
+    on(frame, 'load', () => frame.contentWindow.focus());
+    dialog.showModal();
+  }
+
   window.LEARN_ORIENTATION = (app, lesson, lang, head, nav, inline) => {
     const t = (ru, kz) => lang === 'kz' ? kz : ru;
     const gloss = t('Словарь пары', 'Сабақ сөздігі'), min = t('мин', 'мин');
@@ -107,6 +136,9 @@
       if (b.message) return `<div class="or-letter">
         <div class="or-sender"><b>Дана</b> · ${t('Руководитель QA', 'QA тобының жетекшісі')}<time>${b.time}</time></div>
         <p>${inline(b.message)}</p></div>`;
+      if (b.game) return `<div class="or-game">
+        <p><b>${t('Смена за стойкой','Сөре артындағы ауысым')}</b>${t('Мини-игра по желанию, без оценки. Свари кофе гостям и собери заказ № 47.','Қалауың бойынша ойнайтын шағын ойын, баға қойылмайды. Қонақтарға кофе қайнатып, № 47 тапсырысты дайында.')}</p>
+        <button type="button" class="btn" data-barista>${t('Попробовать себя в роли бариста','Бариста рөлінде өзіңді сынап көр')}</button></div>`;
       if (b.note) return `<p class="or-note">${inline(b.note)}</p>`;
       if (b.rows) return rows(b.rows);
       if (b.table) {
@@ -155,5 +187,6 @@
     </div>`;
     bindContents(app);
     bindViewer(app);
+    app.querySelectorAll('[data-barista]').forEach(button => button.addEventListener('click', () => openBarista(button, lang)));
   };
 })();

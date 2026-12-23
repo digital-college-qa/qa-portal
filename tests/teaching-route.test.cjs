@@ -110,6 +110,9 @@ test('first day is two 80-minute illustrated explanations, without worksheets or
       for(const key of ['case','task','tasks','template','variants','sample'])assert.ok(!(key in x));
       const drawings=Array.from(x.sections.flatMap(s=>s.blocks).filter(b=>b.image));
       assert.deepEqual(drawings.map(b=>b.image),figures);
+      // Мини-игра бариста — только по кнопке рядом с чертежом заказа № 47 в первой паре.
+      const games=x.sections.flatMap((s,i)=>s.blocks.map((b,n)=>b.game?i+':'+s.blocks[n-1].image:null)).filter(Boolean);
+      assert.deepEqual(Array.from(games),id==='qa-1'?['1:order']:[]);
       for(const b of drawings){
         assert.ok(b.alt && b.caption);
         const ru=art[b.image]((a,b)=>a),kz=art[b.image]((a,b)=>b);
