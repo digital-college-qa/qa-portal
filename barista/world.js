@@ -1,6 +1,6 @@
-/* Смена: гости, оборудование и стаканы. Всё состояние — обычные данные, поэтому его можно сохранить и вернуть.
+/* Смена: гости, оборудование и стаканы. Всё состояние — обычные данные. Между запусками хранится только прогресс (saves.js).
    Время идёт только через tick(): пока он не вызывается, стоит вся кофейня. */
-import { buildOrder, orderBase, nextOrder, newDirector, activeLimit, judge, level, portions, VOLUME, FOAM_SHARE, SHOT, FULL, UNLOCK } from './orders.js?v=3';
+import { buildOrder, orderBase, nextOrder, newDirector, activeLimit, judge, level, portions, VOLUME, FOAM_SHARE, SHOT, FULL, UNLOCK } from './orders.js?v=6';
 
 export const STATION_W = 800, WORLD_W = 3200;
 export const REGISTER_X = 400, QUEUE_STEP = 135, DOOR_X = 690, EXIT_X = 3360;
@@ -27,7 +27,7 @@ export class Shift {
   constructor({ progress, world, seed = Date.now() } = {}) {
     this.p = progress || newProgress();
     this.w = world || emptyWorld(seed);
-    if (!world && progress) this.w.dir.made = progress.served;
+    if (!world && progress) { const d = this.w.dir; d.made = progress.served; d.lastNo = progress.history[0]?.base.no ?? 44 + Math.min(3, progress.served); }
     this.events = [];
     this.stash = null;
   }
@@ -402,15 +402,4 @@ export class Shift {
     this.accept(order.id);
   }
   endReplay() { if (this.stash) { this.w = this.stash; this.stash = null; this.w.steam = this.w.pour = false; } }
-
-  /* ---- сохранение ---- */
-  save() { return JSON.stringify({ v: 1, progress: this.p, world: this.stash || this.w }); }
-  static load(text) {
-    try {
-      const s = JSON.parse(text);
-      if (s?.v !== 1 || !Array.isArray(s.world.cups) || !Array.isArray(s.progress.history)) return null;
-      s.world.steam = s.world.pour = false;
-      return new Shift({ progress: { ...newProgress(), ...s.progress }, world: s.world });
-    } catch { return null; }
-  }
 }

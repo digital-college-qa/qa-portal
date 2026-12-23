@@ -94,7 +94,8 @@
     const dialog = document.createElement('dialog'), frame = document.createElement('iframe'), lifetime = new AbortController();
     dialog.className = 'or-barista';
     dialog.setAttribute('aria-label', frame.title = lang === 'kz' ? 'Qala Coffee. № 47 тапсырыс' : 'Qala Coffee. Заказ № 47');
-    frame.src = 'barista/index.html?lang=' + lang;
+    // Метка времени: страница игры не берётся из кеша, поэтому исправления видны сразу после обновления урока.
+    frame.src = 'barista/index.html?lang=' + lang + '&t=' + Date.now();
     frame.allow = 'autoplay';
     dialog.append(frame);
     document.body.append(dialog);

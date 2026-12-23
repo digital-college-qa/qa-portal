@@ -1,9 +1,10 @@
 /* Экран игры: холст, касания, талоны и сверка. Правила живут в world.js, меню и звук догружаются отдельно. */
-import { Shift, WORLD_W, STATION_W, CUP_SPOTS } from './world.js?v=3';
-import { level, comparePick, SHOT, FULL, RECIPE } from './orders.js?v=3';
-import * as A from './art.js?v=3';
-import { guestArt, portrait, heightOf } from './guests.js?v=3';
-import { t, setLang, isKz, speech, valueText, danaFound, playerMistake, recipe, NAMES, pick } from './text.js?v=3';
+import { Shift, WORLD_W, STATION_W, CUP_SPOTS } from './world.js?v=6';
+import { level, comparePick, SHOT, FULL, RECIPE } from './orders.js?v=6';
+import * as A from './art.js?v=6';
+import { guestArt, portrait, heightOf } from './guests.js?v=6';
+import * as saves from './saves.js?v=6';
+import { t, setLang, isKz, speech, valueText, danaFound, playerMistake, recipe, NAMES, pick } from './text.js?v=6';
 
 const $ = s => document.querySelector(s), KEY = 'qala_barista_v1';
 const params = new URLSearchParams(location.search);
@@ -13,10 +14,10 @@ setLang(lang);
 
 const canvas = $('#scene'), ctx = canvas.getContext('2d', { alpha: false });
 const top = $('#top'), dock = $('#dock'), stageEl = $('#stage'), float = $('#float'), live = $('#live');
-const saved = read(KEY);
-let shift = saved && !params.has('new') ? Shift.load(saved) : null;
-const returning = !!shift;
-shift ||= new Shift({ seed: Number(params.get('seed')) || Date.now() });
+saves.migrate();
+// После обновления страницы игра всегда начинается заново. Прогресс возвращает только загрузка ячейки.
+const freshShift = progress => new Shift({ seed: Number(params.get('seed')) || Date.now(), progress });
+let shift = freshShift(), slot = 0, savedMark = saves.mark(shift.p);
 
 let sound = null, soundOn = read(KEY + '_sound') !== 'off';
 let W = 0, H = 0, dpr = 1, scale = 1, y0 = 0, stage = { left: 0, width: 0, top: 0, bottom: 0 };
@@ -397,10 +398,10 @@ function onEvent(e) {
   if (e.type === 'story-intro') later(1.1, () => dana(t('intro47'), t('letsGo'), () => { shift.startStory(); go(0); }));
   if (e.type === 'rejected') onRejected(e);
   if (e.type === 'served') onServed(e);
-  if (['accepted', 'served', 'rejected', 'left', 'bought'].includes(e.type)) save();
 }
 function onRejected({ order: id, verdict: v }) {
-  const o = shift.order(id); if (!o) return; hud(); // именно тот заказ, который вернул гость say(speech({ key: 'problem', problem: v.problem, order: o }, o.guest));
+  const o = shift.order(id); if (!o) return; hud(); // именно тот заказ, который вернул гость
+  say(speech({ key: 'problem', problem: v.problem, order: o }, o.guest));
   if (o.story && v.problem.field === 'missing') { receiptOpen = true; hud(); return; }
   later(2.1, () => {
     if (shift.w.active !== id || shift.order(id) !== o) return;
@@ -530,7 +531,7 @@ function openCompare(first) {
       if (verdict !== 'found') { msg.innerHTML = `<p>${t({ same: 'same', 'different-fields': 'differentFields', 'other-line': 'otherLine' }[verdict])}</p>`; sound?.play('tap'); return; }
       paint(el, o.defect); el.querySelectorAll('button.v,.tabs button').forEach(q => { q.disabled = true; }); sound?.play('found');
       msg.innerHTML = `<div class="talk">${faceTag}<p>${danaFound({ ...o.defect, drink: o.lines[0].drink })}</p></div>`; portrait(msg.querySelector('.face'), 'dana', 'happy');
-      const ok = el.querySelector('.ok'); ok.textContent = t('mark'); ok.classList.add('go'); ok.onclick = () => done(() => { shift.markFound(o.id); hudKey = ''; hud(); toast(t('marked')); save(); }); ok.focus({ preventScroll: true }); msg.scrollIntoView({ block: 'nearest' });
+      const ok = el.querySelector('.ok'); ok.textContent = t('mark'); ok.classList.add('go'); ok.onclick = () => done(() => { shift.markFound(o.id); hudKey = ''; hud(); toast(t('marked')); }); ok.focus({ preventScroll: true }); msg.scrollIntoView({ block: 'nearest' });
     });
   };
   draw();
@@ -564,34 +565,49 @@ function replayDone(o) {
 
 /* ---------- меню, звук, сохранение ---------- */
 const app = {
-  get shift() { return shift; }, modal, money, paper, cupIcon, portrait, startReplay, exit,
+  get shift() { return shift; }, modal, money, paper, cupIcon, portrait, startReplay, exit, dirty,
+  saved(n) { slot = n; savedMark = saves.mark(shift.p); }, forget(n) { if (slot === n) { slot = 0; savedMark = ''; } }, begin,
   sound: () => soundOn, setSound(on) { soundOn = on; try { localStorage.setItem(KEY + '_sound', on ? 'on' : 'off'); } catch { /* хранилище закрыто */ } loadSound(); sound?.mute(!on); },
   setLang(l) { setLang(l); dropChunks(); buildHud(); hud(); Object.keys(ring).forEach(k => delete ring[k]); pulse(); },
-  redraw() { dropChunks(); hudKey = ''; hud(); save(); render(); },
+  redraw() { dropChunks(); hudKey = ''; hud(); render(); },
 };
 async function openMenu(part) {
-  if (!running()) return; stops.add('loading'); save();
-  try { const m = await import('./menu.js?v=3'); stops.delete('loading'); m.open(app, part); } catch (e) { stops.delete('loading'); wake(); throw e; }
+  if (!running()) return; stops.add('loading');
+  try { const m = await import('./menu.js?v=6'); stops.delete('loading'); m.open(app, part); } catch (e) { stops.delete('loading'); wake(); throw e; }
 }
-async function loadSound() { if (sound || !soundOn) return; const m = await import('./sound.js?v=3'); sound = m.create(); sound.mute(!soundOn); }
-function save() { try { localStorage.setItem(KEY, shift.save()); } catch { /* без хранилища игра продолжается */ } }
-function exit() { save(); if (parent !== window) parent.postMessage({ type: 'qala-barista-close' }, location.origin); else location.href = '../learn.html#qa-1'; }
+async function loadSound() { if (sound || !soundOn) return; const m = await import('./sound.js?v=6'); sound = m.create(); sound?.mute(!soundOn); }
+function dirty() { return shift.p.served > 0 && saves.mark(shift.p) !== savedMark; }
+/* Новая смена с чистой стойкой: с нуля или с прогрессом из ячейки. */
+function begin(progress, n = 0) {
+  timers = []; pops = []; held = drag = press = null; receiptOpen = false; pourProgress = idle = 0; float.querySelectorAll('.note,.toast').forEach(x => x.remove());
+  shift = freshShift(progress); slot = n; savedMark = saves.mark(shift.p); compared = shift.p.served > 1;
+  Object.keys(ring).forEach(k => delete ring[k]); dropChunks(); hudKey = ''; hud(); go(0); cam.x = cam.to; if (!progress) toast(t('how'), 7); wake();
+}
+function leave() { if (parent !== window) parent.postMessage({ type: 'qala-barista-close' }, location.origin); else location.href = '../learn.html#qa-1'; }
+/* Прогресс не теряем молча: перед выходом предлагаем ячейку. */
+function exit() {
+  if (!dirty()) return leave();
+  const n = slot || saves.SLOTS.find(x => !saves.read(x));
+  const { el, done } = modal(`<header><h2>${t('leaveTitle')}</h2><button type="button" class="x" aria-label="${t('close')}">×</button></header><p>${t('served')}: ${shift.p.served}. ${t('tips')}: ${money(shift.p.tips)}.</p><div class="btns"><button type="button" class="exit">${t('leaveNo')}</button><button type="button" class="go">${n ? t('leaveSave').replace('{n}', n) : t('leavePick')}</button></div>`);
+  el.querySelector('.x').onclick = () => done(); el.querySelector('.exit').onclick = leave;
+  el.querySelector('.go').onclick = () => { if (n && saves.write(n, shift.p)) leave(); else done(() => openMenu('saves')); };
+}
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { shift.holdPour(false); shift.holdSteam(false); press = drag = null; sound?.quiet(true); save(); if (!stops.size) openMenuHidden(); } else wake();
+  if (document.hidden) { shift.holdPour(false); shift.holdSteam(false); press = drag = null; sound?.quiet(true); if (!stops.size) openMenuHidden(); } else wake();
 });
 /* Ушли со вкладки — по возвращении игра стоит на паузе, пока игрок сам не продолжит. */
 function openMenuHidden() { stops.add('hidden'); const { el, done } = modal(`<header><h2>${t('pause')}</h2></header><div class="btns"><button type="button" class="ok">${t('toLesson')}</button><button type="button" class="go">${t('resume')}</button></div>`, { reason: 'hidden' }); el.querySelector('.ok').onclick = exit; el.querySelector('.go').onclick = () => done(); }
-addEventListener('pagehide', save); addEventListener('resize', resize);
+addEventListener('resize', resize);
 /* «Назад» в уроке открывает настройки, а не закрывает игру. */
 addEventListener('message', e => { if (e.origin === location.origin && e.source === parent && e.data?.type === 'qala-barista-settings') openMenu(); });
 
 buildHud(); hud(); resize();
 new ResizeObserver(resize).observe(stageEl);
-if (returning) {
-  const { el, done } = modal(`<header><h2>${t('title')}</h2></header><p>${t('startText')}</p><div class="btns"><button type="button" class="ok">${t('toLesson')}</button><button type="button" class="go">${t('resume')}</button></div>`);
-  el.querySelector('.ok').onclick = exit; el.querySelector('.go').onclick = () => done(() => { if (shift.w.story === 'intro') onEvent({ type: 'story-intro' }); });
-  const o = shift.order(); if (o) { goOrder(o.id); cam.x = cam.to; }
+if (!params.has('new') && saves.any()) {
+  const { el, done } = modal(`<header><h2>${t('title')}</h2></header><p>${t('startSaves')}</p><div class="saves"></div><div class="btns"><button type="button" class="ok">${t('toLesson')}</button><button type="button" class="go">${t('newGame')}</button></div>`, { close: () => begin() });
+  saves.slotList(el.querySelector('.saves'), app, { load: (n, progress) => done(() => begin(progress, n)) });
+  el.querySelector('.ok').onclick = exit; el.querySelector('.go').onclick = () => done(() => begin());
 } else {
   toast(t('how'), 7);
   // Как только игрок начал действовать, открываем ему всю рабочую поверхность.

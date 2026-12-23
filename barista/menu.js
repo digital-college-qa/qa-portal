@@ -1,7 +1,8 @@
-/* Настройки под шестерёнкой: звук, язык, выход, а ниже последние заказы, итог смены и украшения. Загружается при первом открытии. */
-import { t, NAMES, pick, isKz } from './text.js?v=3';
-import { SHOP } from './world.js?v=3';
-import { buildOrder } from './orders.js?v=3';
+/* Настройки под шестерёнкой: звук, язык, выход, ячейки сохранения, а ниже последние заказы, итог смены и украшения. Загружается при первом открытии. */
+import { t, NAMES, pick, isKz } from './text.js?v=6';
+import { SHOP } from './world.js?v=6';
+import { slotList } from './saves.js?v=6';
+import { buildOrder } from './orders.js?v=6';
 
 export function open(app, part) {
   const { shift, money } = app, p = shift.p;
@@ -12,6 +13,7 @@ export function open(app, part) {
     el.innerHTML = `<header><h2>${t('settings')} <small>${t('paused')}</small></h2><button type="button" class="x" aria-label="${t('close')}">×</button></header>
       <div class="quick"><div><b>${t('sound')}</b>${seg('sound', app.sound() ? 'on' : 'off', [['on', t('on')], ['off', t('off')]])}</div><div><b>${t('language')}</b>${seg('lang', isKz() ? 'kz' : 'ru', [['ru', 'Русский'], ['kz', 'Қазақша']])}</div></div>
       <div class="btns first"><button type="button" class="go">${t('resume')}</button><button type="button" class="ok exit" data-exit>${t('toLesson')}</button></div>
+      <section id="saves"><h3>${t('saves')}</h3><div></div></section>
       <div class="cols"><section><h3>${t('last10')}</h3>${p.history.length ? `<ul class="history">${p.history.map((h, i) => {
         const o = buildOrder(h.base), state = h.found ? 'hFound' : o.defect ? 'hLook' : h.tries ? 'hFixed' : 'hOk';
         return `<li><canvas width="80" height="80"></canvas><div><b>№ ${o.no} · ${pick(NAMES[o.guest])}</b><small>${t(state)}</small></div><button type="button" data-repeat="${i}" aria-label="${t('repeat')} № ${o.no}">${t('repeatShort')}</button></li>`; }).join('')}</ul>` : `<p class="none">${t('noHistory')}</p>`}</section>
@@ -27,6 +29,7 @@ export function open(app, part) {
     on('[data-mode]', b => { p.calm = b.dataset.mode === 'calm'; app.redraw(); });
     on('[data-sound]', b => app.setSound(b.dataset.sound === 'on'));
     on('[data-lang]', b => { app.setLang(b.dataset.lang); app.redraw(); });
+    slotList(el.querySelector('#saves > div'), app, { canSave: true, load: (n, progress) => done(() => app.begin(progress, n)), reset: () => done(() => app.begin()) });
     el.scrollTop = top; if (focus) el.querySelector(focus)?.focus({ preventScroll: true });
   }
   draw(); if (part) el.querySelector('#' + part)?.scrollIntoView({ block: 'start' });

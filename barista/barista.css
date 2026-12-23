@@ -108,6 +108,10 @@ button.v:disabled { color: inherit; }
 .menu dl { margin: 0; } .menu dl div { display: flex; justify-content: space-between; border-top: 1px solid #dcc49b; padding: 7px 0; } .menu dd { margin: 0; font-weight: 800; }
 .seg { display: flex; background: #ecd9b8; border-radius: 12px; padding: 3px; } .seg button { flex: 1; min-height: 42px; border: 0; background: none; border-radius: 10px; font-size: 15px; } .seg [aria-pressed=true] { background: var(--teal); color: #fff; font-weight: 700; }
 .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; } .quick b { display: block; margin-bottom: 5px; }
+#saves { margin-top: 16px; } #saves h3 { margin: 0 0 8px; font-size: 17px; }
+.slots { list-style: none; margin: 0; padding: 0; } .slots li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 58px; border-top: 1px solid #dcc49b; padding: 6px 0; } .slots small { display: block; color: #7b5b45; } .slots span { display: flex; flex-wrap: wrap; gap: 6px; }
+.slots button, .ask-row button, .again { border: 0; border-radius: 10px; min-height: 42px; padding: 4px 13px; font-weight: 650; background: #22333b; color: #ffe9b8; } .slots button:disabled { background: #ddc9a5; color: #725a40; } .slots [data-do=del], .again, .ask-row [data-no] { background: #ecd9b8; color: var(--ink); } .ask-row [data-yes] { background: #8f2c12; color: #fff; }
+.ask-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .ask-row p { margin: 0; flex: 1 1 200px; font-weight: 650; } .slots .ask-row { flex: 1 1 260px; }
 .btns .exit { background: #f6d5c9; color: #8f2c12; }
 
 /* Телефон в руках */

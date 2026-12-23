@@ -1,5 +1,5 @@
 /* Гости. У каждого свой силуэт: рост, плечи, причёска и вещь, по которой его узнают. */
-import { FONT, MONO, cupArt } from './art.js?v=3';
+import { FONT, MONO, cupArt } from './art.js?v=6';
 const INK = '#4a2a1d', TAU = Math.PI * 2;
 const fs = (c, f, s = INK, w = 4) => { if (f) { c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = w; c.stroke(); } };
 const box = (c, x, y, w, h, r, f, s, lw) => { c.beginPath(); c.roundRect(x, y, w, h, r); fs(c, f, s, lw); };

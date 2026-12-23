@@ -1,6 +1,6 @@
 /* Рисунок кофейни. Единица — «мировой» пиксель: y = 0 — дальний край стойки, вверх — минус. Растровых файлов нет. */
-import { t } from './text.js?v=3';
-import { FULL, SHOT, RECIPE } from './orders.js?v=3';
+import { t } from './text.js?v=6';
+import { FULL, SHOT, RECIPE } from './orders.js?v=6';
 
 const INK = '#4a2a1d', TAU = Math.PI * 2;
 export const CUP = { S: { h: 104, w: 38, b: 28 }, M: { h: 126, w: 43, b: 31 }, L: { h: 150, w: 48, b: 34 } };

@@ -1,5 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
-const load=file=>import(pathToFileURL(path.join(__dirname,'../barista',file)).href+'?v=3');
+const load=file=>import(pathToFileURL(path.join(__dirname,'../barista',file)).href+'?v=6');
+/* Полный снимок смены: им проверяем, что пауза и повтор ничего не меняют. */
+const snap=shift=>JSON.stringify([shift.p,shift.stash||shift.w]);
 const plain=x=>JSON.parse(JSON.stringify(x));
 
 /* Бот работает теми же действиями, что и игрок. source: по чеку или по планшету. */
@@ -181,14 +183,13 @@ test('nothing moves without tick, and switching orders keeps every cup',async()=
   shift.activate(first.id);b.go({k:'new',size:'M'},'spout0');b.go({k:'pf',i:0},'group0');shift.toggleGroup(0);
   shift.activate(second.id);b.go({k:'new',size:'L'},'c0');
   for(let i=0;i<50;i++)shift.tick(.02);
-  const frozen=shift.save();
+  const frozen=snap(shift);
   shift.nextLabel();orders.comparePick(first,'tablet',{field:'no',value:1},{field:'no',value:1});shift.activate(first.id);shift.activate(second.id);
-  assert.equal(shift.save(),frozen);
+  assert.equal(snap(shift),frozen);
   assert.ok(shift.cupAt('spout0').coffee>.05);assert.equal(shift.cupAt('spout0').order,first.id);assert.equal(shift.cupAt('c0').order,second.id);
-  const copy=Shift.load(frozen);assert.equal(copy.save(),frozen);
-  const before=shift.save();shift.startReplay({no:47,guest:'saule',channel:'phone',story:'47',lines:[orders.line('cappuccino','M',2)]});
+  const before=snap(shift);shift.startReplay({no:47,guest:'saule',channel:'phone',story:'47',lines:[orders.line('cappuccino','M',2)]});
   for(let i=0;i<100;i++)shift.tick(.05);
-  assert.equal(shift.save(),before,'своя очередь ждёт, пока идёт повтор');shift.endReplay();assert.equal(shift.save(),before);
+  assert.equal(snap(shift),before,'своя очередь ждёт, пока идёт повтор');shift.endReplay();assert.equal(snap(shift),before);
 });
 
 test('guests keep coming after the hundredth order and nothing piles up',async()=>{
@@ -201,7 +202,7 @@ test('guests keep coming after the hundredth order and nothing piles up',async()
     assert.ok(w.orders.length<=5&&w.cups.length<=12&&shift.p.history.length<=10&&shift.drain().length<=60);
   }
   assert.ok(most<=9,'гостей одновременно '+most);
-  assert.ok(shift.save().length<30000,'сохранение '+shift.save().length);
+  assert.ok(snap(shift).length<30000,'сохранение '+snap(shift).length);
   b.accept();
 });
 
@@ -214,4 +215,30 @@ test('busy mode: a guest may leave, the place is freed and the next one comes; c
   const calm=new Shift({seed:4,progress:{...newProgress(),served:6}}),c=bot(calm,orders),x=c.accept();
   for(let i=0;i<20*900;i++)calm.tick(.05);
   assert.ok(calm.order(x.id));assert.ok(calm.w.guests.length<=5);
+});
+
+test('three save slots keep only progress; a new start is always clean',async()=>{
+  const data=new Map(),store={getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
+  Object.defineProperty(globalThis,'localStorage',{value:store,configurable:true,writable:true});
+  const orders=await load('orders.js'),{Shift,newProgress}=await load('world.js'),saves=await load('saves.js');
+  assert.deepEqual(saves.SLOTS,[1,2,3]);assert.equal(saves.any(),false);
+  const shift=new Shift({seed:7}),b=bot(shift,orders);
+  for(let i=0;i<4;i++){const o=b.accept();b.each(o.lines,b.cook);b.hand(o);}
+  b.accept();b.go({k:'new',size:'M'},'c0');
+  assert.ok(saves.write(2,shift.p));assert.equal(saves.read(1),null);assert.equal(saves.read(3),null);
+  const raw=JSON.parse(data.get('qala_barista_v1_slot2'));assert.deepEqual(Object.keys(raw).sort(),['at','progress'],'гости и стаканы не сохраняются');
+  const got=saves.read(2).progress;assert.deepEqual(plain(got),plain(shift.p));
+  const again=new Shift({seed:8,progress:got}),c=bot(again,orders);
+  assert.equal(again.w.cups.length+again.w.guests.length+again.w.orders.length,0);
+  const next=c.accept();assert.ok(next.no>got.history[0].base.no,'номера заказов продолжаются');assert.ok(!next.story);
+  assert.equal(saves.read(2).progress.served,4,'игра после загрузки не меняет ячейку');
+  saves.remove(2);assert.equal(saves.any(),false);
+  // Сохранение перед историей № 47: после загрузки она начинается с начала.
+  const story=new Shift({seed:3,progress:{...newProgress(),served:2}});let intro=false;for(let i=0;i<500&&!intro;i++){story.tick(.02);intro=story.drain().some(e=>e.type==='story-intro');}assert.ok(intro);
+  // Испорченная запись и прежнее автосохранение.
+  data.set('qala_barista_v1_slot3','{oops');assert.equal(saves.read(3),null);
+  data.set('qala_barista_v1_slot3',JSON.stringify({at:1,progress:{served:'x',tips:-5,owned:{plant:true,evil:true},history:[{},null,{base:{no:45,guest:'student',channel:'desk',lines:[orders.line('americano')]}}]}}));
+  assert.deepEqual([saves.read(3).progress.served,saves.read(3).progress.tips,Object.keys(saves.read(3).progress.owned),saves.read(3).progress.history.length],[0,0,['plant'],1]);
+  data.clear();data.set('qala_barista_v1',JSON.stringify({v:1,progress:shift.p,world:{broken:true}}));
+  saves.migrate();assert.equal(saves.read(1).progress.served,4);assert.equal(data.has('qala_barista_v1'),false);
 });
