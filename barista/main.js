@@ -1,10 +1,10 @@
 /* Экран игры: холст, касания, талоны и сверка. Правила живут в world.js, меню и звук догружаются отдельно. */
-import { Shift, waitSeconds, WORLD_W, STATION_W, CUP_SPOTS } from './world.js?v=12';
-import { level, comparePick, SHOT, FULL, RECIPE } from './orders.js?v=12';
-import * as A from './art.js?v=12';
-import { guestArt, portrait, heightOf } from './guests.js?v=12';
-import * as saves from './saves.js?v=12';
-import { t, setLang, isKz, speech, valueText, playerMistake, recipe, NAMES, pick } from './text.js?v=12';
+import { Shift, waitSeconds, WORLD_W, STATION_W, CUP_SPOTS } from './world.js?v=20';
+import { level, comparePick, SHOT, FULL, RECIPE } from './orders.js?v=20';
+import * as A from './art.js?v=20';
+import { guestArt, portrait, heightOf } from './guests.js?v=20';
+import * as saves from './saves.js?v=20';
+import { t, setLang, isKz, speech, valueText, playerMistake, recipe, NAMES, pick } from './text.js?v=20';
 
 const $ = s => document.querySelector(s), KEY = 'qala_barista_v1';
 const params = new URLSearchParams(location.search);
@@ -224,12 +224,14 @@ function step(dt) {
 }
 const later = (time, fn) => timers.push({ t: time, fn });
 
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function render() {
   const w = shift.w, k = scale * dpr, time = clock;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#7d4726'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   drawLayer('wall');
   const world = () => ctx.setTransform(k, 0, 0, k, (stage.left + stage.width / 2 - cam.x * scale) * dpr, y0 * dpr);
   world(); ctx.lineCap = ctx.lineJoin = 'round';
+  A.sky(ctx, reducedMotion.matches ? 0 : time, wx(0), wx(W));
   A.bus(ctx, w.bus, time, w.bus.rider ? c => guestArt(c, { key: w.bus.rider, x: 0, mood: 'happy', seed: 1 }, time) : null);
   if (sx(590) < W && sx(772) > 0) A.doorFrame(ctx);
   A.WINDOWS.forEach(x => { if (sx(x.x) < W && sx(x.x + x.w) > 0) A.windowFrame(ctx, x, shift.p.owned.plant); });
@@ -589,9 +591,9 @@ const app = {
 };
 async function openMenu(part) {
   if (!running()) return; stops.add('loading');
-  try { const m = await import('./menu.js?v=12'); stops.delete('loading'); m.open(app, part); } catch (e) { stops.delete('loading'); wake(); throw e; }
+  try { const m = await import('./menu.js?v=20'); stops.delete('loading'); m.open(app, part); } catch (e) { stops.delete('loading'); wake(); throw e; }
 }
-async function loadSound() { if (sound || !soundOn) return; const m = await import('./sound.js?v=12'); sound = m.create(); sound?.mute(!soundOn); }
+async function loadSound() { if (sound || !soundOn) return; const m = await import('./sound.js?v=20'); sound = m.create(); sound?.mute(!soundOn); }
 function dirty() { return shift.p.served > 0 && saves.mark(shift.p) !== savedMark; }
 /* Новая смена с чистой стойкой: с нуля или с прогрессом из ячейки. */
 function begin(progress, n = 0) {

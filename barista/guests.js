@@ -1,5 +1,5 @@
 /* Гости. У каждого свой силуэт: рост, плечи, причёска и вещь, по которой его узнают. */
-import { FONT, MONO, cupArt } from './art.js?v=12';
+import { FONT, MONO, cupArt } from './art.js?v=20';
 const INK = '#4a2a1d', TAU = Math.PI * 2;
 const fs = (c, f, s = INK, w = 4) => { if (f) { c.fillStyle = f; c.fill(); } if (s) { c.strokeStyle = s; c.lineWidth = w; c.stroke(); } };
 const box = (c, x, y, w, h, r, f, s, lw) => { c.beginPath(); c.roundRect(x, y, w, h, r); fs(c, f, s, lw); };
@@ -149,6 +149,7 @@ const LOOK = {
     },
     item: 'phone' },
   runner: { h: 252, w: 64, skin: '#c98d5f', top: '#7ed0f0', dark: '#4fa9d0', hair: '#1f1512',
+    neck: 'M-17-178V-162Q-17-156-27-155C-24-139-14-130 0-130S24-139 27-155Q17-156 17-162V-178Z',
     back() {}, hairBack(c) { oval(c, 0, -8, 54, 52, this.hair); },
     hairTop(c) {
       path(c, 'M-52-14q-2-48 52-50q54 2 52 50q-50-18-104 0z', this.hair);
@@ -162,14 +163,14 @@ const LOOK = {
       }
     },
     front(c) {
-      path(c, 'M-40-148q40 50 80 0', this.skin);
-      path(c, 'M-43-141q43 52 86 0M-48-111l9 92M48-111l-9 92', null, '#e6f9ff', 4);
+      path(c, 'M-34-151C-29-133-16-123 0-123S29-133 34-151M-48-111l9 92M48-111l-9 92', null, '#e6f9ff', 4);
       box(c, -31, -94, 62, 54, 7, '#f7fbf7', '#2c80aa', 3);
       path(c, 'M-25-85h50', null, '#ff6b57', 6);
       c.fillStyle = INK; c.font = `800 34px ${FONT}`; c.textAlign = 'center'; c.fillText('21', 0, -49);
     },
     item: 'watch' },
   grandpa: { h: 218, w: 74, skin: '#e2b088', top: '#7a6a55', dark: '#5d503f', hair: '#e9e6df',
+    neck: 'M-17-178v25l17 26 17-26v-25z',
     back() {}, hairBack(c) { oval(c, 0, 2, 56, 48, this.hair); },
     hairTop(c) { path(c, 'M-50-20q2-46 50-48q48 2 50 48q-50-16-100 0z', '#22536b'); path(c, 'M-52-22q52-18 104 0v12q-52-18-104 0z', '#f2b63c'); [-24, 0, 24].forEach(x => path(c, `M${x - 9}-42q9-14 18 0q-9 10-18 0z`, null, '#f2d38a', 3)); },
     face(c) {
@@ -178,7 +179,6 @@ const LOOK = {
       path(c, 'M-37 8l6-2M-36 13l6-3M37 8l-6-2M36 13l-6-3', null, SHADE, 2.5);
     },
     front(c) {
-      path(c, 'M-22-150l22 34 22-34', '#fff6df');
       path(c, 'M-38-147l38 68 38-68M-42-146l42 78 42-78M0-74v66', null, this.dark, 5);
       path(c, 'M-28-147l11-6 17 26 17-26 11 6-8 33-20-13-20 13z', '#fff6df', INK, 3);
       for (const y of [-62, -34]) oval(c, 9, y, 5, 5, '#e8d3a0', INK, 2.5);
@@ -365,8 +365,9 @@ export function guestArt(c, g, time, no) {
   c.beginPath(); c.moveTo(w * 0.35, -156); c.quadraticCurveTo(w + 8, -152, w + 5, -96);
   c.lineTo(w + 9, 30); c.lineTo(w * 0.62, 30); c.quadraticCurveTo(w * 0.9, -80, w * 0.35, -156);
   fs(c, 'rgba(56,17,12,.12)', null);
-  path(c, 'M-17-178v26q17 16 34 0v-26z', L.skin);
-  path(c, 'M-16-172h32v19q-22-3-32-9z', SHADE, null);
+  // Шею и открытую часть груди рисуем одним контуром до края горловины.
+  path(c, L.neck || 'M-17-178v26q17 16 34 0v-26z', L.skin);
+  path(c, 'M-16-174H16V-158Q-3-156-16-163Z', SHADE, null);
   L.front(c); c.restore();
 
   // Рука, предмет и рукав движутся вместе. При ходьбе стакан остаётся вертикальным.

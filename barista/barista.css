@@ -136,4 +136,4 @@ button.v:disabled { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .nudge, #nav button.near { animation: none !important; } }
 
 .empty-pitcher { position: absolute; right: 10px; top: calc(var(--stage-top) + 8px); min-height: 40px; padding: 0 14px; border: 0; border-radius: 20px; color: white; background: #923c28; font-weight: 700; }
-.ticket time { position: absolute; top: -7px; right: -3px; border-radius: 8px; background: #923c28; color: white; font: bold 12px/16px monospace; padding: 0 5px; }
+.ticket time { flex: none; border-radius: 8px; background: #923c28; color: white; font: bold 13px/20px monospace; padding: 0 5px; } .ticket time[hidden] { display: none; }

@@ -1,6 +1,6 @@
 /* Смена: гости, оборудование и стаканы. Всё состояние — обычные данные. Между запусками хранится только прогресс (saves.js).
    Время идёт только через tick(): пока он не вызывается, стоит вся кофейня. */
-import { buildOrder, orderBase, nextOrder, newDirector, activeLimit, judge, level, syrupVolume, portions, VOLUME, FOAM_SHARE, SHOT, FULL, UNLOCK } from './orders.js?v=12';
+import { buildOrder, orderBase, nextOrder, newDirector, activeLimit, judge, level, syrupVolume, portions, VOLUME, FOAM_SHARE, SHOT, FULL, UNLOCK } from './orders.js?v=20';
 
 export const STATION_W = 800, WORLD_W = 3200;
 export const REGISTER_X = 400, QUEUE_STEP = 210, DOOR_X = 690, EXIT_X = 3360;
@@ -226,6 +226,8 @@ export class Shift {
       const c = held.k === 'cup' ? this.cup(held.id) : null;
       if (held.k === 'cup' && !c) return false;
       if (!this.order()) return !!c && target === 'bin';
+      // При перетаскивании стакан ещё числится на исходном месте. Его можно вернуть туда.
+      if (spot && c?.at === target) return true;
       if (spot) return !this.cupAt(target) && !(target === 'syrup' && p.at === 'syrup') && !(target === 'spout1' && this.groupCount < 2);
       if (target === 'tray') return !!c && c.at !== 'tray' && this.tray(c.order).length < 4;
       if (target === 'bin') return !!c;
@@ -257,6 +259,7 @@ export class Shift {
       this.emit('cup', { spot: target });
     } else if (held.k === 'cup') {
       const c = this.cup(held.id), from = c.at;
+      if (from === target) return true;
       if (target === 'bin') { this.leave(from, c); w.cups = w.cups.filter(x => x !== c); this.p.remade++; this.emit('bin'); return true; }
       if (target === 'pitcher') {
         p.coffee += c.coffee * VOLUME[c.size]; p.amt += c.coffee * VOLUME[c.size]; p.shot = c.shot; c.coffee = 0;

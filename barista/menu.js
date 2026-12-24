@@ -1,8 +1,8 @@
 /* Настройки под шестерёнкой: звук, язык, выход, ячейки сохранения, а ниже последние заказы, итог смены и украшения. Загружается при первом открытии. */
-import { t, NAMES, pick, isKz } from './text.js?v=12';
-import { SHOP } from './world.js?v=12';
-import { slotList } from './saves.js?v=12';
-import { buildOrder } from './orders.js?v=12';
+import { t, NAMES, pick, isKz } from './text.js?v=20';
+import { SHOP } from './world.js?v=20';
+import { slotList } from './saves.js?v=20';
+import { buildOrder } from './orders.js?v=20';
 
 export function open(app, part) {
   const { shift, money } = app, p = shift.p;

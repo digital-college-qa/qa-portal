@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
-const load=file=>import(pathToFileURL(path.join(__dirname,'../barista',file)).href+'?v=12');
+const load=file=>import(pathToFileURL(path.join(__dirname,'../barista',file)).href+'?v=20');
 /* Полный снимок смены: им проверяем, что пауза и повтор ничего не меняют. */
 const snap=shift=>JSON.stringify([shift.p,shift.stash||shift.w]);
 const plain=x=>JSON.parse(JSON.stringify(x));
@@ -58,6 +58,19 @@ test('the tilted pitcher pours from the lowered spout into every cup, including 
   }
 });
 
+test('a nearly empty pouring pitcher shows milk only at the lowered tip of its rim',async()=>{
+  const {milkLevels,pourPose}=await load('art.js');
+  for(const foam of [0,.4,1]){
+    const p={amt:.12,foam}, {tilt}=pourPose({at:'m0',size:'M'},p.amt,1);
+    const {top,base,r}=milkLevels(p,tilt);
+    const depthAt=(x,y)=>x*Math.sin(tilt)+(y+55)*Math.cos(tilt);
+    assert.ok(depthAt(0,-106)<top);
+    assert.ok(depthAt(70,-119)>top);
+    assert.ok(top<=base&&base<r);
+    assert.ok(milkLevels({...p,amt:1.6},tilt).top<top);
+  }
+});
+
 test('the stream stops and the pitcher returns if the milk runs out first',async()=>{
   const orders=await load('orders.js'),{Shift}=await load('world.js'),sh=new Shift({seed:7}),b=bot(sh,orders);
   b.accept();b.go({k:'new',size:'L'},'m1');b.go({k:'carton',type:'oat'},'pitcher');
@@ -94,6 +107,14 @@ test('8,000 sequential orders agree on every screen, including replays and order
       }
     }
   }
+});
+
+test('the receipt uses each cup size and charges extras per serving',async()=>{
+  const {buildOrder,line}=await load('orders.js');
+  const order=buildOrder({no:73,lines:[line('americano','S'),line('latte','L')]});
+  assert.deepEqual(order.lines.map(l=>l.price),[700,1600]);
+  assert.equal(order.total,2300);
+  assert.equal(buildOrder({no:74,lines:[line('latte','M',2,'oat','vanilla')]}).total,3600);
 });
 
 test('comparison distinguishes equal values, fields and lines',async()=>{
@@ -260,6 +281,22 @@ test('the pitcher must be emptied before a refill, only cream takes vanilla for 
     if(type==='cream'){assert.ok(sh.pumpSyrup());sh.tick(1);assert.equal(sh.pumpSyrup(),false);}
     assert.ok(sh.drop(pitcher,'bin'));assert.equal(sh.w.pitcher.amt,0);assert.equal(sh.w.pitcher.syrup,0);
   }
+});
+
+test('both unlocked spouts remain highlighted for a lifted cup, except when occupied by another cup',async()=>{
+  const {Shift,SHOP}=await load('world.js'),sh=new Shift(),b=bot(sh,await load('orders.js'));
+  b.accept();
+  const fresh={k:'new',size:'L'};
+  assert.equal(sh.canDrop(fresh,'spout1'),false);
+  sh.p.tips=SHOP.group;assert.ok(sh.buy('group'));
+  b.go(fresh,'spout0');
+  const held={k:'cup',id:sh.cupAt('spout0').id};
+  for(const spot of ['spout0','spout1','water']) assert.ok(sh.canDrop(held,spot));
+  assert.equal(sh.canDrop(fresh,'spout0'),false);
+  b.go(fresh,'spout1');
+  assert.equal(sh.canDrop(held,'spout1'),false);
+  b.go({k:'pf',i:0},'group0');assert.ok(sh.toggleGroup(0));
+  const before=snap(sh);b.go(held,'spout0');assert.equal(snap(sh),before);
 });
 
 test('rush counts down from ticket 45, switching to calm pauses the clock',async()=>{

@@ -1,6 +1,6 @@
 /* Рисунок кофейни. Единица — «мировой» пиксель: y = 0 — дальний край стойки, вверх — минус. Растровых файлов нет. */
-import { t } from './text.js?v=12';
-import { FULL, SHOT, RECIPE, addedSyrup } from './orders.js?v=12';
+import { t } from './text.js?v=20';
+import { FULL, SHOT, RECIPE, addedSyrup, DRINKS, SIZES, line as orderLine } from './orders.js?v=20';
 
 const INK = '#4a2a1d', TAU = Math.PI * 2;
 export const CUP = { S: { h: 104, w: 38, b: 28 }, M: { h: 126, w: 43, b: 31 }, L: { h: 150, w: 48, b: 34 } };
@@ -28,6 +28,38 @@ const shadow = (c, x, y, rx, a = 0.18) => { c.beginPath(); c.ellipse(x, y, rx, r
 export const WINDOWS = [{ x: 50, y: -480, w: 480, h: 370 }, { x: 2580, y: -480, w: 580, h: 370 }];
 const DOOR = { x: 606, y: -434, w: 148, h: 435 };
 const GLASS = [...WINDOWS, DOOR];
+
+// Движение за стеклом идёт по часам смены. Неподвижная улица остаётся в кеше.
+const clouds = [[0, 5, 54, 1], [270, 3, 38, 0.68], [465, 5, 54, 0.85]];
+export function sky(c, time, left, right) {
+  for (const w of GLASS) {
+    if (w.x > right || w.x + w.w < left) continue;
+    c.save(); rr(c, w.x, w.y, w.w, w.h, w === DOOR ? 6 : 26); c.clip();
+    // Ветер и полёт непрерывны между окном и дверью.
+    c.translate(0, -480);
+    for (const [start, speed, y, scale] of clouds) {
+      const offset = (start + time * speed) % 780;
+      for (let x = offset + 780 * Math.floor((w.x - offset) / 780); x < w.x + w.w; x += 780) {
+        if (x + 146 * scale < w.x) continue;
+        c.save(); c.translate(x, y); c.scale(scale, scale);
+        path(c, 'M0 0h146q-15-18-35-12q-33-42-62-6q-30-6-49 18Z', 'rgba(255,255,245,.76)', null);
+        c.restore();
+      }
+    }
+    const lead = (170 + time * 34) % 960;
+    for (let i = 0; i < 2; i++) {
+      const x = lead + i * 29 + 960 * Math.round((w.x + w.w / 2 - lead - i * 29) / 960);
+      const y = 89 - i * 16 + 6 * Math.sin(time * 1.2 + i);
+      const wing = 3 + 5 * Math.sin(time * 8 + i);
+      c.beginPath(); c.moveTo(x - 11, y - wing);
+      c.quadraticCurveTo(x - 4, y - 5, x, y);
+      c.quadraticCurveTo(x + 4, y - 7, x + 11, y - wing - 2);
+      line(c, '#52758d', 2.5);
+    }
+    c.restore();
+  }
+}
+
 function outside(c, w) {
   const door = w === DOOR, east = w === WINDOWS[1];
   c.save(); rr(c, w.x, w.y, w.w, w.h, door ? 6 : 26); c.clip();
@@ -40,10 +72,6 @@ function outside(c, w) {
     sun.addColorStop(0, 'rgba(255,242,184,.75)'); sun.addColorStop(1, 'rgba(255,242,184,0)');
     c.fillStyle = sun; c.fillRect(250, 0, 230, 215);
     oval(c, 391, 73, 32, 32, '#fff7c8', null);
-    path(c, 'M-10 74h132q-6-13-22-11q-12-32-40-10q-28-7-37 12z M267 41h75q-8-11-22-9q-18-21-33 4z M383 109h110V80q-23-10-33 10q-25-6-34 11z', 'rgba(255,255,245,.76)', null);
-    path(c, 'M111 93q6-4 11 2q2-7 10-7M140 74q5-2 9 3q2-6 8-5', null, '#5c84a0', 2.3);
-  } else {
-    path(c, 'M23 78h146q-15-18-35-12q-33-42-62-6q-30-6-49 18Z M287 53h124q-19-19-41-12q-34-29-52 4Z', '#fff9e5', null);
   }
   c.save();
   if (east) { c.translate(480, 42); c.scale(-1, 0.86); }
@@ -270,12 +298,23 @@ export function wall(c, station, top, owned) {
     outside(c, DOOR);
   }
   if (station === 1) {
-    box(c, 835, -509, 276, 164, 12, 'rgba(117,63,29,.18)', null);
-    box(c, 826, -520, 276, 164, 12, '#bc7744');
-    box(c, 833, -513, 262, 150, 7, vgrad(c, -513, -363, '#384f48', '#233e38'), '#753c21', 2);
-    path(c, 'M850-474H1078M855-491h18m182 0h18', null, '#f7c47a', 2);
-    text(c, 'QALA COFFEE', 964, -492, 23, '#ffe2a0');
-    [['americano', 900], ['cappuccino', 1200], ['latte', 1300], ['raf', 1500]].forEach(([d, p], i) => { text(c, t(d), 848, -458 + i * 25, 17, '#f4f0e8', 'left', 600, FONT, 150); text(c, String(p).replace(/^1/, '1 ') + ' ₸', 1082, -458 + i * 25, 17, '#f4f0e8', 'right', 600); });
+    box(c, 835, -469, 276, 196, 12, 'rgba(117,63,29,.18)', null);
+    box(c, 826, -480, 276, 196, 12, '#bc7744');
+    box(c, 833, -473, 262, 182, 7, vgrad(c, -473, -291, '#384f48', '#233e38'), '#753c21', 2);
+    path(c, 'M844-442H1084M844-347H1084', null, '#f7c47a', 2);
+    text(c, 'QALA COFFEE · ₸', 843, -456, 16, '#ffe2a0', 'left', 700, FONT, 106);
+    SIZES.forEach((size, i) => text(c, size, 975 + i * 45, -456, 18, '#ffe2a0'));
+    DRINKS.forEach((drink, row) => {
+      const y = -428 + row * 22;
+      text(c, t(drink), 843, y, 16, '#f4f0e8', 'left', 600, FONT, 106);
+      SIZES.forEach((size, i) => text(c, String(orderLine(drink, size).price), 975 + i * 45, y, 16, '#f4f0e8', 'center', 600, FONT, 40));
+    });
+    const base = orderLine('latte').price;
+    const extras = [['oat', orderLine('latte', 'M', 1, 'oat')], ['vanilla', orderLine('latte', 'M', 1, null, 'vanilla')]];
+    extras.forEach(([key, item], i) => {
+      text(c, t(key), 843, -331 + i * 22, 16, '#ffe2a0', 'left');
+      text(c, '+' + (item.price - base) + ' ₸', 1084, -331 + i * 22, 16, '#ffe2a0', 'right');
+    });
     shelf(c, 1130, -408, 330); jar(c, 1150, -408, '#6b3a20'); jar(c, 1212, -408, '#8a5632'); jar(c, 1274, -408, '#c79056');
     for (let i = 0; i < 3; i++) {
       const x = 1336 + i * 40, h = i === 1 ? 44 : 34;
@@ -706,10 +745,13 @@ export function carton(c, x, y, type, k = 1) {
     path(c, 'M-14-45q-13-3-5-14q-4-9 6-13q13-4 12-14q17 5 14 18q11 3 7 13q4 10-9 10Z', '#fff', dark, 3);
     path(c, 'M-18-59Q2-58 13-68M-6-50Q12-51 19-56', null, light, 3);
   } else {
-    path(c, 'M0-88Q17-67 17-60A17 15 0 1 1-17-60Q-17-67 0-88Z', light, dark, 3);
-    path(c, 'M-10-63Q-12-54-5-53', null, '#fff', 4);
+    path(c, 'M-17-85H17L13-49Q0-44-13-49Z', '#d6f1ff', dark, 3);
+    path(c, 'M-14-74Q-7-78 0-74T14-74L11-51Q0-48-11-51Z', '#fffef6', null);
+    path(c, 'M-14-74Q-7-78 0-74T14-74', null, light, 2);
+    path(c, 'M-10-68L-9-55', null, '#c7e7fa', 2.5);
   }
-  text(c, t(type).split(' ')[0], 0, -17, 15, '#fff', 'center', 700, FONT, 62);
+  const words = t(type).split(' ');
+  words.forEach((word, i) => text(c, word, 0, -17 + (i - (words.length - 1) / 2) * 14, 15, '#fff', 'center', 700, FONT, 62));
   c.restore();
 }
 // Поворот вокруг середины корпуса. Край носика служит началом струи и вершиной контура.
@@ -730,17 +772,19 @@ export function pourPose(cup, amount, progress, back = 0) {
 }
 export const milkColor = p => p.coffee > 0 ? '#dfb288' : p.type === 'oat' ? '#f1dbb5' : p.type === 'cream' ? '#fff1ce' : '#fffdf6';
 
-// Стенки наклоняются, поверхность молока в смотровом окне остаётся горизонтальной.
-function milkWindow(c, p, tilt) {
+// У смотрового окна и горлышка одна горизонтальная поверхность, включая пену.
+export function milkLevels(p, tilt) {
+  const r = 26 * Math.cos(tilt) + 23 * Math.sin(tilt) + 12;
+  const depth = Math.min(1, p.amt / 1.6) * 2 * r;
+  const base = r - depth * 0.61;
+  return { r, base, top: base - depth * p.foam * 0.36 };
+}
+function milkWindow(c, p, tilt, { r, base, top }) {
   const time = p.time || 0, milk = milkColor(p);
   c.save();
   rr(c, -35, -93, 70, 76, 12); fill(c, vgrad(c, -93, -17, '#253d4a', '#698894')); c.clip();
   if (p.amt > 0) {
     c.save(); c.translate(0, -55); c.rotate(-tilt);
-    // Высота проекции скруглённого окна на вертикальную ось.
-    const r = 26 * Math.cos(tilt) + 23 * Math.sin(tilt) + 12;
-    const depth = Math.min(1, p.amt / 1.6) * 2 * r;
-    const base = r - depth * 0.61, top = base - depth * p.foam * 0.36;
     const wobble = p.on ? Math.sin(time * 10) * 2 : 0;
     c.fillStyle = vgrad(c, base, r, milk, milk, p.coffee > 0 ? '#bf8256' : '#dfd3bd');
     c.fillRect(-56, base, 112, r - base);
@@ -780,12 +824,17 @@ export function pitcher(c, x, y, p, tilt = 0) {
   path(c, 'M-46-8Q-14-4 21-6', null, '#fff', 2.5);
   path(c, `M32-105L${tip}Q53-104 49-87L43-72Z`, '#788e9d', null);
   path(c, 'M38-102L43-86L51-103Z', '#f0fbff', null);
-  milkWindow(c, p, tilt);
+  const levels = milkLevels(p, tilt);
+  milkWindow(c, p, tilt, levels);
   // Полированный край и желобок. Паровая трубка входит за передний бортик.
   path(c, `M-47-110Q-29-123 39-114L${tip}Q48-97 4-101Q-33-101-47-110Z`, '#536975', INK, 3);
-  if (p.amt && (p.pouring || p.on || p.foam * p.amt > 0.8)) {
-    const edge = p.pouring ? `L${tip}Q44-101 12-102` : 'Q43-106 12-102';
-    path(c, `M-34-106Q-7-112 32-108${edge}Q-19-101-34-106Z`, milkColor(p), null);
+  if (p.amt > 0 && p.pouring) {
+    c.save();
+    c.clip(new Path2D(`M-34-106Q-7-112 32-108L${tip}Q44-101 12-102Q-19-101-34-106Z`));
+    c.translate(0, -55); c.rotate(-tilt);
+    c.fillStyle = milkColor(p);
+    c.fillRect(-100, levels.top, 200, 100);
+    c.restore();
   }
   if (p.seated) path(c, 'M-13-126L-14-104', null, '#bacdd5', 9);
   path(c, 'M-44-109Q-18-99 24-104Q45-105 60-114', null, '#effaff', 3);

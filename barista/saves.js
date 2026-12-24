@@ -1,8 +1,8 @@
 /* Три ячейки сохранения. Хранится только прогресс: заказы, чаевые, украшения и история.
    Гостей, стаканы и оборудование не сохраняем: после загрузки кофейня всегда собирается заново. */
-import { newProgress, SHOP } from './world.js?v=12';
-import { buildOrder } from './orders.js?v=12';
-import { t } from './text.js?v=12';
+import { newProgress, SHOP } from './world.js?v=20';
+import { buildOrder } from './orders.js?v=20';
+import { t } from './text.js?v=20';
 
 export const SLOTS = [1, 2, 3];
 const OLD = 'qala_barista_v1', key = n => `${OLD}_slot${n}`;
